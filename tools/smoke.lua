@@ -1,0 +1,114 @@
+-- Drives Standing Orders: Professional through login, the profession window, tooltips, bag marks, the
+-- mailbox and the inbox (node tools/run.js smoke). Runs once per SCENARIO (see wowstub.lua). Lines
+-- starting with ERROR or FAIL turn the run red.
+local SLASH = SlashCmdList.SOP
+local CRAFTER, ALT = "Aldren Brightwater", "Bank Keeper"
+local FELCLOTH, MOONCLOTH, RUNECLOTH = 14256, 14342, 14047
+local function bag(slot, id, count, extra)
+  local info = { itemID = id, hyperlink = "[Item " .. id .. "]", quality = 1, stackCount = count }
+  for k, v in pairs(extra or {}) do info[k] = v end
+  BAGS[0][slot] = info
+end
+local function journaled(step)
+  for _, e in ipairs(StandingOrdersProfessionalDB.journal or {}) do if e.step == step and e.ok and e.v == "1.0.0" then return true end end
+  return false
+end
+local function has(lines, pattern) for _, l in ipairs(lines) do if l:find(pattern) then return true end end return false end
+local function remaining(id)
+  local item = NS.AllNeeds()[CRAFTER] and NS.AllNeeds()[CRAFTER][id]
+  return item and item.remaining or 0
+end
+
+if SCENARIO == "crafter" then
+  bag(1, MOONCLOTH, 1); bag(2, RUNECLOTH, 2)
+  FIRE("ADDON_LOADED", "StandingOrders_Professional")
+  FIRE("PLAYER_LOGIN")
+  CHECK("loaded: /sop", SLASH ~= nil and SLASH_SOP1 == "/sop")
+  CHECK("names: saved by full name", StandingOrdersProfessionalDB.chars.Forever[CRAFTER] ~= nil)
+  FIRE("TRADE_SKILL_SHOW")
+  CHECK("window: Crafting list button", StandingOrdersProfessionalAddButton ~= nil)
+  CALL("window: click the button", StandingOrdersProfessionalAddButton:GetScript("OnClick"))
+  local e = StandingOrdersProfessionalDB.list[1]
+  CHECK("add: entry saved", e and e.name == "Mooncloth Robe" and e.count == 2 and e.crafter == CRAFTER, e and e.name)
+  CHECK("add: Mooncloth expanded to Felcloth", e and e.subs and e.subs[MOONCLOTH] and e.subs[MOONCLOTH].reagents[1].id == FELCLOTH)
+  CHECK("add: bags counted", e and StandingOrdersProfessionalDB.chars.Forever[CRAFTER].bags[MOONCLOTH] == 1)
+  -- 2 robes: 8 Mooncloth, 1 on hand -> 7 to make -> 14 Felcloth; 12 Runecloth, 2 on hand -> 10.
+  CHECK("needs: Felcloth", remaining(FELCLOTH) == 14, remaining(FELCLOTH))
+  CHECK("needs: Runecloth", remaining(RUNECLOTH) == 10, remaining(RUNECLOTH))
+  CHECK("journal: acc-add", journaled("acc-add"))
+  CALL("/sop add again by name", SLASH, "add 1 robe")
+  CHECK("add: same recipe adds to the count", #StandingOrdersProfessionalDB.list == 1 and e.count == 3, e and e.count)
+  CHECK("tooltip: the crafter sees its own line", has(TOOLTIP(RUNECLOTH), "Crafting list: 18 for Mooncloth Robe"), TOOLTIP(RUNECLOTH)[1])
+  -- A letter from an alt arrives: it stops being "on the way" and counts from the inbox.
+  StandingOrdersProfessionalDB.transit["Forever|" .. CRAFTER] = { { token = "ab1", t = 900, items = { [RUNECLOTH] = 5 } } }
+  NS.Invalidate()
+  CHECK("transit: counted before it arrives", remaining(RUNECLOTH) == 11, remaining(RUNECLOTH))
+  INBOX = { { subject = "Crafting materials [SOP:ab1]", items = { [RUNECLOTH] = 5 } } }
+  FIRE("MAIL_SHOW"); FIRE("MAIL_INBOX_UPDATE")
+  CHECK("inbox: letter no longer in transit", #StandingOrdersProfessionalDB.transit["Forever|" .. CRAFTER] == 0)
+  CHECK("inbox: counted once", remaining(RUNECLOTH) == 11, remaining(RUNECLOTH))
+  CHECK("mail: no button for the crafter's own needs", not StandingOrdersProfessionalMailButton:IsShown())
+  FIRE("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 18560)
+  CHECK("craft: counts down", e.count == 2, e.count)
+  CALL("/sop", SLASH, "")
+  CHECK("list: shows the entry", CHAT_HAS("2 x Mooncloth Robe for " .. CRAFTER))
+  CALL("/sop test", SLASH, "test")
+  CHECK("selftest: in chat", CHAT_HAS("self%-tests: %d/%d passed"))
+  CALL("/sop remove 1", SLASH, "remove 1")
+  CHECK("remove: list empty", #StandingOrdersProfessionalDB.list == 0)
+  return
+end
+
+-- The alt's scenarios: the crafter added 2 robes earlier (saved data) and has 1 Mooncloth, 2 Runecloth.
+StandingOrdersProfessionalDB = {
+  chars = { Forever = { [CRAFTER] = { faction = "Horde", bags = { [MOONCLOTH] = 1, [RUNECLOTH] = 2 } } } },
+  list = { { realm = "Forever", faction = "Horde", recipeID = 18560, name = "Mooncloth Robe", count = 2, crafter = CRAFTER,
+    reagents = { { id = MOONCLOTH, n = 4 }, { id = RUNECLOTH, n = 6 } },
+    subs = { [MOONCLOTH] = { name = "Mooncloth", yield = 1, reagents = { { id = FELCLOTH, n = 2 } } } } } },
+}
+bag(1, FELCLOTH, 20); bag(2, RUNECLOTH, 4); bag(3, RUNECLOTH, 3); bag(4, 999, 1); bag(5, RUNECLOTH, 1, { isBound = true })
+if SCENARIO == "custodian" then CUS_LEVELS[RUNECLOTH] = StandingOrdersCustodian.LEVELS.LOCK end
+FIRE("ADDON_LOADED", "StandingOrders_Professional")
+FIRE("PLAYER_LOGIN")
+RUNTIMERS()
+CHECK("journal: self-tests ran", journaled("smoke-selftest"))
+CHECK("needs: Felcloth", remaining(FELCLOTH) == 14, remaining(FELCLOTH))
+CHECK("tooltip: needed by the crafter", has(TOOLTIP(FELCLOTH), "Needed by " .. CRAFTER .. " for Mooncloth Robe: 14 of 14"), TOOLTIP(FELCLOTH)[1])
+CHECK("tooltip: nothing on other items", #TOOLTIP(999) == 0)
+ContainerFrame1:UpdateItems()
+CHECK("marks: Felcloth slot marked", MARKED(1))
+CHECK("marks: unneeded and soulbound slots not", not MARKED(4) and not MARKED(5))
+
+FIRE("MAIL_SHOW")
+CHECK("mail: button shown", StandingOrdersProfessionalMailButton:IsShown())
+CHECK("mail: nothing sent before the click", #SENT == 0)
+CALL("mail: click", StandingOrdersProfessionalMailButton:GetScript("OnClick"))
+RUNTIMERS()
+CHECK("mail: one letter per click", #SENT == 1, #SENT)
+local l = SENT[1]
+CHECK("mail: to the crafter's full name", l and l.to == CRAFTER, l and l.to)
+CHECK("mail: exactly 14 Felcloth (split)", l and l.items[FELCLOTH] == 14, l and l.items[FELCLOTH])
+if SCENARIO == "custodian" then
+  CHECK("custodian: Locked Runecloth stays", l and l.items[RUNECLOTH] == nil)
+else
+  CHECK("mail: all 7 unbound Runecloth", l and l.items[RUNECLOTH] == 7, l and l.items[RUNECLOTH])
+end
+
+if SCENARIO == "fail" then
+  CHECK("fail: error shown", CHAT_HAS("didn't go through"))
+  CHECK("fail: nothing counted as sent", remaining(FELCLOTH) == 14, remaining(FELCLOTH))
+  return
+end
+CHECK("countdown: Felcloth covered", remaining(FELCLOTH) == 0, remaining(FELCLOTH))
+CHECK("countdown: tooltip gone", not has(TOOLTIP(FELCLOTH), "Needed by"))
+CHECK("countdown: Felcloth left in bags", BAGS[0][1] and BAGS[0][1].stackCount == 6)
+CHECK("journal: acc-mail-sent", journaled("acc-mail-sent"))
+if SCENARIO ~= "custodian" then
+  CHECK("mail: button hides when nothing is left", not StandingOrdersProfessionalMailButton:IsShown())
+  CHECK("countdown: Runecloth 3 still needed", remaining(RUNECLOTH) == 3, remaining(RUNECLOTH))
+end
+CHECK("api: GetMailNeeds", type(StandingOrdersProfessional:GetMailNeeds()) == "table")
+if SCENARIO == "mechanic" then
+  CHECK("mechanic: registered", MECH.registered.StandingOrders_Professional ~= nil)
+  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 5)
+end
