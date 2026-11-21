@@ -1,0 +1,121 @@
+-- Core/Needs: what a crafting list still needs, with no WoW API calls (tested offline in
+-- Tests/Core/needs_spec.lua).
+--
+-- An entry is one recipe on the list:
+--   { recipeID, name, count = crafts wanted, crafter = "Full Name",
+--     reagents = { { id = itemID, n = per craft, name = "..." }, ... },
+--     subs = { [reagentID] = { name, yield = made per craft, reagents = { { id, n, name }, ... } } } }
+-- subs holds the reagents the crafter can make themselves (Mooncloth from Felcloth): the crafter makes
+-- those, so other characters are asked for what goes into them.
+
+local _, ns = ...
+ns = ns or _G.ns -- Mechanic's sandbox loads this file with require(), which passes no addon table
+local Needs = {}
+ns.Needs = Needs
+
+local function Take(pool, id, want)
+  local got = math.min(pool[id] or 0, want)
+  if got > 0 then pool[id] = pool[id] - got end
+  return got
+end
+
+-- The base materials of one entry, each { id, need, remaining, name }, using up `pool`
+-- ({ [itemID] = count } the crafter has or has on the way) as it goes. Entries share one pool per
+-- crafter, in list order, so two recipes never count the same Felcloth.
+function Needs.Rows(entry, pool)
+  local rows, count = {}, math.max(0, math.floor(entry.count or 0))
+  local function add(r, need)
+    if need <= 0 then return end
+    local covered = Take(pool, r.id, need)
+    rows[#rows + 1] = { id = r.id, name = r.name, need = need, remaining = need - covered }
+  end
+  for _, r in ipairs(entry.reagents or {}) do
+    local need = (r.n or 1) * count
+    local sub = entry.subs and entry.subs[r.id]
+    if sub and need > 0 then
+      local short = need - Take(pool, r.id, need)
+      local crafts = math.ceil(short / math.max(1, sub.yield or 1))
+      for _, s in ipairs(sub.reagents or {}) do add(s, (s.n or 1) * crafts) end
+    else
+      add(r, need)
+    end
+  end
+  return rows
+end
+
+-- Everything the list needs, per crafter: { [crafter] = { [itemID] = { need, remaining, name,
+-- rows = { { entry, need, remaining } } } } }. pools: { [crafter] = { [itemID] = count } } (not changed).
+function Needs.Compute(entries, pools)
+  local out, work = {}, {}
+  for _, e in ipairs(entries or {}) do
+    local c = e.crafter
+    if c then
+      if not work[c] then
+        work[c] = {}
+        for id, n in pairs((pools or {})[c] or {}) do work[c][id] = n end
+      end
+      out[c] = out[c] or {}
+      for _, row in ipairs(Needs.Rows(e, work[c])) do
+        local item = out[c][row.id] or { need = 0, remaining = 0, name = row.name, rows = {} }
+        out[c][row.id] = item
+        item.need, item.remaining = item.need + row.need, item.remaining + row.remaining
+        item.rows[#item.rows + 1] = { entry = e, need = row.need, remaining = row.remaining }
+      end
+    end
+  end
+  return out
+end
+
+-- What one character should mail to one crafter: { [itemID] = count } of the items still needed.
+function Needs.Wanted(byItem)
+  local want = {}
+  for id, item in pairs(byItem or {}) do
+    if item.remaining > 0 then want[id] = item.remaining end
+  end
+  return want
+end
+
+-- Which bag stacks to attach to one letter. stacks: { { bag, slot, id, count } } of items this character
+-- may mail. Returns { { bag, slot, id, take, split } } (split: take part of the stack) and the
+-- { [itemID] = count } it covers; at most `max` attachments. Bigger stacks go first, so fewer slots.
+function Needs.Plan(want, stacks, max)
+  local left, by = {}, {}
+  for id, n in pairs(want or {}) do left[id] = n end
+  for _, s in ipairs(stacks or {}) do
+    if left[s.id] then by[s.id] = by[s.id] or {}; table.insert(by[s.id], s) end
+  end
+  local ids = {}
+  for id in pairs(by) do ids[#ids + 1] = id end
+  table.sort(ids)
+  local plan, sent = {}, {}
+  for _, id in ipairs(ids) do
+    table.sort(by[id], function(a, b) return a.count > b.count end)
+    for _, s in ipairs(by[id]) do
+      if #plan >= (max or 12) or left[id] <= 0 then break end
+      local take = math.min(s.count, left[id])
+      plan[#plan + 1] = { bag = s.bag, slot = s.slot, id = id, take = take, split = take < s.count }
+      left[id], sent[id] = left[id] - take, (sent[id] or 0) + take
+    end
+  end
+  return plan, sent
+end
+
+-- Mail on its way to a crafter, counted as theirs until it arrives: letters = { { token, t, items =
+-- { [itemID] = n } } }. Drops letters seen in the inbox (counted there) or taken, and letters older than
+-- `maxAge` seconds at `now` (delivered by then). Returns the kept letters and their totals.
+function Needs.Transit(letters, now, inboxTokens, maxAge)
+  local kept, totals = {}, {}
+  for _, l in ipairs(letters or {}) do
+    local gone = (inboxTokens and inboxTokens[l.token]) or l.taken or (now and l.t and now - l.t > (maxAge or 3600))
+    if not gone then
+      kept[#kept + 1] = l
+      for id, n in pairs(l.items or {}) do totals[id] = (totals[id] or 0) + n end
+    end
+  end
+  return kept, totals
+end
+
+-- "[SOP:k3f9a]" in a subject -> "k3f9a".
+function Needs.Token(subject) return subject and subject:match("%[SOP:(%w+)%]") end
+
+return Needs
