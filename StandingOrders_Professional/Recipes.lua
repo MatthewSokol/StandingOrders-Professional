@@ -1,0 +1,128 @@
+-- The profession window (Forever has the modern ProfessionsFrame and C_TradeSkillUI): a "Crafting list"
+-- button next to Create adds the recipe shown, with the count in the craft-count box. /sop add does
+-- the same, or finds a recipe by name, for windows another addon replaced (Skillet).
+
+local _, ns = ...
+local TS = C_TradeSkillUI
+
+local function BasicType()
+  return (Enum and Enum.CraftingReagentType and Enum.CraftingReagentType.Basic) or 1
+end
+
+-- { name, output, yield, reagents = { { id, n, name } } } of a recipe, or nil.
+local function ReadRecipe(recipeID)
+  if not (TS and TS.GetRecipeSchematic) then return nil end
+  local ok, s = pcall(TS.GetRecipeSchematic, recipeID, false)
+  if not ok or type(s) ~= "table" then return nil end
+  local info = TS.GetRecipeInfo and TS.GetRecipeInfo(recipeID)
+  local out = { name = (info and info.name) or s.name or ("Recipe " .. recipeID), output = s.outputItemID,
+    yield = math.max(1, s.quantityMin or 1), reagents = {}, learned = info and info.learned }
+  for _, slot in ipairs(s.reagentSlotSchematics or {}) do
+    local r = slot.reagents and slot.reagents[1]
+    if slot.reagentType == BasicType() and slot.required ~= false and r and r.itemID then
+      out.reagents[#out.reagents + 1] = { id = r.itemID, n = slot.quantityRequired or 1, name = ns.ItemName(r.itemID) }
+    end
+  end
+  return out
+end
+ns.ReadRecipe = ReadRecipe
+
+-- The open profession's learned recipes by the item they make: { [itemID] = recipeID }.
+local function LearnedOutputs()
+  local map = {}
+  for _, id in ipairs(TS and TS.GetAllRecipeIDs and TS.GetAllRecipeIDs() or {}) do
+    local info = TS.GetRecipeInfo(id)
+    if info and info.learned then
+      local r = ReadRecipe(id)
+      if r and r.output and r.output > 0 and not map[r.output] then map[r.output] = id end
+    end
+  end
+  return map
+end
+
+-- A list entry for `recipeID`: reagents this character can make itself are expanded one level, so
+-- alts are asked for Felcloth rather than Mooncloth.
+function ns.BuildEntry(recipeID, count)
+  local r = ReadRecipe(recipeID)
+  if not r or #r.reagents == 0 then return nil end
+  local e = { recipeID = recipeID, name = r.name, output = r.output, count = count, crafter = (ns.Me()), reagents = r.reagents }
+  local outputs = LearnedOutputs()
+  for _, reagent in ipairs(r.reagents) do
+    local sub = outputs[reagent.id] and ReadRecipe(outputs[reagent.id])
+    if sub and #sub.reagents > 0 then
+      e.subs = e.subs or {}
+      e.subs[reagent.id] = { name = sub.name, yield = sub.yield, reagents = sub.reagents }
+    end
+  end
+  return e
+end
+
+local function Page() return ProfessionsFrame and ProfessionsFrame.CraftingPage end
+
+-- The recipe the window shows, if it's this character's own profession.
+local function ShownRecipe()
+  if TS and TS.IsTradeSkillLinked and TS.IsTradeSkillLinked() then return nil, "That's someone else's profession: open your own." end
+  if TS and TS.IsNPCCrafting and TS.IsNPCCrafting() then return nil, "That's a crafting order window: open your own profession." end
+  local form = Page() and Page().SchematicForm
+  local info = form and form.GetRecipeInfo and form:GetRecipeInfo()
+  return info and info.recipeID
+end
+
+local function FindByName(text)
+  text = text:lower()
+  for _, id in ipairs(TS and TS.GetAllRecipeIDs and TS.GetAllRecipeIDs() or {}) do
+    local info = TS.GetRecipeInfo(id)
+    if info and info.learned and info.name and info.name:lower():find(text, 1, true) then return id end
+  end
+end
+
+function ns.AddFromWindow(count, name)
+  local id, problem = ShownRecipe()
+  if problem then return ns.Err(problem) end
+  if name and name ~= "" then id = FindByName(name) end
+  if not id then
+    return ns.Err((name and name ~= "" and ("No recipe you know matches \"" .. name .. "\" in the open profession.") or
+      "Open the profession window on the recipe first, or /sop add <count> <recipe name>."))
+  end
+  local e = ns.BuildEntry(id, math.max(1, count or 1))
+  if not e then return ns.Err("Couldn't read that recipe's reagents.") end
+  ns.AddEntry(e)
+end
+
+---------------------------------------------------------------------------------------------------
+-- The button
+
+local button
+local function CraftCount()
+  local box = Page() and Page().CreateMultipleInputBox
+  local n = box and box.GetValue and tonumber(box:GetValue())
+  return (n and n >= 1) and math.floor(n) or 1
+end
+
+local function MakeButton()
+  local page = Page()
+  if button or not page then return end
+  button = CreateFrame("Button", "StandingOrdersProfessionalAddButton", page, "UIPanelButtonTemplate")
+  button:SetSize(110, 22)
+  local anchor = page.CreateAllButton or page.CreateMultipleInputBox or page.CreateButton
+  if anchor then button:SetPoint("RIGHT", anchor, "LEFT", -8, 0) else button:SetPoint("BOTTOMLEFT", page, "BOTTOMLEFT", 300, 6) end
+  button:SetText("Crafting list")
+  button:SetScript("OnClick", function() ns.AddFromWindow(CraftCount()) end)
+  button:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddLine(ns.NAME)
+    GameTooltip:AddLine(("Adds %d of this recipe to the crafting list, crafted by this character. Your other characters then mail the materials still missing."):format(CraftCount()), 1, 1, 1, true)
+    GameTooltip:AddLine("Set the count in the box next to Create. /sop shows the list.", 0.6, 0.6, 0.6, true)
+    GameTooltip:Show()
+  end)
+  button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  ns.Debug("profession window button added")
+end
+ns.HasAddButton = function() return button ~= nil end
+
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+pcall(f.RegisterEvent, f, "TRADE_SKILL_SHOW")
+f:SetScript("OnEvent", function(_, event, arg1)
+  if event == "TRADE_SKILL_SHOW" or arg1 == "Blizzard_Professions" then MakeButton() end
+end)
