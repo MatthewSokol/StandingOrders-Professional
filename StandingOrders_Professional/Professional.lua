@@ -1,0 +1,357 @@
+-- Standing Orders: Professional: an account-wide crafting list. A crafter puts a recipe on it (the
+-- profession window's button, or /sop add); every other character then sees which of its materials the
+-- crafter still lacks (tooltips and bag marks, Marks.lua) and mails exactly that with one click per
+-- letter at a mailbox (Mail.lua). Needs count down as materials are mailed and as the crafter crafts.
+--
+-- Layout (Mechanic's layers): Core/*.lua is pure logic tested offline; this file is the WoW side's
+-- base (saved data, characters, counts, the list, slash commands); Recipes.lua reads the profession
+-- window; Marks.lua and Mail.lua are the alts' side; Mechanic.lua hooks into Mechanic when installed.
+
+local ADDON, ns = ...
+local Names, Needs = ns.Names, ns.Needs
+local SOP = {}
+_G.StandingOrdersProfessional = SOP
+ns.SOP = SOP
+
+local NAME = "Standing Orders: Professional"
+ns.LOGIN = {} -- the other files' login steps, run in order at PLAYER_LOGIN
+ns.NAME = NAME
+local db
+local realm, me, faction
+
+---------------------------------------------------------------------------------------------------
+-- Output
+
+local function Print(msg, ...)
+  if select("#", ...) > 0 then msg = msg:format(...) end
+  DEFAULT_CHAT_FRAME:AddMessage("|cff33ff99" .. NAME .. "|r: " .. msg)
+end
+ns.Print = Print
+
+-- Debug lines go to Mechanic's console when it's installed (ns.Log), and to chat with /sop debug.
+function ns.Debug(msg, ...)
+  if select("#", ...) > 0 then msg = msg:format(...) end
+  if ns.Log then ns.Log(msg) end
+  if db and db.debug then Print("|cff888888[debug]|r %s", msg) end
+end
+
+function ns.Err(msg, ...)
+  if select("#", ...) > 0 then msg = msg:format(...) end
+  UIErrorsFrame:AddMessage(msg, 1, 0.2, 0.2)
+  Print("|cffff4040%s|r", msg)
+end
+
+-- Test journal (wow-mod-dev): self-test results and key events with the build's version and the
+-- checklist step they prove. Counts and results only, never names.
+local VERSION = ((C_AddOns and C_AddOns.GetAddOnMetadata) or GetAddOnMetadata)(ADDON, "Version") or "?"
+function ns.Journal(step, ok, info)
+  if not db then return end
+  db.journal = db.journal or {}
+  local j = db.journal
+  j[#j + 1] = { t = time(), v = VERSION, step = step, ok = ok and true or false, info = info }
+  while #j > 200 do table.remove(j, 1) end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Characters. Forever names have a surname ("Bob Smith"), and mail needs the full name.
+
+local SURNAMES = (function()
+  if RegionalUniqueNamesEnabled then
+    local ok, on = pcall(RegionalUniqueNamesEnabled)
+    if ok and on then return true end
+  end
+  local consts = type(Constants) == "table" and Constants.CharacterNameSeparatorConsts
+  return type(consts) == "table" and consts.CHARACTERNAME_SURNAME_SEPARATOR ~= nil
+end)()
+
+function ns.Me() return me, realm, faction end
+function ns.Surnames() return SURNAMES end
+
+local function Chars() return db.chars[realm] end
+-- The record and stored name when `name` is one of your characters on this realm.
+function ns.FindChar(name)
+  local rec, key, n = Names.Find(db and db.chars, realm, name)
+  if rec and key == realm then return rec, n end
+end
+
+-- Your other characters on this realm and faction (mail can't cross either), sorted.
+function ns.Alts()
+  local list = {}
+  for name, rec in pairs(Chars() or {}) do
+    if name ~= me and rec.faction == faction then list[#list + 1] = name end
+  end
+  table.sort(list)
+  return list
+end
+
+---------------------------------------------------------------------------------------------------
+-- The list: db.list = { entries }, each with realm and faction (Core/Needs has the fields).
+
+-- This realm's and faction's entries, in list order.
+function ns.Entries()
+  local out = {}
+  for _, e in ipairs(db and db.list or {}) do
+    if e.realm == realm and e.faction == faction then out[#out + 1] = e end
+  end
+  return out
+end
+
+-- Every item the list counts for `crafter`: reagents, the crafter's own sub-recipes and their reagents.
+function ns.WatchedIDs(crafter)
+  local ids = {}
+  for _, e in ipairs(ns.Entries()) do
+    if e.crafter == crafter then
+      for _, r in ipairs(e.reagents or {}) do
+        ids[r.id] = true
+        local sub = e.subs and e.subs[r.id]
+        for _, s in ipairs(sub and sub.reagents or {}) do ids[s.id] = true end
+      end
+    end
+  end
+  return ids
+end
+
+local GetCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+local bankSeen = false -- the bank was opened this session, so bank counts are current
+function ns.SetBankSeen() bankSeen = true end
+
+-- Saves what this character holds of the items it's the crafter for (bags, and the bank once seen),
+-- so alts can work out the needs while it's logged out.
+function ns.Snapshot()
+  local rec = Chars() and Chars()[me]
+  if not rec then return end
+  local bags, bank = {}, rec.bank or {}
+  for id in pairs(ns.WatchedIDs(me)) do
+    local inBags = GetCount(id) or 0
+    bags[id] = inBags > 0 and inBags or nil
+    if bankSeen then
+      local extra = (GetCount(id, true) or 0) - inBags
+      bank[id] = extra > 0 and extra or nil
+    end
+  end
+  rec.bags, rec.bank = bags, bank
+  ns.Invalidate()
+end
+
+-- Letters on their way to `crafter`: db.transit["realm|crafter"].
+function ns.TransitKey(crafter) return realm .. "|" .. crafter end
+function ns.Transit(crafter)
+  local k = ns.TransitKey(crafter)
+  db.transit[k] = db.transit[k] or {}
+  return db.transit[k]
+end
+
+-- What `crafter` has or has on the way: bags + bank + inbox + letters still travelling.
+local function Pool(crafter)
+  local pool, rec = {}, Chars() and Chars()[crafter]
+  local function add(t) for id, n in pairs(t or {}) do pool[id] = (pool[id] or 0) + n end end
+  if rec then add(rec.bags); add(rec.bank); add(rec.inbox) end
+  local kept, totals = Needs.Transit(ns.Transit(crafter), time(), nil, 30 * 86400)
+  db.transit[ns.TransitKey(crafter)] = kept
+  add(totals)
+  return pool
+end
+
+-- Needs.Compute for this realm and faction, cached until something changes.
+local cache
+function ns.Invalidate() cache = nil end
+function ns.AllNeeds()
+  if cache then return cache end
+  local entries, pools = ns.Entries(), {}
+  for _, e in ipairs(entries) do pools[e.crafter] = pools[e.crafter] or Pool(e.crafter) end
+  cache = Needs.Compute(entries, pools)
+  return cache
+end
+
+-- Public API for other addons (Standing Orders: Mail, the all-in-one config): what this character
+-- should mail, as { { to = crafter, id = itemID, count = n } }. Read-only.
+function SOP:GetMailNeeds()
+  local out = {}
+  if not db then return out end
+  for crafter, items in pairs(ns.AllNeeds()) do
+    if crafter ~= me then
+      for id, n in pairs(Needs.Wanted(items)) do out[#out + 1] = { to = crafter, id = id, count = n } end
+    end
+  end
+  return out
+end
+function SOP:GetEntries() return db and ns.Entries() or {} end
+
+function ns.AddEntry(e)
+  e.realm, e.faction, e.added = realm, faction, time()
+  for _, old in ipairs(db.list) do
+    if old.realm == realm and old.recipeID == e.recipeID and old.crafter == e.crafter then
+      old.count = old.count + e.count
+      ns.Snapshot()
+      Print("%s for %s: now %d.", old.name, old.crafter, old.count)
+      return old
+    end
+  end
+  db.list[#db.list + 1] = e
+  ns.Snapshot()
+  Print("Added %d x %s for %s.", e.count, e.name, e.crafter)
+  ns.Journal("acc-add", true, #e.reagents .. " reagents")
+  return e
+end
+
+-- Crafting one counts it down; done at zero.
+function ns.Crafted(recipeID)
+  for i, e in ipairs(db.list) do
+    if e.realm == realm and e.recipeID == recipeID and e.crafter == me then
+      e.count = e.count - 1
+      if e.count <= 0 then
+        table.remove(db.list, i)
+        Print("%s: done, taken off the crafting list.", e.name)
+      else
+        Print("%s: %d to go.", e.name, e.count)
+      end
+      ns.Journal("acc-crafted", true, tostring(e.count))
+      ns.Invalidate()
+      return
+    end
+  end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Slash commands: /sop
+
+local function ItemName(id, fallback)
+  return (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)) or (GetItemInfo and GetItemInfo(id)) or fallback or ("item " .. id)
+end
+ns.ItemName = ItemName
+
+local function List()
+  local entries = ns.Entries()
+  if #entries == 0 then
+    return Print("The crafting list is empty. Open a profession and click Crafting list (or /sop add).")
+  end
+  local needs = ns.AllNeeds()
+  Print("Crafting list (%s):", realm)
+  for i, e in ipairs(entries) do
+    print(("  %d. %d x %s for %s"):format(i, e.count, e.name, e.crafter))
+    for _, row in ipairs(Needs.Rows(e, {})) do
+      local item = needs[e.crafter] and needs[e.crafter][row.id]
+      local left = 0
+      for _, r in ipairs(item and item.rows or {}) do if r.entry == e then left = r.remaining end end
+      local color = left > 0 and "ffff8040" or "ff40ff40"
+      print(("      |c%s%s: %d of %d still needed|r"):format(color, ItemName(row.id, row.name), left, row.need))
+    end
+  end
+end
+
+local function Pick(n)
+  local e = ns.Entries()[tonumber(n or "")]
+  if not e then ns.Err("No entry %s. /sop lists them with their numbers.", tostring(n)) end
+  return e
+end
+
+local function Remove(e)
+  for i, x in ipairs(db.list) do if x == e then table.remove(db.list, i) end end
+  ns.Invalidate()
+end
+
+local function Help()
+  Print("commands:")
+  print("  /sop - the crafting list and what each recipe still needs")
+  print("  /sop add [count] [recipe name] - add the recipe shown in the profession window (or by name)")
+  print("  /sop count <n> <count> - change how many of entry n to craft")
+  print("  /sop for <n> <character> - entry n is crafted by another of your characters")
+  print("  /sop remove <n> | /sop clear - take entries off the list")
+  print("  /sop status | /sop test | /sop debug")
+end
+
+local function Status()
+  local entries, n = ns.Entries(), 0
+  for _, items in pairs(ns.AllNeeds()) do for _ in pairs(items) do n = n + 1 end end
+  Print("%s %s on %s: %d entries, %d materials tracked, %d alts known here, bank %s this session.",
+    NAME, VERSION, realm, #entries, n, #ns.Alts(), bankSeen and "seen" or "not seen")
+  print("  Standing Orders: Mail " .. (_G.StandingOrdersMail and "loaded (Professional's mailbox button sends crafting materials)" or "not loaded"))
+  print("  Standing Orders: Custodian " .. (_G.StandingOrdersCustodian and "loaded (protected items are never mailed)" or "not loaded"))
+end
+
+local function RunTests()
+  local all, passed, total, results = ns.SelfTest.RunAll()
+  Print("self-tests: %d/%d passed", passed, total)
+  for _, t in ipairs(ns.SelfTest.TESTS) do
+    local r = results[t.id]
+    print(("  %s %s: %s"):format(r.passed and "|cff40ff40ok|r" or "|cffff4040FAIL|r", t.name, r.message or ""))
+  end
+  ns.Journal("smoke-selftest", all, passed .. "/" .. total)
+end
+
+SLASH_SOP1 = "/sop"
+SlashCmdList.SOP = function(msg)
+  local cmd, rest = Names.Trim(msg):match("^(%S*)%s*(.-)$")
+  cmd = cmd:lower()
+  if cmd == "" or cmd == "list" or cmd == "settings" or cmd == "options" then List()
+  elseif cmd == "add" then
+    local count, name = rest:match("^(%d+)%s*(.-)$")
+    ns.AddFromWindow(tonumber(count) or 1, Names.Trim(name or rest))
+  elseif cmd == "count" then
+    local n, c = rest:match("^(%d+)%s+(%d+)$")
+    local e = Pick(n)
+    if e and tonumber(c) and tonumber(c) > 0 then e.count = tonumber(c); ns.Invalidate(); Print("%s: %d to craft.", e.name, e.count) end
+  elseif cmd == "for" then
+    local n, who = rest:match("^(%d+)%s+(.+)$")
+    local e = Pick(n)
+    local rec, full = ns.FindChar(who)
+    if e and not rec then return ns.Err("%s isn't one of your characters here (log in on them once with %s enabled).", tostring(who), NAME) end
+    if e then e.crafter, e.subs = full, full == me and e.subs or nil; ns.Invalidate(); Print("%s is now crafted by %s.", e.name, full) end
+  elseif cmd == "remove" then
+    local e = Pick(rest)
+    if e then Remove(e); Print("%s taken off the crafting list.", e.name) end
+  elseif cmd == "clear" then
+    for _, e in ipairs(ns.Entries()) do Remove(e) end
+    Print("Crafting list cleared on %s.", realm)
+  elseif cmd == "status" then Status()
+  elseif cmd == "test" or cmd == "selftest" then RunTests()
+  elseif cmd == "debug" then
+    db.debug = not db.debug
+    Print("debug %s", db.debug and "on" or "off")
+  else Help() end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Events
+
+local f = CreateFrame("Frame")
+f:RegisterEvent("ADDON_LOADED")
+f:RegisterEvent("PLAYER_LOGIN")
+f:RegisterEvent("BAG_UPDATE_DELAYED")
+pcall(f.RegisterEvent, f, "BANKFRAME_OPENED")
+pcall(f.RegisterEvent, f, "PLAYERBANKSLOTS_CHANGED")
+pcall(f.RegisterEvent, f, "UNIT_SPELLCAST_SUCCEEDED")
+f:SetScript("OnEvent", function(_, event, arg1, _, arg3)
+  if event == "ADDON_LOADED" and arg1 == ADDON then
+    StandingOrdersProfessionalDB = StandingOrdersProfessionalDB or {}
+    db = StandingOrdersProfessionalDB
+    db.list = db.list or {}       -- entries (Core/Needs), each with realm and faction
+    db.chars = db.chars or {}     -- [realm][name] = { faction, class, seen, bags, bank, inbox }
+    db.transit = db.transit or {} -- ["realm|crafter"] = { { token, t, items } }
+    ns.db = db
+  elseif event == "PLAYER_LOGIN" then
+    local name, second = (UnitNameUnmodified or UnitName)("player")
+    me = Names.Full(name, second, SURNAMES)
+    realm, faction = GetRealmName(), UnitFactionGroup("player")
+    db.chars[realm] = db.chars[realm] or {}
+    local rec = db.chars[realm][me] or {}
+    db.chars[realm][me] = rec
+    rec.faction, rec.class, rec.seen = faction, select(2, UnitClass("player")), time()
+    ns.Snapshot()
+    ns.Debug("this character: %q (surnames %s)", me, SURNAMES and "on" or "off")
+    for _, fn in ipairs(ns.LOGIN) do fn() end
+    C_Timer.After(3, function()
+      local all, passed, total, results = ns.SelfTest.RunAll()
+      for id, r in pairs(results) do ns.Journal("selftest-" .. id, r.passed, r.message) end
+      ns.Journal("smoke-selftest", all, passed .. "/" .. total)
+    end)
+  elseif event == "BANKFRAME_OPENED" then
+    bankSeen = true
+    ns.Snapshot()
+  elseif event == "BAG_UPDATE_DELAYED" or event == "PLAYERBANKSLOTS_CHANGED" then
+    if me then ns.Snapshot() end
+    if ns.RefreshMarks then ns.RefreshMarks() end
+  elseif event == "UNIT_SPELLCAST_SUCCEEDED" and arg1 == "player" and arg3 then
+    ns.Crafted(arg3) -- a recipe's ID is its spell's ID
+  end
+end)

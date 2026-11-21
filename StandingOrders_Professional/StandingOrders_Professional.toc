@@ -1,0 +1,20 @@
+## Interface: 16001
+## Title: Standing Orders: Professional
+## Notes: Crafting lists across your characters: alts see which of their materials a crafter needs and mail exactly that in one click. Part of Standing Orders.
+## Author: MatthewSokol
+## Version: @project-version@
+## OptionalDeps: StandingOrders_Custodian, StandingOrders_Mail, !Mechanic
+## SavedVariables: StandingOrdersProfessionalDB
+## IconTexture: Interface\Icons\INV_Fabric_Moonrag_01
+## Category: Professions
+## X-Website: https://github.com/MatthewSokol/StandingOrders-Professional
+## X-License: MIT
+
+Core\Names.lua
+Core\Needs.lua
+Professional.lua
+Recipes.lua
+Marks.lua
+Mail.lua
+SelfTest.lua
+Mechanic.lua
