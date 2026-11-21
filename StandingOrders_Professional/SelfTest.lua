@@ -1,0 +1,77 @@
+-- In-game self-tests: what only a live client can show (the profession, mail and tooltip APIs, the
+-- buttons). Run at login into the test journal and from /sop test or Mechanic's Tests tab. Read-only.
+
+local _, ns = ...
+
+local function Detail(label, value, ok, warn)
+  return { label = label, value = tostring(value), status = ok and "pass" or (warn and "warn" or "fail") }
+end
+
+local TESTS = {
+  { id = "loaded", name = "Loaded and set up", category = "Setup", type = "auto",
+    description = "SavedVariables loaded, this character remembered, mailbox button built." },
+  { id = "names", name = "Forever full names", category = "Setup", type = "auto",
+    description = "This character's name includes its surname, so crafters get mailed by full name." },
+  { id = "profapi", name = "Profession API present", category = "Professions", type = "auto",
+    description = "C_TradeSkillUI can read recipes and their reagents on this client." },
+  { id = "mailapi", name = "Mail API present", category = "Mail", type = "auto",
+    description = "The mail functions the one-click letter uses exist on this client." },
+  { id = "marks", name = "Marks hooked", category = "Setup", type = "auto",
+    description = "The tooltip line is hooked, and Blizzard's bag frames were found for slot marks." },
+}
+
+local function Check(names, where)
+  local details, ok = {}, true
+  for _, name in ipairs(names) do
+    local has = type((where or _G)[name]) == "function"
+    ok = ok and has
+    details[#details + 1] = Detail(name, has and "present" or "missing", has)
+  end
+  return ok, details
+end
+
+local function Result(id)
+  local me = ns.Me()
+  if id == "loaded" then
+    local ok = ns.db ~= nil and me ~= nil and ns.HasMailButton()
+    return { passed = ok, message = ok and "Ready" or "Not set up", details = { Detail("SavedVariables", ns.db ~= nil, ns.db ~= nil),
+      Detail("mailbox button", ns.HasMailButton(), ns.HasMailButton()), Detail("entries here", #ns.Entries(), true) } }
+  elseif id == "names" then
+    local full = me and me:find(" ", 1, true) ~= nil
+    local ok = (not ns.Surnames()) or full
+    return { passed = ok and true or false, message = ns.Surnames() and (full and "Full name in use" or "Surname missing") or "This client has no surnames" }
+  elseif id == "profapi" then
+    local ok, details = Check({ "GetRecipeSchematic", "GetRecipeInfo", "GetAllRecipeIDs" }, C_TradeSkillUI or {})
+    return { passed = ok, message = ok and "All present" or "Missing functions: /sop add can't read recipes", details = details }
+  elseif id == "mailapi" then
+    local ok, details = Check({ "SendMail", "ClickSendMailItemButton", "GetSendMailItem", "GetSendMailPrice", "ClearSendMail", "GetInboxItem", "GetInboxHeaderInfo" })
+    local split = C_Container and type(C_Container.SplitContainerItem) == "function"
+    details[#details + 1] = Detail("C_Container.SplitContainerItem", split and "present" or "missing", split)
+    ok = ok and split
+    return { passed = ok, message = ok and "All present" or "Missing functions", details = details }
+  elseif id == "marks" then
+    local tip, frames = ns.MarksStatus()
+    return { passed = tip ~= nil, message = (tip and ("Tooltip via " .. tip) or "No tooltip hook") .. ", " .. frames .. " bag frames",
+      details = { Detail("tooltip", tip or "none", tip ~= nil), Detail("bag frames", frames, frames > 0, true) } }
+  end
+  return { passed = false, message = "Unknown test ID" }
+end
+
+local function Run(id)
+  local ok, result = pcall(Result, id)
+  if not ok then result = { passed = false, message = "Error: " .. tostring(result) } end
+  result.id = id
+  return result
+end
+
+local function RunAll()
+  local passed, results, all = 0, {}, true
+  for _, t in ipairs(TESTS) do
+    local r = Run(t.id)
+    results[t.id] = r
+    if r.passed then passed = passed + 1 else all = false end
+  end
+  return all, passed, #TESTS, results
+end
+
+ns.SelfTest = { TESTS = TESTS, Run = Run, RunAll = RunAll }
