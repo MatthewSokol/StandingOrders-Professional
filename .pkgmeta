@@ -1,0 +1,21 @@
+# For the BigWigs packager (CurseForge/Wago building from a pushed vX.Y.Z tag). Not used for manual
+# uploads, which come from release.ps1. The addon sits in the StandingOrders_Professional/ subfolder of the repo.
+package-as: StandingOrders_Professional
+
+move-folders:
+  StandingOrders_Professional/StandingOrders_Professional: StandingOrders_Professional
+
+ignore:
+  - StandingOrders_Professional/Tests
+  - tools
+  - docs
+  - dist
+  - .devroutine
+  - CLAUDE.md
+  - BACKLOG.md
+  - install.ps1
+  - release.ps1
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
