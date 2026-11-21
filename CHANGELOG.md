@@ -1,3 +1,10 @@
 # Changelog
 
 ## [Unreleased]
+
+### Added
+- Crafting list: add a recipe from the profession window (or `/sop add`), with one level of sub-crafts expanded.
+- Needs per crafter, counting bags, bank, mailbox and mail on the way; they count down as you mail and craft.
+- Tooltip lines and bag-slot marks on the materials another of your characters needs.
+- One-click mailbox button that sends one letter with exactly the materials still needed.
+- `/sop` list, status, self-tests (`/sop test`), debug, and optional Mechanic support.
