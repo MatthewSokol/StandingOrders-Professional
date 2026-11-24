@@ -65,7 +65,8 @@ local function Result(id)
   end
   if id == "chatlog" then
     local cases = { ["1.2.0"] = false, ["v1.2.0"] = false, ["v1.2.0-3-gabc1234"] = true, ["@project-version@"] = true,
-      dev = true, ["1152a65"] = true, ["v1.2.0-dirty"] = true }
+      dev = true, ["1152a65"] = true, ["v1.2.0-dirty"] = true,
+      ["candidate/v0.1.0"] = true }
     local details, ok = {}, true
     for v, want in pairs(cases) do
       local got = ns.IsDevBuild(v)

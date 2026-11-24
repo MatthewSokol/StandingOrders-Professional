@@ -55,6 +55,7 @@ function ns.IsDevBuild(v)
   v = v or VERSION
   return v == "" or v == "?" or v == "dev" or v:find("@project-version@", 1, true) ~= nil
     or v:find("%-g%x+") ~= nil or v:find("dirty", 1, true) ~= nil or v:find("^%x+$") ~= nil
+    or v:find("candidate/", 1, true) ~= nil -- installed exactly at a candidate tag (candidate/v0.1.0)
 end
 function ns.ChatLevel() return (db and LEVELS[db.chatLog or ""] and db.chatLog) or (ns.IsDevBuild() and "basic" or "off") end
 function ns.SetChatLevel(level)
