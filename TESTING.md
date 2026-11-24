@@ -26,3 +26,10 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 - 2.3 Its Chat logging dropdown: the current level is ticked, hovering each choice says what it does, picking one applies at once (`/sop log` agrees); Verbose is offered on this dev build.
 - 2.4 Unticking Tooltip lines removes the "Needed by" line; unticking Mark bag slots removes the slot marks; ticking brings them back.
 - 2.5 `/sop test` includes Settings window (auto validated: `selftest-settings`).
+- 2.6 Add a recipe, way 2: bind "Add the shown recipe to the crafting list" (Options > Keybindings > AddOns), press it with a recipe shown: "Added ..." with the box's count.
+- 2.7 Add a recipe, way 3: `/sop add 1 <part of a recipe name>` adds it.
+- 2.8 Take a recipe off: right-click **Crafting list** on a listed recipe: "taken off the crafting list"; on one that isn't listed it says so.
+- 2.9 Mail, way 2: at a mailbox on an alt, `/sop mail` sends one letter (the same as one button click); typing it again before the letter is through says it's still on its way.
+- 2.10 Mail, way 3: bind "Mail the next letter of crafting materials" and press it: one letter per press.
+- 2.11 Mail, way 4: a macro `/click StandingOrdersProfessionalMailButton` sends one letter per press.
+- 2.12 Show the list by keybinding: "Show the crafting list" prints the same as `/sop`.

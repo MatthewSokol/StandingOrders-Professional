@@ -35,9 +35,22 @@ their materials the crafter still lacks and mail exactly that, one click per let
 | `/sop add [count] [recipe name]` | add the recipe shown in the profession window, or one by name |
 | `/sop count <n> <count>` | change how many of entry n to craft |
 | `/sop for <n> <character>` | entry n is crafted by another of your characters |
-| `/sop remove <n>`, `/sop clear` | take entries off the list |
+| `/sop mail` | at a mailbox, send the next letter of crafting materials (one letter per use) |
+| `/sop remove <n>`, `/sop clear` | take entries off the list (or right-click **Crafting list** in the profession window) |
 | `/sop log off`, `basic`, `verbose` | how much the addon logs to chat: off (the default in releases), basic (routine lines) or verbose (debugging detail). Results, warnings and replies always show. |
 | `/sop status`, `/sop test`, `/sop debug` | status, self-tests, verbose logging on/off |
+
+### Every action, more than one way
+
+| Action | Ways |
+| --- | --- |
+| Add a recipe | **Crafting list** button · `/sop add` · keybinding |
+| Take a recipe off | right-click **Crafting list** · `/sop remove <n>` |
+| Mail the next letter (one per press) | mailbox button · `/sop mail` · keybinding · macro `/click StandingOrdersProfessionalMailButton` |
+| See the list | `/sop` · keybinding · the count in `/sop settings` |
+| See what's needed | tooltip line · bag-slot mark |
+
+Keybindings are under Options > Keybindings > AddOns > Standing Orders: Professional.
 
 Characters are known once they've logged in with the addon enabled. Mail can't cross realms or
 factions, so the list is kept per realm and faction.

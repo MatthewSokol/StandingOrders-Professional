@@ -1,0 +1,11 @@
+<Bindings>
+  <Binding name="STANDINGORDERSPROFESSIONAL_ADD" header="STANDINGORDERSPROFESSIONAL" category="ADDONS">
+    StandingOrdersProfessional:AddShownRecipe()
+  </Binding>
+  <Binding name="STANDINGORDERSPROFESSIONAL_MAIL" category="ADDONS">
+    StandingOrdersProfessional:MailNext()
+  </Binding>
+  <Binding name="STANDINGORDERSPROFESSIONAL_LIST" category="ADDONS">
+    StandingOrdersProfessional:ShowList()
+  </Binding>
+</Bindings>

@@ -53,6 +53,14 @@ function check() {
   const has = (rel) => [".tga", ".blp"].some((ext) => fs.existsSync(path.join(ADDON, ...rel.split("\\")) + ext));
   if (icon && !has(icon)) { ok = false; console.log("FAIL  .toc IconTexture missing from the addon: " + icon); }
   else console.log("check: icon " + (icon ? "present" : "is a game icon"));
+  // Bindings.xml: every binding has a BINDING_NAME_ in the Lua and calls a StandingOrdersProfessional method the Lua defines.
+  const lua = walk(ADDON, (p) => p.endsWith(".lua") && !p.includes("Tests")).map((p) => fs.readFileSync(p, "utf8")).join("\n");
+  const xml = fs.readFileSync(path.join(ADDON, "Bindings.xml"), "utf8");
+  for (const m of xml.matchAll(/<Binding name="(\w+)"[^>]*>\s*StandingOrdersProfessional:(\w+)\(\)/g)) {
+    if (!lua.includes("BINDING_NAME_" + m[1] + " =")) { ok = false; console.log("FAIL  Bindings.xml " + m[1] + " has no BINDING_NAME_"); }
+    if (!new RegExp("function [\\w.]+:" + m[2] + "\\(").test(lua)) { ok = false; console.log("FAIL  Bindings.xml calls missing method " + m[2]); }
+  }
+  console.log("check: Bindings.xml " + ((xml.match(/<Binding /g) || []).length) + " bindings");
   return ok;
 }
 

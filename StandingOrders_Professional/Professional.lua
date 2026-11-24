@@ -268,15 +268,25 @@ local function Remove(e)
   for i, x in ipairs(db.list) do if x == e then table.remove(db.list, i) end end
   ns.Invalidate()
 end
+ns.RemoveEntry = Remove
+
+-- Every action has two or three ways (wow-mod-dev ui.md 4): keybindings (Bindings.xml) call these.
+function SOP:ShowList() List() end
+BINDING_HEADER_STANDINGORDERSPROFESSIONAL = NAME
+BINDING_NAME_STANDINGORDERSPROFESSIONAL_ADD = "Add the shown recipe to the crafting list"
+BINDING_NAME_STANDINGORDERSPROFESSIONAL_MAIL = "Mail the next letter of crafting materials"
+BINDING_NAME_STANDINGORDERSPROFESSIONAL_LIST = "Show the crafting list"
 
 local function Help()
   Print("commands:")
   print("  /sop - the crafting list and what each recipe still needs")
   print("  /sop settings - chat logging, tooltip lines and bag marks (also /sop options)")
   print("  /sop add [count] [recipe name] - add the recipe shown in the profession window (or by name)")
+  print("  /sop mail - at a mailbox, send the next letter of crafting materials (one letter each time)")
   print("  /sop count <n> <count> - change how many of entry n to craft")
   print("  /sop for <n> <character> - entry n is crafted by another of your characters")
-  print("  /sop remove <n> | /sop clear - take entries off the list")
+  print("  /sop remove <n> | /sop clear - take entries off the list (or right-click Crafting list)")
+  print("  Keybindings: Options > Keybindings > AddOns. Macro: /click StandingOrdersProfessionalMailButton")
   print("  /sop log off|basic|verbose - how much the addon logs to chat (now: " .. ns.ChatLevel() .. ")")
   print("  /sop status | /sop test | /sop debug (verbose on/off)")
 end
@@ -310,6 +320,7 @@ SlashCmdList.SOP = function(msg)
   elseif cmd == "add" then
     local count, name = rest:match("^(%d+)%s*(.-)$")
     ns.AddFromWindow(tonumber(count) or 1, Names.Trim(name or rest))
+  elseif cmd == "mail" then SOP:MailNext()
   elseif cmd == "count" then
     local n, c = rest:match("^(%d+)%s+(%d+)$")
     local e = Pick(n)

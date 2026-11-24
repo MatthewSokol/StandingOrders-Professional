@@ -89,6 +89,19 @@ function ns.AddFromWindow(count, name)
   ns.AddEntry(e)
 end
 
+-- Takes the shown recipe off this character's list (right-click on the button).
+function ns.RemoveShown()
+  local id = ShownRecipe()
+  local me = ns.Me()
+  for _, e in ipairs(ns.Entries()) do
+    if e.recipeID == id and e.crafter == me then
+      ns.RemoveEntry(e)
+      return ns.Print("%s taken off the crafting list.", e.name)
+    end
+  end
+  ns.Print("That recipe isn't on this character's crafting list.")
+end
+
 ---------------------------------------------------------------------------------------------------
 -- The button
 
@@ -107,11 +120,15 @@ local function MakeButton()
   local anchor = page.CreateAllButton or page.CreateMultipleInputBox or page.CreateButton
   if anchor then button:SetPoint("RIGHT", anchor, "LEFT", -8, 0) else button:SetPoint("BOTTOMLEFT", page, "BOTTOMLEFT", 300, 6) end
   button:SetText("Crafting list")
-  button:SetScript("OnClick", function() ns.AddFromWindow(CraftCount()) end)
+  button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  button:SetScript("OnClick", function(_, mouse)
+    if mouse == "RightButton" then ns.RemoveShown() else ns.AddFromWindow(CraftCount()) end
+  end)
   button:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:AddLine(ns.NAME)
     GameTooltip:AddLine(("Adds %d of this recipe to the crafting list, crafted by this character. Your other characters then mail the materials still missing."):format(CraftCount()), 1, 1, 1, true)
+    GameTooltip:AddLine("Right-click: take this recipe off the list.", 1, 0.82, 0, true)
     GameTooltip:AddLine("Set the count in the box next to Create. /sop shows the list.", 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
   end)
@@ -119,6 +136,7 @@ local function MakeButton()
   ns.Debug("profession window button added")
 end
 ns.HasAddButton = function() return button ~= nil end
+function ns.SOP:AddShownRecipe() ns.AddFromWindow(CraftCount()) end
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("ADDON_LOADED")

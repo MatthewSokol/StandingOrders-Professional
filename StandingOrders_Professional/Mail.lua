@@ -162,7 +162,7 @@ local function MakeButton()
   button:SetPoint("TOPLEFT", MailFrame, "TOPRIGHT", 4, -60)
   button:SetFrameStrata("HIGH")
   button:Hide()
-  button:SetScript("OnClick", function() ns.SendNext(); ns.RefreshMailButton() end)
+  button:SetScript("OnClick", function() ns.SOP:MailNext() end)
   button:SetScript("OnEnter", function(self)
     local crafter, _, sent = ns.NextLetter()
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -171,12 +171,15 @@ local function MakeButton()
       GameTooltip:AddLine(("One letter to %s for their crafting list:"):format(crafter), 1, 1, 1, true)
       for id, n in pairs(sent) do GameTooltip:AddLine(("  %d x %s"):format(n, ns.ItemName(id)), 0.2, 1, 0.6) end
       GameTooltip:AddLine("Each click sends one letter. Postage is paid as usual.", 0.6, 0.6, 0.6, true)
+      GameTooltip:AddLine("Also: /sop mail, a keybinding, or a macro with /click StandingOrdersProfessionalMailButton.", 0.6, 0.6, 0.6, true)
     end
     GameTooltip:Show()
   end)
   button:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 function ns.HasMailButton() return button ~= nil end
+-- The other ways to send (button, /sop mail, keybinding; a macro uses /click on the button): one letter each.
+function ns.SOP:MailNext() ns.SendNext(); ns.RefreshMailButton() end
 
 table.insert(ns.LOGIN, function()
   MakeButton()

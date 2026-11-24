@@ -84,6 +84,13 @@ if SCENARIO == "crafter" then
   CHECK("settings: release build hides Verbose once it isn't in use", #DROPDOWN_ITEMS("StandingOrdersProfessionalLogDropDown") == 2)
   CALL("/sop remove 1", SLASH, "remove 1")
   CHECK("remove: list empty", #StandingOrdersProfessionalDB.list == 0)
+  -- The other ways: the keybinding adds the shown recipe, a right-click on the button takes it off.
+  CALL("keybinding: add", StandingOrdersProfessional.AddShownRecipe, StandingOrdersProfessional)
+  CHECK("keybinding: added with the box's count", #StandingOrdersProfessionalDB.list == 1 and StandingOrdersProfessionalDB.list[1].count == 2)
+  CALL("right-click: remove", StandingOrdersProfessionalAddButton:GetScript("OnClick"), StandingOrdersProfessionalAddButton, "RightButton")
+  CHECK("right-click: taken off", #StandingOrdersProfessionalDB.list == 0)
+  CALL("keybinding: list", StandingOrdersProfessional.ShowList, StandingOrdersProfessional)
+  CHECK("keybinding: binding names set", BINDING_NAME_STANDINGORDERSPROFESSIONAL_MAIL ~= nil and BINDING_HEADER_STANDINGORDERSPROFESSIONAL ~= nil)
   return
 end
 
@@ -116,7 +123,13 @@ NS.RefreshMarks()
 FIRE("MAIL_SHOW")
 CHECK("mail: button shown", StandingOrdersProfessionalMailButton:IsShown())
 CHECK("mail: nothing sent before the click", #SENT == 0)
-CALL("mail: click", StandingOrdersProfessionalMailButton:GetScript("OnClick"))
+-- Three ways to send one letter: the button (alt, fail), /sop mail (mechanic), the keybinding's call (custodian).
+if SCENARIO == "mechanic" then CALL("mail: /sop mail", SLASH, "mail")
+elseif SCENARIO == "custodian" then CALL("mail: keybinding", StandingOrdersProfessional.MailNext, StandingOrdersProfessional)
+else CALL("mail: click", StandingOrdersProfessionalMailButton:GetScript("OnClick")) end
+CALL("mail: a second /sop mail sends nothing more", SLASH, "mail")
+RUNTIMERS()
+CHECK("mail: still one letter", #SENT == 1, #SENT)
 RUNTIMERS()
 CHECK("mail: one letter per click", #SENT == 1, #SENT)
 local l = SENT[1]
