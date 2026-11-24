@@ -68,6 +68,20 @@ if SCENARIO == "crafter" then
   CHECK("log: debug switches verbose on", NS.ChatLevel() == "verbose")
   CALL("/sop log nonsense", SLASH, "log nonsense")
   CHECK("log: bad level refused", NS.ChatLevel() == "verbose" and CHAT_HAS("off, basic or verbose"))
+  -- Settings: both words open the window; the dropdown ticks the level and sets it.
+  CALL("/sop settings", SLASH, "settings")
+  CHECK("settings: /sop settings opens the window", StandingOrdersProfessionalSettings and StandingOrdersProfessionalSettings:IsShown())
+  StandingOrdersProfessionalSettings:Hide()
+  CALL("/sop options", SLASH, "options")
+  CHECK("settings: /sop options opens it too", StandingOrdersProfessionalSettings:IsShown())
+  local items = DROPDOWN_ITEMS("StandingOrdersProfessionalLogDropDown")
+  CHECK("settings: release build offers Off, Basic and the level in use", #items == 3, #items)
+  local ticked = 0
+  for _, i in ipairs(items) do if i.checked then ticked = ticked + 1; CHECK("settings: current level ticked", i.arg1 == "verbose", i.arg1) end end
+  CHECK("settings: one choice ticked, each with a tooltip", ticked == 1 and items[1].tooltipText ~= nil)
+  CALL("settings: pick Off", items[1].func, nil, items[1].arg1)
+  CHECK("settings: Off applied", NS.ChatLevel() == "off" and DROPDOWNS.StandingOrdersProfessionalLogDropDown.text == "Off")
+  CHECK("settings: release build hides Verbose once it isn't in use", #DROPDOWN_ITEMS("StandingOrdersProfessionalLogDropDown") == 2)
   CALL("/sop remove 1", SLASH, "remove 1")
   CHECK("remove: list empty", #StandingOrdersProfessionalDB.list == 0)
   return
@@ -93,6 +107,11 @@ CHECK("tooltip: nothing on other items", #TOOLTIP(999) == 0)
 ContainerFrame1:UpdateItems()
 CHECK("marks: Felcloth slot marked", MARKED(1))
 CHECK("marks: unneeded and soulbound slots not", not MARKED(4) and not MARKED(5))
+StandingOrdersProfessionalDB.bagMarks, StandingOrdersProfessionalDB.tooltips = false, false
+NS.RefreshMarks()
+CHECK("settings: marks and tooltip lines can be turned off", not MARKED(1) and #TOOLTIP(FELCLOTH) == 0)
+StandingOrdersProfessionalDB.bagMarks, StandingOrdersProfessionalDB.tooltips = nil, nil
+NS.RefreshMarks()
 
 FIRE("MAIL_SHOW")
 CHECK("mail: button shown", StandingOrdersProfessionalMailButton:IsShown())
@@ -125,5 +144,5 @@ end
 CHECK("api: GetMailNeeds", type(StandingOrdersProfessional:GetMailNeeds()) == "table")
 if SCENARIO == "mechanic" then
   CHECK("mechanic: registered", MECH.registered.StandingOrders_Professional ~= nil)
-  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 6)
+  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 7)
 end

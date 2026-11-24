@@ -319,3 +319,15 @@ function LOADFILE(src, name)
   local ok, e = xpcall(chunk, debug.traceback, "StandingOrders_Professional", NS)
   if not ok then log("ERROR running " .. name .. ": " .. e) end
 end
+
+-- Dropdowns: DROPDOWNS[name] = { init, text }; DROPDOWN_ITEMS(name) runs its init and returns the menu.
+DROPDOWNS = {}
+local function ddName(dd) return rawget(dd, "__name") end
+function UIDropDownMenu_SetWidth() end
+function UIDropDownMenu_Initialize(dd, fn) DROPDOWNS[ddName(dd)] = { init = fn } end
+function UIDropDownMenu_SetText(dd, t) DROPDOWNS[ddName(dd)].text = t end
+function UIDropDownMenu_CreateInfo() return {} end
+local menu
+function UIDropDownMenu_AddButton(info) menu[#menu + 1] = info end
+function CloseDropDownMenus() end
+function DROPDOWN_ITEMS(name) menu = {}; DROPDOWNS[name].init(nil, 1); return menu end

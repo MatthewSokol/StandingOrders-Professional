@@ -272,6 +272,7 @@ end
 local function Help()
   Print("commands:")
   print("  /sop - the crafting list and what each recipe still needs")
+  print("  /sop settings - chat logging, tooltip lines and bag marks (also /sop options)")
   print("  /sop add [count] [recipe name] - add the recipe shown in the profession window (or by name)")
   print("  /sop count <n> <count> - change how many of entry n to craft")
   print("  /sop for <n> <character> - entry n is crafted by another of your characters")
@@ -304,7 +305,8 @@ SLASH_SOP1 = "/sop"
 SlashCmdList.SOP = function(msg)
   local cmd, rest = Names.Trim(msg):match("^(%S*)%s*(.-)$")
   cmd = cmd:lower()
-  if cmd == "" or cmd == "list" or cmd == "settings" or cmd == "options" then List()
+  if cmd == "" or cmd == "list" then List()
+  elseif cmd == "settings" or cmd == "options" or cmd == "config" then ns.OpenSettings()
   elseif cmd == "add" then
     local count, name = rest:match("^(%d+)%s*(.-)$")
     ns.AddFromWindow(tonumber(count) or 1, Names.Trim(name or rest))

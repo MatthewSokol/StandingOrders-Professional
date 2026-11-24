@@ -16,5 +16,6 @@ Professional.lua
 Recipes.lua
 Marks.lua
 Mail.lua
+Settings.lua
 SelfTest.lua
 Mechanic.lua

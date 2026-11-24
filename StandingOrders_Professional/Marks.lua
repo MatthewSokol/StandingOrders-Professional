@@ -30,6 +30,7 @@ function ns.NeededByOthers(id)
 end
 
 local function AddLines(tip, id)
+  if ns.db and ns.db.tooltips == false then return end
   for _, l in ipairs(Lines(id)) do
     if l.mine then
       tip:AddLine(("Crafting list: %d for %s (%d still to come)"):format(l.need, l.recipe, l.remaining), 0.6, 0.8, 1)
@@ -65,7 +66,7 @@ local function UpdateButton(btn)
   local bag = btn.GetBagID and btn:GetBagID()
   local slot = btn.GetID and btn:GetID()
   local info = bag and slot and C.GetContainerItemInfo(bag, slot)
-  local show = info and info.itemID and not info.isBound and ns.NeededByOthers(info.itemID)
+  local show = info and info.itemID and not info.isBound and ns.db.bagMarks ~= false and ns.NeededByOthers(info.itemID)
   local tex = marks[btn]
   if show and not tex then
     tex = btn:CreateTexture(nil, "OVERLAY", nil, 6)

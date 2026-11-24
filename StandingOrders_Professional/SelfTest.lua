@@ -18,6 +18,8 @@ local TESTS = {
     description = "The mail functions the one-click letter uses exist on this client." },
   { id = "marks", name = "Marks hooked", category = "Setup", type = "auto",
     description = "The tooltip line is hooked, and Blizzard's bag frames were found for slot marks." },
+  { id = "settings", name = "Settings window", category = "Setup", type = "auto",
+    description = "The dropdown API the settings window uses exists on this client." },
   { id = "chatlog", name = "Chat logging", category = "Setup", type = "auto",
     description = "Release builds default to off, dev builds to basic; the level in use is valid." },
 }
@@ -55,6 +57,11 @@ local function Result(id)
     local tip, frames = ns.MarksStatus()
     return { passed = tip ~= nil, message = (tip and ("Tooltip via " .. tip) or "No tooltip hook") .. ", " .. frames .. " bag frames",
       details = { Detail("tooltip", tip or "none", tip ~= nil), Detail("bag frames", frames, frames > 0, true) } }
+  end
+  if id == "settings" then
+    local ok = ns.HasDropdowns()
+    return { passed = ok, message = ok and "UIDropDownMenu present" or "No UIDropDownMenu: /sop log still works",
+      details = { Detail("UIDropDownMenu_Initialize", ok and "present" or "missing", ok) } }
   end
   if id == "chatlog" then
     local cases = { ["1.2.0"] = false, ["v1.2.0"] = false, ["v1.2.0-3-gabc1234"] = true, ["@project-version@"] = true,
