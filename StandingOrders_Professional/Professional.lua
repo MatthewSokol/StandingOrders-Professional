@@ -28,13 +28,6 @@ local function Print(msg, ...)
 end
 ns.Print = Print
 
--- Debug lines go to Mechanic's console when it's installed (ns.Log), and to chat with /sop debug.
-function ns.Debug(msg, ...)
-  if select("#", ...) > 0 then msg = msg:format(...) end
-  if ns.Log then ns.Log(msg) end
-  if db and db.debug then Print("|cff888888[debug]|r %s", msg) end
-end
-
 function ns.Err(msg, ...)
   if select("#", ...) > 0 then msg = msg:format(...) end
   UIErrorsFrame:AddMessage(msg, 1, 0.2, 0.2)
@@ -51,6 +44,32 @@ function ns.Journal(step, ok, info)
   j[#j + 1] = { t = time(), v = VERSION, step = step, ok = ok and true or false, info = info }
   while #j > 200 do table.remove(j, 1) end
 end
+
+-- Chat logging (wow-mod-dev ui.md 5): off, basic or verbose. It limits logging only: feature output,
+-- warnings, errors and replies to what the player did always use Print. ns.Log("basic", ...) is for
+-- routine lines, ns.Log("verbose", ...) (ns.Debug) for debugging detail. Mechanic's console gets every
+-- line whatever the level. The default follows the build; only an explicit choice is saved.
+local LEVELS = { off = 0, basic = 1, verbose = 2 }
+ns.LOG_LEVELS = LEVELS
+function ns.IsDevBuild(v)
+  v = v or VERSION
+  return v == "" or v == "?" or v == "dev" or v:find("@project-version@", 1, true) ~= nil
+    or v:find("%-g%x+") ~= nil or v:find("dirty", 1, true) ~= nil or v:find("^%x+$") ~= nil
+end
+function ns.ChatLevel() return (db and LEVELS[db.chatLog or ""] and db.chatLog) or (ns.IsDevBuild() and "basic" or "off") end
+function ns.SetChatLevel(level)
+  if not LEVELS[level] then return false end
+  db.chatLog = level
+  return true
+end
+function ns.Log(level, msg, ...)
+  if select("#", ...) > 0 then msg = msg:format(...) end
+  if ns.DebugSink then ns.DebugSink(msg) end
+  if LEVELS[ns.ChatLevel()] >= (LEVELS[level] or 2) then
+    Print(level == "verbose" and ("|cff888888" .. msg .. "|r") or msg)
+  end
+end
+function ns.Debug(msg, ...) ns.Log("verbose", msg, ...) end
 
 ---------------------------------------------------------------------------------------------------
 -- Characters. Forever names have a surname ("Bob Smith"), and mail needs the full name.
@@ -203,7 +222,7 @@ function ns.Crafted(recipeID)
         table.remove(db.list, i)
         Print("%s: done, taken off the crafting list.", e.name)
       else
-        Print("%s: %d to go.", e.name, e.count)
+        ns.Log("basic", "%s: crafted one, %d to go.", e.name, e.count)
       end
       ns.Journal("acc-crafted", true, tostring(e.count))
       ns.Invalidate()
@@ -257,7 +276,8 @@ local function Help()
   print("  /sop count <n> <count> - change how many of entry n to craft")
   print("  /sop for <n> <character> - entry n is crafted by another of your characters")
   print("  /sop remove <n> | /sop clear - take entries off the list")
-  print("  /sop status | /sop test | /sop debug")
+  print("  /sop log off|basic|verbose - how much the addon logs to chat (now: " .. ns.ChatLevel() .. ")")
+  print("  /sop status | /sop test | /sop debug (verbose on/off)")
 end
 
 local function Status()
@@ -265,6 +285,7 @@ local function Status()
   for _, items in pairs(ns.AllNeeds()) do for _ in pairs(items) do n = n + 1 end end
   Print("%s %s on %s: %d entries, %d materials tracked, %d alts known here, bank %s this session.",
     NAME, VERSION, realm, #entries, n, #ns.Alts(), bankSeen and "seen" or "not seen")
+  print("  chat logging: " .. ns.ChatLevel() .. (ns.db.chatLog and "" or " (this build's default)"))
   print("  Standing Orders: Mail " .. (_G.StandingOrdersMail and "loaded (Professional's mailbox button sends crafting materials)" or "not loaded"))
   print("  Standing Orders: Custodian " .. (_G.StandingOrdersCustodian and "loaded (protected items are never mailed)" or "not loaded"))
 end
@@ -305,9 +326,15 @@ SlashCmdList.SOP = function(msg)
     Print("Crafting list cleared on %s.", realm)
   elseif cmd == "status" then Status()
   elseif cmd == "test" or cmd == "selftest" then RunTests()
+  elseif cmd == "log" then
+    rest = rest:lower()
+    if rest == "" then return Print("chat logging: %s (/sop log off, basic or verbose).", ns.ChatLevel()) end
+    if not ns.SetChatLevel(rest) then return ns.Err("Chat logging is off, basic or verbose.") end
+    Print("chat logging: %s.", rest)
   elseif cmd == "debug" then
-    db.debug = not db.debug
-    Print("debug %s", db.debug and "on" or "off")
+    -- The old debug switch: verbose on, or back to basic.
+    ns.SetChatLevel(ns.ChatLevel() == "verbose" and "basic" or "verbose")
+    Print("chat logging: %s.", ns.ChatLevel())
   else Help() end
 end
 
@@ -329,6 +356,7 @@ f:SetScript("OnEvent", function(_, event, arg1, _, arg3)
     db.chars = db.chars or {}     -- [realm][name] = { faction, class, seen, bags, bank, inbox }
     db.transit = db.transit or {} -- ["realm|crafter"] = { { token, t, items } }
     ns.db = db
+    if db.debug ~= nil then db.chatLog, db.debug = db.debug and "verbose" or nil, nil end -- the old switch
   elseif event == "PLAYER_LOGIN" then
     local name, second = (UnitNameUnmodified or UnitName)("player")
     me = Names.Full(name, second, SURNAMES)

@@ -8,3 +8,4 @@
 - Tooltip lines and bag-slot marks on the materials another of your characters needs.
 - One-click mailbox button that sends one letter with exactly the materials still needed.
 - `/sop` list, status, self-tests (`/sop test`), debug, and optional Mechanic support.
+- Chat logging levels: `/sop log off|basic|verbose` (off by default in releases, basic in dev builds); `/sop debug` switches verbose on and off.

@@ -15,6 +15,10 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 - 1.9 Alt: one click sends one letter with exactly those counts (a stack split if needed); chat says "Mailed ..." (auto validated: `acc-mail-sent`).
 - 1.10 Alt: the tooltip line and mark are gone for what was covered; `/sop` shows the needs counted down.
 - 1.11 Crafter: open the mailbox: the letter is in the inbox, and `/sop` doesn't count it twice.
-- 1.12 Crafter: craft one robe: chat says "1 to go" (auto validated: `acc-crafted`).
+- 1.12 Crafter: craft one robe: chat says "crafted one, 1 to go" (chat logging basic) (auto validated: `acc-crafted`).
 - 1.13 With Standing Orders: Custodian: a Locked stack of a needed material isn't attached.
 - 1.14 Without Mechanic, Custodian and Mail: no Lua errors anywhere above.
+
+## 2. Unit 0.1.0, wow-mod-dev standards
+
+- 2.1 Chat logging: `/sop log` prints the level (basic on this dev build); `/sop log off` hides "crafted one, n to go" and the mailbox's "Crafting materials ready" line, while "Added", "Mailed" and errors still show; `/sop log verbose` adds grey debug lines; `/sop debug` switches verbose on and off; `/sop log nonsense` is refused. `/sop test` includes Chat logging (auto validated: `selftest-chatlog`).

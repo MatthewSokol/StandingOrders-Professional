@@ -10,8 +10,8 @@ local buffer = {}
 
 local function Lib() return LibStub and LibStub("MechanicLib-1.0", true) end
 
--- Called by Professional.lua's ns.Debug(): keeps the line for Mechanic's console.
-function ns.Log(msg)
+-- Called by Professional.lua's ns.Log() with every log line, whatever the chat level.
+function ns.DebugSink(msg)
   buffer[#buffer + 1] = { msg = msg, time = GetTime() }
   if #buffer > BUFFER_MAX then table.remove(buffer, 1) end
   local ML = Lib()

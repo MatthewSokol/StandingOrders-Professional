@@ -35,7 +35,8 @@ their materials the crafter still lacks and mail exactly that, one click per let
 | `/sop count <n> <count>` | change how many of entry n to craft |
 | `/sop for <n> <character>` | entry n is crafted by another of your characters |
 | `/sop remove <n>`, `/sop clear` | take entries off the list |
-| `/sop status`, `/sop test`, `/sop debug` | status, self-tests, debug output |
+| `/sop log off`, `basic`, `verbose` | how much the addon logs to chat: off (the default in releases), basic (routine lines) or verbose (debugging detail). Results, warnings and replies always show. |
+| `/sop status`, `/sop test`, `/sop debug` | status, self-tests, verbose logging on/off |
 
 Characters are known once they've logged in with the addon enabled. Mail can't cross realms or
 factions, so the list is kept per realm and faction.

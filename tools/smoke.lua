@@ -54,6 +54,20 @@ if SCENARIO == "crafter" then
   CHECK("list: shows the entry", CHAT_HAS("2 x Mooncloth Robe for " .. CRAFTER))
   CALL("/sop test", SLASH, "test")
   CHECK("selftest: in chat", CHAT_HAS("self%-tests: %d/%d passed"))
+  -- Chat logging: 1.0.0 is a release build, so off by default; routine lines show only at basic and up.
+  CHECK("log: release default off", NS.ChatLevel() == "off", NS.ChatLevel())
+  CHECK("log: the routine craft line stayed out of chat at off", not CHAT_HAS("crafted one"))
+  local before = #CHAT
+  NS.Log("basic", "routine line"); NS.Log("verbose", "detail line")
+  CHECK("log: nothing at off", #CHAT == before)
+  CALL("/sop log basic", SLASH, "log basic")
+  CHECK("log: saved", StandingOrdersProfessionalDB.chatLog == "basic")
+  NS.Log("basic", "routine line"); NS.Log("verbose", "detail line")
+  CHECK("log: basic shows routine, not detail", CHAT_HAS("routine line") and not CHAT_HAS("detail line"))
+  CALL("/sop debug", SLASH, "debug")
+  CHECK("log: debug switches verbose on", NS.ChatLevel() == "verbose")
+  CALL("/sop log nonsense", SLASH, "log nonsense")
+  CHECK("log: bad level refused", NS.ChatLevel() == "verbose" and CHAT_HAS("off, basic or verbose"))
   CALL("/sop remove 1", SLASH, "remove 1")
   CHECK("remove: list empty", #StandingOrdersProfessionalDB.list == 0)
   return
@@ -71,6 +85,7 @@ if SCENARIO == "custodian" then CUS_LEVELS[RUNECLOTH] = StandingOrdersCustodian.
 FIRE("ADDON_LOADED", "StandingOrders_Professional")
 FIRE("PLAYER_LOGIN")
 RUNTIMERS()
+for _, e in ipairs(StandingOrdersProfessionalDB.journal or {}) do if not e.ok then CHECK("journal: " .. e.step, false, e.info) end end
 CHECK("journal: self-tests ran", journaled("smoke-selftest"))
 CHECK("needs: Felcloth", remaining(FELCLOTH) == 14, remaining(FELCLOTH))
 CHECK("tooltip: needed by the crafter", has(TOOLTIP(FELCLOTH), "Needed by " .. CRAFTER .. " for Mooncloth Robe: 14 of 14"), TOOLTIP(FELCLOTH)[1])
@@ -110,5 +125,5 @@ end
 CHECK("api: GetMailNeeds", type(StandingOrdersProfessional:GetMailNeeds()) == "table")
 if SCENARIO == "mechanic" then
   CHECK("mechanic: registered", MECH.registered.StandingOrders_Professional ~= nil)
-  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 5)
+  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 6)
 end

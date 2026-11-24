@@ -194,6 +194,7 @@ f:SetScript("OnEvent", function(_, event)
   if event == "MAIL_SHOW" then
     mailOpen = true
     ns.RefreshMailButton()
+    if button and button:IsShown() then ns.Log("basic", "Crafting materials ready for %s: click %s.", button.crafter, button:GetText()) end
   elseif event == "MAIL_CLOSED" then
     mailOpen, pending = false, nil
     ns.RefreshMailButton()
