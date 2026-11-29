@@ -11,6 +11,20 @@ their materials the crafter still lacks and mail exactly that, one click per let
 > on their Felcloth, and at a mailbox one click sends exactly the next 8 Felcloth and 6 Runecloth to
 > the tailor.
 
+## What makes this crafting list different
+
+- **Your alts know what's wanted, and by whom.** Every needed material gets a tooltip line naming the crafter,
+  the recipe and how many are still missing, plus a mark on the bag slot. You don't have to look anything up.
+- **It sends the next few, not the whole stack.** Each letter carries exactly the count still missing, with
+  stacks split to fit, so your other characters keep the rest.
+- **Nothing gets sent twice.** Letters on their way and mail waiting in the crafter's mailbox count as
+  delivered, so two alts don't both send the same Felcloth.
+- **It plans one step back.** If the crafter can make a reagent (Mooncloth from Felcloth), your alts are asked for
+  what goes into it, after the crafter's own Mooncloth is used.
+- **Small and focused.** No auction pricing, no desktop app and no account: a list, its needs and one mail
+  button. It never mails anything Standing Orders: Custodian protects, and it uses Forever's full names with
+  surnames.
+
 ## Features
 
 - **Crafting list** (account-wide): a **Crafting list** button next to Create in the profession window adds
