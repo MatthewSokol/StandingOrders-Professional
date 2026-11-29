@@ -14,7 +14,7 @@ local function log(s) LOG[#LOG + 1] = s end
 -- like the real client, which stops the rest of the file loading.
 KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true, MAIL_SHOW = true, MAIL_CLOSED = true, MAIL_FAILED = true,
   MAIL_SEND_SUCCESS = true, MAIL_INBOX_UPDATE = true, BAG_UPDATE_DELAYED = true, BANKFRAME_OPENED = true,
-  PLAYERBANKSLOTS_CHANGED = true, TRADE_SKILL_SHOW = true, UNIT_SPELLCAST_SUCCEEDED = true }
+  PLAYERBANKSLOTS_CHANGED = true, TRADE_SKILL_SHOW = true, UNIT_SPELLCAST_SUCCEEDED = true, CHAT_MSG_ADDON = true }
 
 local frames = {}
 local function stub(name)
@@ -177,8 +177,15 @@ function time() return 1000 end
 function GetTime() return CLOCK end
 function debugprofilestop() return 0 end
 function wipe(t) for k in pairs(t) do t[k] = nil end return t end
-function IsInGuild() return false end
-function GetNumGuildMembers() return 0 end
+-- The guild (IN_GUILD, GUILD = { names }) and friends (FRIENDS = { { name, connected } }).
+IN_GUILD, GUILD, FRIENDS = false, {}, {}
+function IsInGuild() return IN_GUILD end
+function GetNumGuildMembers() return #GUILD end
+function GetGuildRosterInfo(i) return GUILD[i] end
+C_FriendList = {
+  GetNumFriends = function() return #FRIENDS end,
+  GetFriendInfoByIndex = function(i) local f = FRIENDS[i]; return f and { name = f[1], connected = f[2] } end,
+}
 function Ambiguate(n) return n end
 tinsert = table.insert
 -- Other addons: INSTALLED[folder] = true has a Title; LOADED[folder] = true is loaded now.
@@ -351,3 +358,19 @@ Settings = {
   RegisterAddOnCategory = function(c) CATEGORIES[#CATEGORIES + 1] = c end,
   OpenToCategory = function(id) OPENED = id end,
 }
+
+-- Addon messages: ADDON_SENT = { { prefix, msg, channel, target } }; tickers are only recorded.
+ADDON_SENT, TICKERS = {}, {}
+C_ChatInfo = {
+  RegisterAddonMessagePrefix = function(p) PREFIX_REGISTERED = p end,
+  SendAddonMessage = function(p, m, ch, to) ADDON_SENT[#ADDON_SENT + 1] = { prefix = p, msg = m, channel = ch, target = to } end,
+}
+C_Timer.NewTicker = function(d, f) local t = { d = d, f = f, Cancel = function(self) self.cancelled = true end }; TICKERS[#TICKERS + 1] = t; return t end
+C_Spell = { GetSpellName = function(id) return RECIPES[id] and RECIPES[id].name end }
+function SENT_TO(channel, target, kind)
+  local n = 0
+  for _, s in ipairs(ADDON_SENT) do
+    if s.channel == channel and (target == nil or s.target == target) and (kind == nil or s.msg:sub(1, 1) == kind) then n = n + 1 end
+  end
+  return n
+end

@@ -96,6 +96,22 @@ if SCENARIO == "crafter" then
   CALL("settings: pick Off", items[1].func, nil, items[1].arg1)
   CHECK("settings: Off applied", NS.ChatLevel() == "off" and DROPDOWNS.StandingOrdersProfessionalLogDropDown.text == "Off")
   CHECK("settings: release build hides Verbose once it isn't in use", #DROPDOWN_ITEMS("StandingOrdersProfessionalLogDropDown") == 2)
+  -- Sharing with the guild: off until switched on; then the list goes out and requests get an answer.
+  IN_GUILD, GUILD = true, { "Cara Moonfield" }
+  RUNTIMERS()
+  CHECK("share: nothing sent while off", #ADDON_SENT == 0, #ADDON_SENT)
+  CALL("/sop share guild on", SLASH, "share guild on")
+  RUNTIMERS()
+  CHECK("share: list sent to the guild", SENT_TO("GUILD", nil, "B") == 1 and SENT_TO("GUILD", nil, "P") >= 1, #ADDON_SENT)
+  CHECK("share: prefix registered, refresh timer at 10 minutes", PREFIX_REGISTERED == "SOProf" and TICKERS[#TICKERS].d == 600)
+  FIRE("CHAT_MSG_ADDON", "SOProf", "Q^1^zz9", "GUILD", "Cara Moonfield")
+  RUNTIMERS()
+  CHECK("share: a guild member's request is answered by whisper", SENT_TO("WHISPER", "Cara Moonfield", "B") == 1)
+  FIRE("CHAT_MSG_ADDON", "SOProf", "Q^1^yy8", "WHISPER", "Some Stranger")
+  RUNTIMERS()
+  CHECK("share: a stranger's request is ignored", SENT_TO("WHISPER", "Some Stranger") == 0)
+  CALL("/sop share every 15", SLASH, "share every 15")
+  CHECK("share: interval changed", TICKERS[#TICKERS].d == 900 and TICKERS[#TICKERS - 1].cancelled)
   CALL("/sop remove 1", SLASH, "remove 1")
   CHECK("remove: list empty", #StandingOrdersProfessionalDB.list == 0)
   -- The other ways: the keybinding adds the shown recipe, a right-click on the button takes it off.
@@ -182,4 +198,34 @@ CHECK("api: GetMailNeeds", type(StandingOrdersProfessional:GetMailNeeds()) == "t
 if SCENARIO == "mechanic" then
   CHECK("mechanic: registered", MECH.registered.StandingOrders_Professional ~= nil)
   CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 7)
+end
+
+-- Lists shared by guild members and friends (the alt scenario).
+if SCENARIO == "alt" then
+  local Sync = NS.Sync
+  local GUILDIE, FRIEND = "Cara Moonfield", "Dana Brook"
+  IN_GUILD, GUILD, FRIENDS = true, { GUILDIE }, { { FRIEND, true } }
+  local function push(owner, faction, ruleset, crafter, channel, sender, n)
+    for _, m in ipairs(Sync.Encode(owner, 900, faction, ruleset, { [crafter] = { [FELCLOTH] = { n = n or 5, r = 18560 } } })) do
+      FIRE("CHAT_MSG_ADDON", "SOProf", m, channel, sender)
+    end
+  end
+  push("zz9", "Horde", "PvP", GUILDIE, "GUILD", GUILDIE)
+  CHECK("shared: ignored until 'use' is on", next(NS.RemoteNeeds()) == nil)
+  CALL("/sop share use on", SLASH, "share use on")
+  RUNTIMERS()
+  CHECK("shared: asking the guild for lists", SENT_TO("GUILD", nil, "Q") == 1)
+  push("zz9", "Horde", "PvP", GUILDIE, "GUILD", GUILDIE)
+  CHECK("shared: a guild member's list is used", NS.RemoteNeeds()[GUILDIE] and NS.RemoteNeeds()[GUILDIE][FELCLOTH].n == 5)
+  CHECK("shared: on the tooltip", has(TOOLTIP(FELCLOTH), "Needed by " .. GUILDIE .. " %(shared%) for Mooncloth Robe: 5"), TOOLTIP(FELCLOTH)[1])
+  push("aa1", "Alliance", "PvP", "Other Faction", "GUILD", GUILDIE)
+  push("bb2", "Horde", "PvE", "Other Ruleset", "GUILD", GUILDIE)
+  CHECK("shared: other factions and rulesets are left out", not NS.RemoteNeeds()["Other Faction"] and not NS.RemoteNeeds()["Other Ruleset"])
+  push("cc3", "Horde", "PvP", "Evil Person", "WHISPER", "Evil Person")
+  CHECK("shared: a stranger's whisper is ignored", not NS.RemoteNeeds()["Evil Person"])
+  push("dd4", "Horde", "PvP", FRIEND, "WHISPER", FRIEND)
+  CHECK("shared: a friend's silent push is kept", NS.RemoteNeeds()[FRIEND] ~= nil)
+  FIRE("CHAT_MSG_ADDON", "SOProf", "P^zz9^901^1^|cffff0000Evil|r^14256:5:0", "GUILD", GUILDIE)
+  CHECK("shared: escape codes in a name are refused", NS.ShareStats.refused >= 1)
+  CHECK("journal: acc-share-received", journaled("acc-share-received"))
 end

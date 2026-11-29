@@ -12,5 +12,6 @@
 - `/sop help` (or `/sop ?`) lists the commands; an unknown word gets one line pointing to it.
 - Project logo and in-game icon (AddOn List, settings window, button tooltips).
 - The list, characters and mail are kept per Forever ruleset (PvP, RP-PvE, ...) and faction, not per server name; saved data moves over at login.
+- Guild and friends (optional, off until you switch it on): share what your crafters still need with your guild and online friends, refreshed every few minutes, and see what theirs need on your tooltips and bag slots. Lists from guild members and friends arrive silently; only your faction and ruleset count.
 - Options page (Esc > Options > AddOns, and the Standing Orders hub's tab; `/sop settings` or `/sop options`): a chat-logging dropdown, and switches for tooltip lines and bag-slot marks.
 - More ways to do each thing: keybindings to add the shown recipe, mail the next letter and show the list; `/sop mail`; a `/click StandingOrdersProfessionalMailButton` macro; right-click Crafting list to take a recipe off.

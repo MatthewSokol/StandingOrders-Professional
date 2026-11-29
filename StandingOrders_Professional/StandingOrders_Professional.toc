@@ -18,5 +18,6 @@ Recipes.lua
 Marks.lua
 Mail.lua
 Settings.lua
+Share.lua
 SelfTest.lua
 Mechanic.lua

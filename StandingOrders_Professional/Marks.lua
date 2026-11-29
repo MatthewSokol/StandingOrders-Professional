@@ -19,6 +19,13 @@ local function Lines(id, othersOnly)
       end
     end
   end
+  -- Guild members' and friends' lists (Share.lua), when you use them.
+  for crafter, items in pairs(ns.RemoteNeeds and ns.RemoteNeeds() or {}) do
+    local it = items[id]
+    if it then
+      out[#out + 1] = { crafter = crafter, recipe = ns.RecipeName(it.r) or "their crafting list", remaining = it.n, need = it.n, shared = true }
+    end
+  end
   return out
 end
 ns.MarkLines = Lines
@@ -34,6 +41,8 @@ local function AddLines(tip, id)
   for _, l in ipairs(Lines(id)) do
     if l.mine then
       tip:AddLine(("Crafting list: %d for %s (%d still to come)"):format(l.need, l.recipe, l.remaining), 0.6, 0.8, 1)
+    elseif l.shared and l.remaining > 0 then
+      tip:AddLine(("Needed by %s (shared) for %s: %d"):format(l.crafter, l.recipe, l.remaining), 0.4, 0.8, 1)
     elseif l.remaining > 0 then
       tip:AddLine(("Needed by %s for %s: %d of %d"):format(l.crafter, l.recipe, l.remaining, l.need), 0.2, 1, 0.6)
     end

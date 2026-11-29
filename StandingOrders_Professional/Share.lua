@@ -1,0 +1,270 @@
+-- Guild and friends (optional, all off until switched on): share what your crafting list still needs with
+-- your guild and your online friends, and use the lists they share, so you can trade or mail them the
+-- materials (Trade.lua, Mail.lua: a fill button each, never automatic). Lists go out at login, every few
+-- minutes and on Share now; lists come in silently. Only lists of your own faction and ruleset are used,
+-- since those are the players you can trade and mail. The wire format and its checks are Core/Sync.lua.
+
+local _, ns = ...
+local Sync, Names = ns.Sync, ns.Names
+local PREFIX = "SOProf"
+local EVERY = { 5, 10, 15, 30, 60 } -- minutes
+local MAX_AGE = 24 * 3600          -- shared lists older than this are ignored
+local assembler = Sync.NewAssembler()
+local queue, pumping, ticker = {}, false, nil
+local replied = {} -- sender -> when we last answered their request
+local stats = { sent = 0, received = 0, refused = 0 }
+ns.ShareStats = stats
+
+local function S()
+  local db = ns.db
+  db.share = db.share or { every = 10 }
+  return db.share
+end
+
+---------------------------------------------------------------------------------------------------
+-- Who's who. Forever names have surnames, and addon messages may name the sender "Name-Server" or
+-- "Name Surname": compare without the server part, case-insensitively.
+
+local function Norm(name)
+  if type(name) ~= "string" then return "" end
+  name = (Ambiguate and Ambiguate(name, "none")) or name
+  return (name:gsub("%-.*$", ""):lower():gsub("%s+", " "):match("^%s*(.-)%s*$"))
+end
+ns.NormName = Norm
+
+local function OnlineFriends()
+  local out, FL = {}, C_FriendList
+  if not (FL and FL.GetNumFriends) then return out end
+  for i = 1, math.min(FL.GetNumFriends() or 0, 100) do
+    local info = FL.GetFriendInfoByIndex(i)
+    if info and info.connected and info.name then out[#out + 1] = info.name end
+  end
+  return out
+end
+
+local function IsFriend(sender)
+  local n = Norm(sender)
+  local FL = C_FriendList
+  for i = 1, math.min(FL and FL.GetNumFriends and FL.GetNumFriends() or 0, 100) do
+    local info = FL.GetFriendInfoByIndex(i)
+    if info and Norm(info.name) == n then return true end
+  end
+  return false
+end
+
+local function IsGuildMate(sender)
+  if not (IsInGuild and IsInGuild() and GetGuildRosterInfo) then return false end
+  local n = Norm(sender)
+  for i = 1, math.min(GetNumGuildMembers() or 0, 1000) do
+    local name = GetGuildRosterInfo(i)
+    if name and (Norm(name) == n or Norm((name:gsub("%-", " "))) == n) then return true end
+  end
+  return false
+end
+
+---------------------------------------------------------------------------------------------------
+-- Sending: a small queue, a few messages a second, so the server never drops them.
+
+local function Pump()
+  local m = table.remove(queue, 1)
+  if not m then pumping = false; return end
+  local send = C_ChatInfo and C_ChatInfo.SendAddonMessage
+  if send then pcall(send, PREFIX, m.msg, m.channel, m.target); stats.sent = stats.sent + 1 end
+  C_Timer.After(0.25, Pump)
+end
+
+local function Queue(msgs, channel, target)
+  for _, msg in ipairs(msgs) do queue[#queue + 1] = { msg = msg, channel = channel, target = target } end
+  if not pumping and #queue > 0 then pumping = true; C_Timer.After(0, Pump) end
+end
+
+-- Our crafters' missing materials: { [crafter] = { [itemID] = { n, r } } } (this ruleset and faction).
+local function MyLists()
+  local out = {}
+  for crafter, items in pairs(ns.AllNeeds()) do
+    for id, item in pairs(items) do
+      if item.remaining > 0 then
+        local recipe
+        for _, row in ipairs(item.rows) do if row.remaining > 0 then recipe = row.entry.recipeID; break end end
+        out[crafter] = out[crafter] or {}
+        out[crafter][id] = { n = item.remaining, r = recipe }
+      end
+    end
+  end
+  return out
+end
+
+local function Encoded()
+  local _, ruleset, faction = ns.Me()
+  return Sync.Encode(ns.db.owner, time(), faction, ruleset, MyLists())
+end
+
+-- Sends our list to the guild and online friends, as switched on. Returns how many it went to.
+function ns.ShareNow()
+  local n, msgs = 0, nil
+  if S().guild and IsInGuild and IsInGuild() then
+    msgs = msgs or Encoded()
+    Queue(msgs, "GUILD"); n = n + 1
+  end
+  if S().friends then
+    for _, name in ipairs(OnlineFriends()) do
+      msgs = msgs or Encoded()
+      Queue(msgs, "WHISPER", name); n = n + 1
+      if n > 20 then break end
+    end
+  end
+  ns.Debug("shared the crafting list with %d channel(s)", n)
+  return n
+end
+
+-- Pushes our list to one player now (they keep it if we're their guild member or friend).
+function ns.PushTo(name)
+  name = Names.Clean(name)
+  if not name then return ns.Err("/sop push <character> sends your list to one guild member or friend.") end
+  Queue(Encoded(), "WHISPER", name)
+  ns.Print("Sent your crafting list to %s.", name)
+end
+
+-- Asks guild members (and online friends) for their lists.
+local function AskForLists()
+  if not S().use then return end
+  local q = { Sync.Request(ns.db.owner) }
+  if IsInGuild and IsInGuild() then Queue(q, "GUILD") end
+  for _, name in ipairs(OnlineFriends()) do Queue(q, "WHISPER", name) end
+end
+ns.AskForLists = AskForLists
+
+local function Restart()
+  if ticker and ticker.Cancel then ticker:Cancel() end
+  ticker = nil
+  if not (S().guild or S().friends) then return end
+  local every = (S().every or 10) * 60
+  if C_Timer.NewTicker then ticker = C_Timer.NewTicker(every, ns.ShareNow) end
+end
+ns.RestartSharing = Restart
+
+---------------------------------------------------------------------------------------------------
+-- Receiving: silently, from guild members and friends only, this faction and ruleset only.
+
+local remoteCache
+function ns.RemoteNeeds()
+  if not (ns.db and S().use) then return {} end
+  if remoteCache then return remoteCache end
+  local me, ruleset, faction = ns.Me()
+  remoteCache = Sync.Needs(ns.db.remote, faction, ruleset, ns.db.owner, time(), MAX_AGE)
+  for crafter in pairs(remoteCache) do
+    if ns.FindChar(crafter) or crafter == me then remoteCache[crafter] = nil end -- our own: the local list has them
+  end
+  return remoteCache
+end
+local invalidate = ns.Invalidate
+function ns.Invalidate() remoteCache = nil; invalidate() end
+
+-- The recipe's name from its ID (a recipe's ID is its spell's).
+function ns.RecipeName(r)
+  if not r then return nil end
+  local name = (C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(r)) or (GetSpellInfo and GetSpellInfo(r))
+  return name
+end
+
+function ns.OnAddonMessage(prefix, text, channel, sender)
+  if prefix ~= PREFIX or not ns.db then return end
+  local m = Sync.Parse(text)
+  if not m then stats.refused = stats.refused + 1; return end
+  if m.owner == ns.db.owner then return end -- our own, echoed back by the guild channel
+  local trusted = channel == "GUILD" or (channel == "WHISPER" and (IsFriend(sender) or IsGuildMate(sender)))
+  if not trusted then stats.refused = stats.refused + 1; ns.Debug("ignored a list from %s (not a guild member or friend)", tostring(sender)); return end
+  if m.kind == "Q" then
+    local now = GetTime()
+    local shares = (channel == "GUILD" and S().guild) or (channel == "WHISPER" and S().friends)
+    if shares and (not replied[sender] or now - replied[sender] > 60) then
+      replied[sender] = now
+      C_Timer.After(1 + (math.random(0, 30) / 10), function() Queue(Encoded(), "WHISPER", sender) end)
+    end
+    return
+  end
+  if not S().use then return end
+  local list = assembler:Add(m, time())
+  if not list then return end
+  local _, ruleset, faction = ns.Me()
+  if list.faction ~= faction or list.ruleset ~= ruleset then stats.refused = stats.refused + 1; return end
+  if Sync.Store(ns.db.remote, list) then
+    stats.received = stats.received + 1
+    ns.Debug("list from %s: %d crafter(s)", tostring(sender), (function() local n = 0 for _ in pairs(list.crafters) do n = n + 1 end return n end)())
+    ns.Journal("acc-share-received", true, "list stored")
+    ns.Invalidate()
+    ns.RefreshMarks()
+  end
+end
+
+---------------------------------------------------------------------------------------------------
+-- Settings and commands
+
+local function Count()
+  local players, crafters = 0, 0
+  for _ in pairs(ns.db.remote) do players = players + 1 end
+  for _ in pairs(ns.RemoteNeeds()) do crafters = crafters + 1 end
+  return players, crafters
+end
+
+ns.AddSettings(function(B)
+  B.Header("Guild and friends")
+  B.Note("Share what your crafting list still needs with players of your faction and ruleset. Nothing is traded or mailed without your click.")
+  B.Check("Share my list with my guild", "Your guild members who use this addon see what your crafters still need.",
+    function() return S().guild end, function(on) S().guild = on; Restart(); if on then ns.ShareNow() end end)
+  B.Check("Share my list with online friends", "Your online friends who use this addon see what your crafters still need.",
+    function() return S().friends end, function(on) S().friends = on; Restart(); if on then ns.ShareNow() end end)
+  B.Check("Use lists guild members and friends share", "Their needs show on your tooltips, and the trade and mailbox fill buttons offer them.",
+    function() return S().use end, function(on) S().use = on; ns.Invalidate(); if on then AskForLists() end end)
+  local choices = {}
+  for _, m in ipairs(EVERY) do choices[#choices + 1] = { value = m, text = m .. " minutes", tip = ("Send your list again every %d minutes while you play."):format(m) } end
+  B.Choice("StandingOrdersProfessionalEveryDropDown", "Share again every", 110, function() return choices end,
+    function() return S().every end, function(v) S().every = v; Restart() end)
+  B.Button("Share now", "Send your list to your guild and friends now, and ask for theirs.", function()
+    local n = ns.ShareNow(); AskForLists()
+    ns.Print(n > 0 and "Shared your crafting list." or "Sharing is off: tick Share with guild or friends first.")
+  end)
+end)
+
+local function OnOff(word) if word == "on" then return true elseif word == "off" then return false end end
+
+ns.COMMANDS.share = function(rest)
+  local what, word = rest:lower():match("^(%S*)%s*(%S*)$")
+  local on = OnOff(word)
+  if (what == "guild" or what == "friends" or what == "use") and on ~= nil then
+    S()[what] = on; Restart(); ns.Invalidate()
+    if on and what ~= "use" then ns.ShareNow() elseif on then AskForLists() end
+  elseif what == "every" and tonumber(word) then
+    S().every = math.max(1, math.min(120, math.floor(tonumber(word)))); Restart()
+  elseif what ~= "" then
+    return ns.Err("/sop share guild|friends|use on|off, or /sop share every <minutes>.")
+  end
+  local players, crafters = Count()
+  ns.Print("sharing: guild %s, friends %s, using shared lists %s, every %d minutes; lists from %d players, %d crafters need something.",
+    S().guild and "on" or "off", S().friends and "on" or "off", S().use and "on" or "off", S().every, players, crafters)
+end
+ns.COMMANDS.sync = function()
+  local n = ns.ShareNow(); AskForLists()
+  ns.Print(n > 0 and "Shared your crafting list." or "Sharing is off: /sop share guild on, or /sop share friends on.")
+end
+ns.COMMANDS.push = function(rest) ns.PushTo(rest) end
+ns.HELP[#ns.HELP + 1] = "/sop share [guild|friends|use on|off] [every <minutes>] - guild and friends sharing"
+ns.HELP[#ns.HELP + 1] = "/sop sync - share your list now and ask for theirs; /sop push <name> - send it to one player"
+
+---------------------------------------------------------------------------------------------------
+
+table.insert(ns.LOGIN, function()
+  local db = ns.db
+  db.share = db.share or {}
+  if db.share.every == nil then db.share.every = 10 end
+  db.remote = db.remote or {}
+  if not db.owner then db.owner = ("%x%x"):format(time() % 2147483647, math.random(0, 16777215)) end
+  if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(PREFIX) end
+  Restart()
+  -- A few seconds after login: our list out, theirs in.
+  C_Timer.After(8, function() ns.ShareNow(); AskForLists() end)
+end)
+
+local f = CreateFrame("Frame")
+pcall(f.RegisterEvent, f, "CHAT_MSG_ADDON")
+f:SetScript("OnEvent", function(_, _, ...) ns.OnAddonMessage(...) end)

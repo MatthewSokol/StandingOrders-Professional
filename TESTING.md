@@ -41,3 +41,9 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 
 - 3.1 Rulesets: `/sop` heads the list with your ruleset and faction ("Crafting list (PvP, Horde)"); a list added before this build is still there; alts of the same ruleset and faction see it, a character on another ruleset or faction doesn't.
 - 3.2 Options page: Esc > Options > AddOns lists Standing Orders: Professional with the logo, chat logging dropdown and the two switches; `/sop settings`, `/sop options` and `/sop config` open it there. With the Standing Orders hub installed, `/so` shows a Professional tab with the same page.
+- 3.3 Sharing is off on a fresh install: `/sop share` says guild off, friends off, using shared lists off; the Options page's Guild and friends section agrees.
+- 3.4 Share with guild (two accounts in one guild, same faction and ruleset, both with this build): on account A tick "Share my list with my guild" (or `/sop share guild on`); on account B tick "Use lists guild members and friends share". Within a few seconds B's tooltips show "Needed by <A's crafter> (shared) for <recipe>: n", and B's Blizzard bag slots holding it are marked. No chat lines appear on B at chat logging basic.
+- 3.5 Refresh: change "Share again every" to 5 minutes; A's list reaches B again after 5 minutes (B's `/sop share` count stays, needs update after A's needs change). **Share now** and `/sop sync` send at once.
+- 3.6 Friends: with "Share my list with online friends" on A and A as B's friend (not in B's guild), B gets the list silently. `/sop push <B's character>` sends it once.
+- 3.7 Only your faction and ruleset: a list from a character of the other faction or another ruleset never shows on B. A whisper from someone neither in B's guild nor on B's friends list is ignored.
+- 3.8 `/sop share every 15`, `/sop share use off` (tooltip lines from shared lists go), `/sop share use on` (they come back after the next refresh or Share now).

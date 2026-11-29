@@ -42,6 +42,20 @@ their materials the crafter still lacks and mail exactly that, one click per let
   are never mailed. With **Standing Orders: Mail**, use Professional's button for crafting materials;
   `StandingOrdersProfessional:GetMailNeeds()` is there for Mail to pick them up later.
 
+## Guild and friends (optional)
+
+Switch it on in the Options page (Guild and friends) or with `/sop share`:
+
+- **Share my list with my guild / with online friends:** what your crafters still need goes out at login, every
+  few minutes (5 to 60, your choice) and when you click **Share now** (`/sop sync`). `/sop push <name>` sends it
+  to one player.
+- **Use lists guild members and friends share:** their needs show on your tooltips ("Needed by *name* (shared)
+  for *recipe*: 5") and bag slots, and the trade and mailbox fill buttons offer them. Lists arrive silently,
+  only from your guild and your friends, and only lists of your own faction and ruleset count, since those are
+  the players you can trade and mail.
+
+Nothing is ever traded or mailed to anyone without your click.
+
 ## Commands
 
 | Command | What it does |
@@ -54,6 +68,8 @@ their materials the crafter still lacks and mail exactly that, one click per let
 | `/sop mail` | at a mailbox, send the next letter of crafting materials (one letter per use) |
 | `/sop remove <n>`, `/sop clear` | take entries off the list (or right-click **Crafting list** in the profession window) |
 | `/sop log off`, `basic`, `verbose` | how much the addon logs to chat: off (the default), basic (routine lines) or verbose (debugging detail). Results, warnings and replies always show. Your choice is saved and kept. |
+| `/sop share`, `/sop share guild\|friends\|use on\|off`, `/sop share every <minutes>` | guild and friends sharing |
+| `/sop sync`, `/sop push <name>` | share your list now (and ask for theirs); send it to one player |
 | `/sop help` (or `?`) | every command, one line each |
 | `/sop status`, `/sop test`, `/sop debug` | status, self-tests, verbose logging on/off |
 

@@ -17,6 +17,7 @@ local NAME = "Standing Orders: Professional"
 ns.ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Icon" -- the project logo, 128x128 TGA
 ns.ICON_TEXT = "|T" .. ns.ICON .. ":16:16|t " -- inline in tooltips
 ns.LOGIN = {} -- the other files' login steps, run in order at PLAYER_LOGIN
+ns.COMMANDS, ns.HELP = {}, {} -- the other files' /sop words (word -> function(rest)) and help lines
 ns.NAME = NAME
 local db
 local realm, me, faction
@@ -309,6 +310,7 @@ local function Help()
   print("  /sop remove <n> | /sop clear - take entries off the list (or right-click Crafting list)")
   print("  Keybindings: Options > Keybindings > AddOns. Macro: /click StandingOrdersProfessionalMailButton")
   print("  /sop log off|basic|verbose - how much the addon logs to chat (now: " .. ns.ChatLevel() .. ")")
+  for _, line in ipairs(ns.HELP) do print("  " .. line) end
   print("  /sop status | /sop test | /sop debug (verbose on/off)")
 end
 
@@ -370,6 +372,7 @@ SlashCmdList.SOP = function(msg)
     ns.SetChatLevel(ns.ChatLevel() == "verbose" and "basic" or "verbose")
     Print("chat logging: %s.", ns.ChatLevel())
   elseif cmd == "help" or cmd == "?" then Help()
+  elseif ns.COMMANDS[cmd] then ns.COMMANDS[cmd](rest)
   else Print("Unknown command '%s': /sop help lists them.", cmd) end
 end
 
