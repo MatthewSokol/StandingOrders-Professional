@@ -5,7 +5,7 @@
 ## Version: @project-version@
 ## OptionalDeps: StandingOrders_Custodian, StandingOrders_Mail, !Mechanic
 ## SavedVariables: StandingOrdersProfessionalDB
-## IconTexture: Interface\Icons\INV_Fabric_Moonrag_01
+## IconTexture: Interface\AddOns\StandingOrders_Professional\Media\Icon
 ## Category: Professions
 ## X-Website: https://github.com/MatthewSokol/StandingOrders-Professional
 ## X-License: MIT

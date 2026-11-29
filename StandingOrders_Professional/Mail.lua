@@ -166,7 +166,7 @@ local function MakeButton()
   button:SetScript("OnEnter", function(self)
     local crafter, _, sent = ns.NextLetter()
     GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-    GameTooltip:AddLine(ns.NAME)
+    GameTooltip:AddLine(ns.ICON_TEXT .. ns.NAME)
     if crafter then
       GameTooltip:AddLine(("One letter to %s for their crafting list:"):format(crafter), 1, 1, 1, true)
       for id, n in pairs(sent) do GameTooltip:AddLine(("  %d x %s"):format(n, ns.ItemName(id)), 0.2, 1, 0.6) end

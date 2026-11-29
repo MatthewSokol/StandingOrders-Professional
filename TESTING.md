@@ -33,3 +33,4 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 - 2.10 Mail, way 3: bind "Mail the next letter of crafting materials" and press it: one letter per press.
 - 2.11 Mail, way 4: a macro `/click StandingOrdersProfessionalMailButton` sends one letter per press.
 - 2.12 Show the list by keybinding: "Show the crafting list" prints the same as `/sop`.
+- 2.13 Icon: the AddOn List shows the Professional logo next to the addon; the settings window shows it bottom right; the Crafting list and mailbox button tooltips start with it.

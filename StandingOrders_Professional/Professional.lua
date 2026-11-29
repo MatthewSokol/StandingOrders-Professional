@@ -14,6 +14,8 @@ _G.StandingOrdersProfessional = SOP
 ns.SOP = SOP
 
 local NAME = "Standing Orders: Professional"
+ns.ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Icon" -- the project logo, 128x128 TGA
+ns.ICON_TEXT = "|T" .. ns.ICON .. ":16:16|t " -- inline in tooltips
 ns.LOGIN = {} -- the other files' login steps, run in order at PLAYER_LOGIN
 ns.NAME = NAME
 local db

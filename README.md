@@ -1,5 +1,7 @@
 # Standing Orders: Professional
 
+![Standing Orders: Professional](docs/logo.png)
+
 A WoW Forever addon (interface 16001) in the **Standing Orders** suite: an account-wide **crafting list**.
 Put a recipe on the list on the character who'll craft it, and your other characters see which of
 their materials the crafter still lacks and mail exactly that, one click per letter.
