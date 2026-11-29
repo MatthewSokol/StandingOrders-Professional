@@ -45,10 +45,10 @@ function ns.Journal(step, ok, info)
   while #j > 200 do table.remove(j, 1) end
 end
 
--- Chat logging (wow-mod-dev ui.md 5): off, basic or verbose. It limits logging only: feature output,
--- warnings, errors and replies to what the player did always use Print. ns.Log("basic", ...) is for
--- routine lines, ns.Log("verbose", ...) (ns.Debug) for debugging detail. Mechanic's console gets every
--- line whatever the level. The default follows the build; only an explicit choice is saved.
+-- Chat logging (wow-mod-dev ui.md 5): off, basic or verbose; off on every build until the player picks
+-- one, and a saved choice is never reset. It limits logging only: feature output, warnings, errors and
+-- replies to what the player did always use Print. ns.Log("basic", ...) is for routine lines,
+-- ns.Log("verbose", ...) (ns.Debug) for debugging detail. Mechanic's console gets every line.
 local LEVELS = { off = 0, basic = 1, verbose = 2 }
 ns.LOG_LEVELS = LEVELS
 function ns.IsDevBuild(v)
@@ -57,7 +57,8 @@ function ns.IsDevBuild(v)
     or v:find("%-g%x+") ~= nil or v:find("dirty", 1, true) ~= nil or v:find("^%x+$") ~= nil
     or v:find("candidate/", 1, true) ~= nil -- installed exactly at a candidate tag (candidate/v0.1.0)
 end
-function ns.ChatLevel() return (db and LEVELS[db.chatLog or ""] and db.chatLog) or (ns.IsDevBuild() and "basic" or "off") end
+function ns.DefaultChatLevel() return "off" end
+function ns.ChatLevel() return (db and LEVELS[db.chatLog or ""] and db.chatLog) or ns.DefaultChatLevel() end
 function ns.SetChatLevel(level)
   if not LEVELS[level] then return false end
   db.chatLog = level
@@ -297,7 +298,7 @@ local function Status()
   for _, items in pairs(ns.AllNeeds()) do for _ in pairs(items) do n = n + 1 end end
   Print("%s %s on %s: %d entries, %d materials tracked, %d alts known here, bank %s this session.",
     NAME, VERSION, realm, #entries, n, #ns.Alts(), bankSeen and "seen" or "not seen")
-  print("  chat logging: " .. ns.ChatLevel() .. (ns.db.chatLog and "" or " (this build's default)"))
+  print("  chat logging: " .. ns.ChatLevel() .. (ns.db.chatLog and "" or " (the default)"))
   print("  Standing Orders: Mail " .. (_G.StandingOrdersMail and "loaded (Professional's mailbox button sends crafting materials)" or "not loaded"))
   print("  Standing Orders: Custodian " .. (_G.StandingOrdersCustodian and "loaded (protected items are never mailed)" or "not loaded"))
 end
@@ -364,6 +365,7 @@ pcall(f.RegisterEvent, f, "PLAYERBANKSLOTS_CHANGED")
 pcall(f.RegisterEvent, f, "UNIT_SPELLCAST_SUCCEEDED")
 f:SetScript("OnEvent", function(_, event, arg1, _, arg3)
   if event == "ADDON_LOADED" and arg1 == ADDON then
+    local existed = StandingOrdersProfessionalDB ~= nil
     StandingOrdersProfessionalDB = StandingOrdersProfessionalDB or {}
     db = StandingOrdersProfessionalDB
     db.list = db.list or {}       -- entries (Core/Needs), each with realm and faction
@@ -371,6 +373,12 @@ f:SetScript("OnEvent", function(_, event, arg1, _, arg3)
     db.transit = db.transit or {} -- ["realm|crafter"] = { { token, t, items } }
     ns.db = db
     if db.debug ~= nil then db.chatLog, db.debug = db.debug and "verbose" or nil, nil end -- the old switch
+    -- Once: earlier dev builds logged at basic without saving it. Keep that for a dev install that has
+    -- run before and never picked a level, so the new "off" default doesn't take it away.
+    if not db.chatLogUpgraded then
+      if existed and db.chatLog == nil and ns.IsDevBuild() then db.chatLog = "basic" end
+      db.chatLogUpgraded = true
+    end
   elseif event == "PLAYER_LOGIN" then
     local name, second = (UnitNameUnmodified or UnitName)("player")
     me = Names.Full(name, second, SURNAMES)

@@ -8,6 +8,6 @@
 - Tooltip lines and bag-slot marks on the materials another of your characters needs.
 - One-click mailbox button that sends one letter with exactly the materials still needed.
 - `/sop` list, status, self-tests (`/sop test`), debug, and optional Mechanic support.
-- Chat logging levels: `/sop log off|basic|verbose` (off by default in releases, basic in dev builds); `/sop debug` switches verbose on and off.
+- Chat logging levels: `/sop log off|basic|verbose` (off by default on every build; a level you pick is kept); `/sop debug` switches verbose on and off.
 - Settings window (`/sop settings` or `/sop options`): a chat-logging dropdown, and switches for tooltip lines and bag-slot marks.
 - More ways to do each thing: keybindings to add the shown recipe, mail the next letter and show the list; `/sop mail`; a `/click StandingOrdersProfessionalMailButton` macro; right-click Crafting list to take a recipe off.

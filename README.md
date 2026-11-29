@@ -37,7 +37,7 @@ their materials the crafter still lacks and mail exactly that, one click per let
 | `/sop for <n> <character>` | entry n is crafted by another of your characters |
 | `/sop mail` | at a mailbox, send the next letter of crafting materials (one letter per use) |
 | `/sop remove <n>`, `/sop clear` | take entries off the list (or right-click **Crafting list** in the profession window) |
-| `/sop log off`, `basic`, `verbose` | how much the addon logs to chat: off (the default in releases), basic (routine lines) or verbose (debugging detail). Results, warnings and replies always show. |
+| `/sop log off`, `basic`, `verbose` | how much the addon logs to chat: off (the default), basic (routine lines) or verbose (debugging detail). Results, warnings and replies always show. Your choice is saved and kept. |
 | `/sop status`, `/sop test`, `/sop debug` | status, self-tests, verbose logging on/off |
 
 ### Every action, more than one way

@@ -10,7 +10,7 @@ local function bag(slot, id, count, extra)
   BAGS[0][slot] = info
 end
 local function journaled(step)
-  for _, e in ipairs(StandingOrdersProfessionalDB.journal or {}) do if e.step == step and e.ok and e.v == "1.0.0" then return true end end
+  for _, e in ipairs(StandingOrdersProfessionalDB.journal or {}) do if e.step == step and e.ok and e.v == ADDON_VERSION then return true end end
   return false
 end
 local function has(lines, pattern) for _, l in ipairs(lines) do if l:find(pattern) then return true end end return false end
@@ -55,7 +55,7 @@ if SCENARIO == "crafter" then
   CALL("/sop test", SLASH, "test")
   CHECK("selftest: in chat", CHAT_HAS("self%-tests: %d/%d passed"))
   -- Chat logging: 1.0.0 is a release build, so off by default; routine lines show only at basic and up.
-  CHECK("log: release default off", NS.ChatLevel() == "off", NS.ChatLevel())
+  CHECK("log: off by default, nothing saved, no upgrade on a fresh install", NS.ChatLevel() == "off" and StandingOrdersProfessionalDB.chatLog == nil and StandingOrdersProfessionalDB.chatLogUpgraded)
   CHECK("log: the routine craft line stayed out of chat at off", not CHAT_HAS("crafted one"))
   local before = #CHAT
   NS.Log("basic", "routine line"); NS.Log("verbose", "detail line")
@@ -106,6 +106,15 @@ if SCENARIO == "custodian" then CUS_LEVELS[RUNECLOTH] = StandingOrdersCustodian.
 FIRE("ADDON_LOADED", "StandingOrders_Professional")
 FIRE("PLAYER_LOGIN")
 RUNTIMERS()
+if SCENARIO == "upgrade" then
+  CHECK("upgrade: an earlier dev install keeps basic, saved", StandingOrdersProfessionalDB.chatLog == "basic" and StandingOrdersProfessionalDB.chatLogUpgraded)
+  StandingOrdersProfessionalDB.chatLog = nil
+  FIRE("ADDON_LOADED", "StandingOrders_Professional")
+  CHECK("upgrade: runs only once", StandingOrdersProfessionalDB.chatLog == nil and NS.ChatLevel() == "off")
+  StandingOrdersProfessionalDB.chatLog = "verbose"
+else
+  CHECK("log: a release build with saved data stays off", NS.ChatLevel() == "off" and StandingOrdersProfessionalDB.chatLog == nil)
+end
 for _, e in ipairs(StandingOrdersProfessionalDB.journal or {}) do if not e.ok then CHECK("journal: " .. e.step, false, e.info) end end
 CHECK("journal: self-tests ran", journaled("smoke-selftest"))
 CHECK("needs: Felcloth", remaining(FELCLOTH) == 14, remaining(FELCLOTH))

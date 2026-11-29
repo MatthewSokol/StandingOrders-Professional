@@ -21,7 +21,7 @@ local TESTS = {
   { id = "settings", name = "Settings window", category = "Setup", type = "auto",
     description = "The dropdown API the settings window uses exists on this client." },
   { id = "chatlog", name = "Chat logging", category = "Setup", type = "auto",
-    description = "Release builds default to off, dev builds to basic; the level in use is valid." },
+    description = "Off by default on every build; dev and release builds are told apart (for Verbose); the level in use is valid." },
 }
 
 local function Check(names, where)
@@ -73,6 +73,9 @@ local function Result(id)
       ok = ok and got == want
       details[#details + 1] = Detail(v, got and "dev" or "release", got == want)
     end
+    local default = ns.DefaultChatLevel()
+    ok = ok and default == "off"
+    details[#details + 1] = Detail("default with no saved choice", default, default == "off")
     local level = ns.ChatLevel()
     ok = ok and ns.LOG_LEVELS[level] ~= nil
     details[#details + 1] = Detail("level in use", level, ns.LOG_LEVELS[level] ~= nil)

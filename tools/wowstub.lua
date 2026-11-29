@@ -4,7 +4,10 @@
 --   custodian  alt with Standing Orders: Custodian protecting one stack
 --   mechanic   alt with a MechanicLib stub
 --   fail       alt; the server rejects the letter (MAIL_FAILED)
+--   upgrade    alt on a dev build with saved data from an earlier version
 LOG = {}
+-- upgrade: an alt on a dev build (a bare commit hash) whose earlier version defaulted to basic.
+ADDON_VERSION = SCENARIO == "upgrade" and "4af8592" or "1.0.0"
 local function log(s) LOG[#LOG + 1] = s end
 
 -- Events that exist on Forever (checked against other Forever addons). Registering anything else throws,
@@ -182,7 +185,7 @@ tinsert = table.insert
 INSTALLED, LOADED = {}, {}
 C_AddOns = {
   GetAddOnMetadata = function(name, k)
-    if k == "Version" then return "1.0.0" end
+    if k == "Version" then return ADDON_VERSION end
     if k == "Title" and INSTALLED[name] then return name end
   end,
   IsAddOnLoaded = function(name) return LOADED[name] == true end,
