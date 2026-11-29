@@ -197,7 +197,7 @@ end
 CHECK("api: GetMailNeeds", type(StandingOrdersProfessional:GetMailNeeds()) == "table")
 if SCENARIO == "mechanic" then
   CHECK("mechanic: registered", MECH.registered.StandingOrders_Professional ~= nil)
-  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 7)
+  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 8)
 end
 
 -- Lists shared by guild members and friends (the alt scenario).
@@ -228,4 +228,25 @@ if SCENARIO == "alt" then
   FIRE("CHAT_MSG_ADDON", "SOProf", "P^zz9^901^1^|cffff0000Evil|r^14256:5:0", "GUILD", GUILDIE)
   CHECK("shared: escape codes in a name are refused", NS.ShareStats.refused >= 1)
   CHECK("journal: acc-share-received", journaled("acc-share-received"))
+
+  -- Trading with the guild member: Fill trade puts exactly what they need in; we never accept.
+  CALL("trade: /sop trade with no trade open", SLASH, "trade")
+  CHECK("trade: says to open a trade first", CHAT_HAS("Open a trade with the crafter first"))
+  TRADE_PARTNER = { "Cara", "Moonfield" }
+  FIRE("TRADE_SHOW")
+  CHECK("trade: Fill trade shown for a crafter who needs something", StandingOrdersProfessionalTradeButton and StandingOrdersProfessionalTradeButton:IsShown())
+  CALL("trade: click Fill trade", StandingOrdersProfessionalTradeButton:GetScript("OnClick"))
+  CHECK("trade: exactly 5 Felcloth in slot 1", TRADE_SLOTS[1] and TRADE_SLOTS[1].id == FELCLOTH and TRADE_SLOTS[1].count == 5, TRADE_SLOTS[1] and TRADE_SLOTS[1].count)
+  CHECK("trade: never accepted for you", ACCEPTED == 0)
+  FIRE("TRADE_PLAYER_ITEM_CHANGED")
+  CHECK("trade: button hides once filled", not StandingOrdersProfessionalTradeButton:IsShown())
+  FIRE("TRADE_ACCEPT_UPDATE", 1, 1)
+  FIRE("TRADE_CLOSED")
+  FIRE("UI_INFO_MESSAGE", 0, ERR_TRADE_COMPLETE)
+  CHECK("trade: their shared list counts down", not (NS.RemoteNeeds()[GUILDIE] and NS.RemoteNeeds()[GUILDIE][FELCLOTH]))
+  CHECK("journal: acc-trade-fill", journaled("acc-trade-fill"))
+  TRADE_PARTNER, TRADE_SLOTS = { "Some", "Stranger" }, {}
+  FIRE("TRADE_SHOW")
+  CHECK("trade: no button for someone who needs nothing", not StandingOrdersProfessionalTradeButton:IsShown())
+  FIRE("TRADE_CLOSED")
 end

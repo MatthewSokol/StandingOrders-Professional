@@ -16,6 +16,8 @@ local TESTS = {
     description = "C_TradeSkillUI can read recipes and their reagents on this client." },
   { id = "mailapi", name = "Mail API present", category = "Mail", type = "auto",
     description = "The mail functions the one-click letter uses exist on this client." },
+  { id = "tradeapi", name = "Trade API present", category = "Mail", type = "auto",
+    description = "The trade functions the Fill trade button uses exist on this client." },
   { id = "marks", name = "Marks hooked", category = "Setup", type = "auto",
     description = "The tooltip line is hooked, and Blizzard's bag frames were found for slot marks." },
   { id = "settings", name = "Settings window", category = "Setup", type = "auto",
@@ -53,6 +55,9 @@ local function Result(id)
     details[#details + 1] = Detail("C_Container.SplitContainerItem", split and "present" or "missing", split)
     ok = ok and split
     return { passed = ok, message = ok and "All present" or "Missing functions", details = details }
+  elseif id == "tradeapi" then
+    local ok, details = Check({ "ClickTradeButton", "GetTradePlayerItemInfo", "GetTradePlayerItemLink" })
+    return { passed = ok, message = ok and "All present" or "Missing functions: Fill trade can't work", details = details }
   elseif id == "marks" then
     local tip, frames = ns.MarksStatus()
     return { passed = tip ~= nil, message = (tip and ("Tooltip via " .. tip) or "No tooltip hook") .. ", " .. frames .. " bag frames",

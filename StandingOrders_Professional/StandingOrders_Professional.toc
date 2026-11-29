@@ -19,5 +19,6 @@ Marks.lua
 Mail.lua
 Settings.lua
 Share.lua
+Trade.lua
 SelfTest.lua
 Mechanic.lua

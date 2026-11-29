@@ -54,6 +54,10 @@ Switch it on in the Options page (Guild and friends) or with `/sop share`:
   only from your guild and your friends, and only lists of your own faction and ruleset count, since those are
   the players you can trade and mail.
 
+**Fill trade:** open a trade with a crafter whose list you use, and a **Fill trade** button beside the trade
+window puts exactly what they still need in your trade slots (also `/sop trade` or a keybinding). You check
+it and click Trade yourself.
+
 Nothing is ever traded or mailed to anyone without your click.
 
 ## Commands
@@ -69,6 +73,7 @@ Nothing is ever traded or mailed to anyone without your click.
 | `/sop remove <n>`, `/sop clear` | take entries off the list (or right-click **Crafting list** in the profession window) |
 | `/sop log off`, `basic`, `verbose` | how much the addon logs to chat: off (the default), basic (routine lines) or verbose (debugging detail). Results, warnings and replies always show. Your choice is saved and kept. |
 | `/sop share`, `/sop share guild\|friends\|use on\|off`, `/sop share every <minutes>` | guild and friends sharing |
+| `/sop trade` | in a trade: put in what that crafter still needs (you click Trade) |
 | `/sop sync`, `/sop push <name>` | share your list now (and ask for theirs); send it to one player |
 | `/sop help` (or `?`) | every command, one line each |
 | `/sop status`, `/sop test`, `/sop debug` | status, self-tests, verbose logging on/off |

@@ -33,6 +33,7 @@ local function Stacks(want)
   end
   return out
 end
+ns.Stacks = Stacks
 
 -- The next letter: crafter, plan, { [itemID] = count }. Crafters in name order.
 function ns.NextLetter()
@@ -54,6 +55,7 @@ local function Summary(items)
   table.sort(parts)
   return table.concat(parts, ", ")
 end
+ns.Summary = Summary
 
 local function Attached()
   local items, n = {}, 0

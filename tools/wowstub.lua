@@ -14,7 +14,8 @@ local function log(s) LOG[#LOG + 1] = s end
 -- like the real client, which stops the rest of the file loading.
 KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true, MAIL_SHOW = true, MAIL_CLOSED = true, MAIL_FAILED = true,
   MAIL_SEND_SUCCESS = true, MAIL_INBOX_UPDATE = true, BAG_UPDATE_DELAYED = true, BANKFRAME_OPENED = true,
-  PLAYERBANKSLOTS_CHANGED = true, TRADE_SKILL_SHOW = true, UNIT_SPELLCAST_SUCCEEDED = true, CHAT_MSG_ADDON = true }
+  PLAYERBANKSLOTS_CHANGED = true, TRADE_SKILL_SHOW = true, UNIT_SPELLCAST_SUCCEEDED = true, CHAT_MSG_ADDON = true,
+  TRADE_SHOW = true, TRADE_CLOSED = true, TRADE_ACCEPT_UPDATE = true, TRADE_PLAYER_ITEM_CHANGED = true, UI_INFO_MESSAGE = true }
 
 local frames = {}
 local function stub(name)
@@ -124,6 +125,12 @@ function ClickSendMailItemButton(i)
   cursor = nil
   if FOREIGN_ON_ATTACH then FOREIGN[12] = FOREIGN_ON_ATTACH; FOREIGN_ON_ATTACH = nil end
 end
+function ClickTradeButton(i)
+  if not cursor then return end
+  local info = BAGS[cursor.bag][cursor.slot]
+  if info and not info.isLocked then info.isLocked = true; TRADE_SLOTS[i] = { id = info.itemID, count = cursor.count or info.stackCount or 1 } end
+  cursor = nil
+end
 function GetSendMailItem(i)
   if FOREIGN[i] then return "Item " .. FOREIGN[i], FOREIGN[i], 0, 1, 2 end
   local a = attached[i]
@@ -164,6 +171,7 @@ NUM_BAG_SLOTS = 4
 
 -- Character: Forever names have surnames.
 function UnitName(u)
+  if u == "NPC" then return TRADE_PARTNER and TRADE_PARTNER[1], TRADE_PARTNER and TRADE_PARTNER[2] end
   if u ~= "player" then return end
   if SCENARIO == "crafter" then return "Aldren", "Brightwater" end
   return "Bank", "Keeper"
@@ -374,3 +382,11 @@ function SENT_TO(channel, target, kind)
   end
   return n
 end
+
+-- The trade window: TRADE_PARTNER = { first, surname }; TRADE_SLOTS[i] = { id, count } on our side.
+TradeFrame = stub("TradeFrame")
+TRADE_SLOTS, ACCEPTED = {}, 0
+ERR_TRADE_COMPLETE = "Trade complete."
+function GetTradePlayerItemInfo(i) local s = TRADE_SLOTS[i]; if s then return "Item " .. s.id, nil, s.count end end
+function GetTradePlayerItemLink(i) local s = TRADE_SLOTS[i]; if s then return "|Hitem:" .. s.id .. "::|h[x]|h" end end
+function AcceptTrade() ACCEPTED = ACCEPTED + 1 end

@@ -298,6 +298,7 @@ BINDING_HEADER_STANDINGORDERSPROFESSIONAL = NAME
 BINDING_NAME_STANDINGORDERSPROFESSIONAL_ADD = "Add the shown recipe to the crafting list"
 BINDING_NAME_STANDINGORDERSPROFESSIONAL_MAIL = "Mail the next letter of crafting materials"
 BINDING_NAME_STANDINGORDERSPROFESSIONAL_LIST = "Show the crafting list"
+BINDING_NAME_STANDINGORDERSPROFESSIONAL_TRADE = "Fill the trade with what the crafter needs"
 
 local function Help()
   Print("commands (/sop settings opens the settings):")
