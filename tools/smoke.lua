@@ -80,10 +80,14 @@ if SCENARIO == "crafter" then
   CHECK("log: bad level refused", NS.ChatLevel() == "verbose" and CHAT_HAS("off, basic or verbose"))
   -- Settings: both words open the window; the dropdown ticks the level and sets it.
   CALL("/sop settings", SLASH, "settings")
-  CHECK("settings: /sop settings opens the window", StandingOrdersProfessionalSettings and StandingOrdersProfessionalSettings:IsShown())
-  StandingOrdersProfessionalSettings:Hide()
+  CHECK("settings: an Options page named for the hub", #CATEGORIES == 1 and CATEGORIES[1].name == "Standing Orders: Professional" and CATEGORIES[1].frame == StandingOrdersProfessionalOptions)
+  CHECK("settings: /sop settings opens it", OPENED == "Standing Orders: Professional")
+  OPENED = nil
   CALL("/sop options", SLASH, "options")
-  CHECK("settings: /sop options opens it too", StandingOrdersProfessionalSettings:IsShown())
+  CHECK("settings: /sop options opens it too", OPENED == "Standing Orders: Professional")
+  OPENED = nil
+  CALL("/sop config", SLASH, "config")
+  CHECK("settings: /sop config as well", OPENED == "Standing Orders: Professional")
   local items = DROPDOWN_ITEMS("StandingOrdersProfessionalLogDropDown")
   CHECK("settings: release build offers Off, Basic and the level in use", #items == 3, #items)
   local ticked = 0

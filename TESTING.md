@@ -40,3 +40,4 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 ## 3. Unit 0.1.0, rulesets, options page, guild and friends
 
 - 3.1 Rulesets: `/sop` heads the list with your ruleset and faction ("Crafting list (PvP, Horde)"); a list added before this build is still there; alts of the same ruleset and faction see it, a character on another ruleset or faction doesn't.
+- 3.2 Options page: Esc > Options > AddOns lists Standing Orders: Professional with the logo, chat logging dropdown and the two switches; `/sop settings`, `/sop options` and `/sop config` open it there. With the Standing Orders hub installed, `/so` shows a Professional tab with the same page.

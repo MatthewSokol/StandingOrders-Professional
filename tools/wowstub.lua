@@ -339,3 +339,15 @@ function DROPDOWN_ITEMS(name) menu = {}; DROPDOWNS[name].init(nil, 1); return me
 -- versions keyed by, so the saved data moves to "PvP" at login (Names.Regroup).
 Enum.GameRule = { PvPRuleset = 1, RPRuleset = 2, HardcoreRuleset = 3 }
 C_GameRules = { IsGameRuleActive = function(rule) return rule == 1 end }
+
+-- The Options window: categories registered (CATEGORIES) and the one opened (OPENED).
+CATEGORIES, OPENED = {}, nil
+Settings = {
+  RegisterCanvasLayoutCategory = function(frame, name)
+    local c = { frame = frame, name = name }
+    function c:GetID() return self.name end
+    return c
+  end,
+  RegisterAddOnCategory = function(c) CATEGORIES[#CATEGORIES + 1] = c end,
+  OpenToCategory = function(id) OPENED = id end,
+}

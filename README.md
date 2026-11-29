@@ -47,7 +47,7 @@ their materials the crafter still lacks and mail exactly that, one click per let
 | Command | What it does |
 | --- | --- |
 | `/sop` | the crafting list and what each recipe still needs |
-| `/sop settings` (or `options`) | the settings window: chat logging, tooltip lines, bag-slot marks |
+| `/sop settings` (or `options`) | the Options page (also Esc > Options > AddOns, and the Standing Orders hub): chat logging, tooltip lines, bag-slot marks, guild and friends |
 | `/sop add [count] [recipe name]` | add the recipe shown in the profession window, or one by name |
 | `/sop count <n> <count>` | change how many of entry n to craft |
 | `/sop for <n> <character>` | entry n is crafted by another of your characters |
