@@ -1,6 +1,7 @@
--- At a mailbox: one button sends one letter of crafting materials to one crafter, with exactly the
--- counts still needed (splitting a stack when it holds more). Each letter is one click: nothing here
--- sends by itself, retries, or chains letters. On the crafter, the inbox is counted, so materials that
+-- At a mailbox: one button sends one letter of crafting materials to one of your crafters, with exactly
+-- the counts still needed (splitting a stack when it holds more). Each letter is one click: nothing here
+-- sends by itself, retries, or chains letters. For guild members and friends whose lists you use, a second
+-- button only fills the letter: you check it and click Send. On the crafter, the inbox is counted, so materials that
 -- arrived stop being "on the way".
 
 local _, ns = ...
@@ -10,8 +11,8 @@ local ATTACH_MAX = ATTACHMENTS_MAX_SEND or 12
 local MAIL_KEEP = 30 * 86400 -- mail is kept 30 days: a letter not seen in the inbox by then is gone
 ns.MAIL_KEEP = MAIL_KEEP
 
-local mailOpen, pending, lastSubject = false, nil, nil
-local button
+local mailOpen, pending, lastSubject, lastItems = false, nil, nil, nil
+local button, fillButton
 
 local function Protected(id)
   local CUS = _G.StandingOrdersCustodian
@@ -72,29 +73,40 @@ local function Same(a, b)
   return true
 end
 
--- The click: attach and send one letter, all inside this one press.
-function ns.SendNext()
-  if not mailOpen then return ns.Err("Open a mailbox first.") end
-  if pending then return ns.Err("The last letter is still on its way to the server.") end
-  if C_Mail and C_Mail.IsCommandPending and C_Mail.IsCommandPending() then return ns.Err("The mailbox is busy (another addon). Click again in a moment.") end
-  local crafter, plan, sent = ns.NextLetter()
-  if not crafter then return ns.Print("Nothing here that a crafting list still needs.") end
+-- Checks before a letter: an open mailbox, nothing pending, an empty Send Mail page. Returns a problem.
+local function NotReady()
+  if not mailOpen then return "Open a mailbox first." end
+  if pending and pending.manual then return "There's a filled letter on the Send Mail page: click Send, or clear it." end
+  if pending then return "The last letter is still on its way to the server." end
+  if C_Mail and C_Mail.IsCommandPending and C_Mail.IsCommandPending() then return "The mailbox is busy (another addon). Click again in a moment." end
   if SendMailFrame and not SendMailFrame:IsShown() and MailFrameTab_OnClick then MailFrameTab_OnClick(nil, 2) end
-  if select(2, Attached()) > 0 then return ns.Err("The Send Mail page already has items on it: send or clear them first.") end
+  if select(2, Attached()) > 0 then return "The Send Mail page already has items on it: send or clear them first." end
+end
 
+-- Attaches a plan's stacks; returns what's attached, the letter's token and subject, or nil if postage is short.
+local function Attach(plan)
   for i, p in ipairs(plan) do
     ClearCursor()
     if p.split then C.SplitContainerItem(p.bag, p.slot, p.take) else C.PickupContainerItem(p.bag, p.slot) end
     ClickSendMailItemButton(i)
     ClearCursor()
   end
-  local items = Attached()
-  local token = Token()
-  local subject = ("Crafting materials [SOP:%s]"):format(token)
   if (GetSendMailPrice() or 0) > (GetMoney() or 0) then
     ClearSendMail()
     return ns.Err("Not enough money for the postage.")
   end
+  local token = Token()
+  return Attached(), token, ("Crafting materials [SOP:%s]"):format(token)
+end
+
+-- The click: attach and send one letter, all inside this one press.
+function ns.SendNext()
+  local problem = NotReady()
+  if problem then return ns.Err(problem) end
+  local crafter, plan, sent = ns.NextLetter()
+  if not crafter then return ns.Print("Nothing here that a crafting list still needs.") end
+  local items, token, subject = Attach(plan)
+  if not items then return end
   if not Same(items, sent) then
     -- The game didn't take everything at once (it can lag on split stacks): leave the letter ready.
     if SendMailNameEditBox then SendMailNameEditBox:SetText(crafter) end
@@ -107,13 +119,48 @@ function ns.SendNext()
   SendMail(crafter, subject, "Sent by " .. ns.NAME .. " for your crafting list.")
 end
 
+-- Guild members' and friends' crafters with needs we hold: the next one, its plan and counts.
+function ns.NextSharedLetter()
+  local crafters, needs = {}, ns.RemoteNeeds()
+  for crafter in pairs(needs) do crafters[#crafters + 1] = crafter end
+  table.sort(crafters)
+  for _, crafter in ipairs(crafters) do
+    local want = {}
+    for id, it in pairs(needs[crafter]) do want[id] = it.n end
+    local plan, sent = Needs.Plan(want, Stacks(want), ATTACH_MAX)
+    if #plan > 0 then return crafter, plan, sent end
+  end
+end
+
+-- The fill button: attaches what a guild member's or friend's crafter needs and fills in the letter.
+-- It never sends: you check the letter and click Send.
+function ns.FillSharedLetter()
+  local problem = NotReady()
+  if problem then return ns.Err(problem) end
+  local crafter, plan = ns.NextSharedLetter()
+  if not crafter then return ns.Print("Nothing here that a guild member's or friend's list still needs.") end
+  local items, token, subject = Attach(plan)
+  if not items then return end
+  if SendMailNameEditBox then SendMailNameEditBox:SetText(crafter) end
+  if SendMailSubjectEditBox then SendMailSubjectEditBox:SetText(subject) end
+  pending = { to = crafter, token = token, items = items, t = time(), manual = true, shared = true }
+  ns.Journal("acc-mail-fill", true, #plan .. " stacks")
+  ns.Print("Filled a letter to %s: %s. Check it and click Send.", crafter, Summary(items))
+end
+
 local function OnSent()
   local p = pending
   pending = nil
   if not (p and lastSubject and Needs.Token(lastSubject) == p.token) then return end
-  local list = ns.Transit(p.to)
-  list[#list + 1] = { token = p.token, t = p.t, items = p.items }
-  ns.Print("Mailed %s to %s.", Summary(p.items), p.to)
+  local items = lastItems or p.items -- what was attached when the letter went
+  if p.shared then
+    ns.Sync.Subtract(ns.db.remote, p.to, items) -- their list counts down until their next one
+    ns.Invalidate()
+  else
+    local list = ns.Transit(p.to)
+    list[#list + 1] = { token = p.token, t = p.t, items = items }
+  end
+  ns.Print("Mailed %s to %s.", Summary(items), p.to)
   ns.Journal("acc-mail-sent", true, tostring(select(2, Attached()) == 0))
   ns.RefreshMarks()
   if ns.RefreshMailButton then ns.RefreshMailButton() end
@@ -146,6 +193,16 @@ ns.ScanInbox = ScanInbox
 -- The button, beside the mail window
 
 function ns.RefreshMailButton()
+  if fillButton then
+    local crafter, plan = nil, nil
+    if mailOpen and not pending then crafter, plan = ns.NextSharedLetter() end
+    if crafter then
+      fillButton:SetText(("Fill letter: %d to %s"):format(#plan, (crafter:match("^(%S+)") or crafter)))
+      fillButton:Show()
+    else
+      fillButton:Hide()
+    end
+  end
   if not button then return end
   local crafter, plan = nil, nil
   if mailOpen then crafter, plan = ns.NextLetter() end
@@ -180,12 +237,37 @@ local function MakeButton()
   button:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 function ns.HasMailButton() return button ~= nil end
+
+local function MakeFillButton()
+  fillButton = CreateFrame("Button", "StandingOrdersProfessionalFillButton", UIParent, "UIPanelButtonTemplate")
+  fillButton:SetSize(170, 24)
+  fillButton:SetPoint("TOPLEFT", MailFrame, "TOPRIGHT", 4, -88)
+  fillButton:SetFrameStrata("HIGH")
+  fillButton:Hide()
+  fillButton:SetScript("OnClick", function() ns.SOP:FillLetter() end)
+  fillButton:SetScript("OnEnter", function(self)
+    local crafter, _, sent = ns.NextSharedLetter()
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(ns.ICON_TEXT .. ns.NAME)
+    if crafter then
+      GameTooltip:AddLine(("Fills a letter to %s (a guild member's or friend's crafter) with what they still need:"):format(crafter), 1, 1, 1, true)
+      for id, n in pairs(sent) do GameTooltip:AddLine(("  %d x %s"):format(n, ns.ItemName(id)), 0.2, 1, 0.6) end
+      GameTooltip:AddLine("It doesn't send: you check the letter and click Send. Also /sop fill or a keybinding.", 0.6, 0.6, 0.6, true)
+    end
+    GameTooltip:Show()
+  end)
+  fillButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+function ns.SOP:FillLetter() ns.FillSharedLetter(); ns.RefreshMailButton() end
+ns.COMMANDS.fill = function() ns.SOP:FillLetter() end
+ns.HELP[#ns.HELP + 1] = "/sop fill - at a mailbox, fill a letter for a guild member's or friend's crafter (you click Send)"
 -- The other ways to send (button, /sop mail, keybinding; a macro uses /click on the button): one letter each.
 function ns.SOP:MailNext() ns.SendNext(); ns.RefreshMailButton() end
 
 table.insert(ns.LOGIN, function()
   MakeButton()
-  hooksecurefunc("SendMail", function(_, subject) lastSubject = subject end)
+  MakeFillButton()
+  hooksecurefunc("SendMail", function(_, subject) lastSubject, lastItems = subject, Attached() end)
 end)
 
 local f = CreateFrame("Frame")

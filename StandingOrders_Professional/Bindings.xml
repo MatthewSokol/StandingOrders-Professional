@@ -8,6 +8,9 @@
   <Binding name="STANDINGORDERSPROFESSIONAL_TRADE" category="ADDONS">
     StandingOrdersProfessional:FillTrade()
   </Binding>
+  <Binding name="STANDINGORDERSPROFESSIONAL_FILL" category="ADDONS">
+    StandingOrdersProfessional:FillLetter()
+  </Binding>
   <Binding name="STANDINGORDERSPROFESSIONAL_LIST" category="ADDONS">
     StandingOrdersProfessional:ShowList()
   </Binding>

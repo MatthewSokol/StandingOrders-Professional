@@ -249,4 +249,22 @@ if SCENARIO == "alt" then
   FIRE("TRADE_SHOW")
   CHECK("trade: no button for someone who needs nothing", not StandingOrdersProfessionalTradeButton:IsShown())
   FIRE("TRADE_CLOSED")
+
+  -- The mailbox for a friend's crafter: Fill letter attaches and fills in, but never sends.
+  bag(6, FELCLOTH, 10)
+  FIRE("MAIL_CLOSED"); FIRE("MAIL_SHOW")
+  local before = #SENT
+  CHECK("fill: button shown for the friend's crafter", StandingOrdersProfessionalFillButton:IsShown())
+  CALL("fill: click Fill letter", StandingOrdersProfessionalFillButton:GetScript("OnClick"))
+  CHECK("fill: nothing sent by the addon", #SENT == before)
+  CHECK("fill: addressed to the friend's crafter", SendMailNameEditBox:GetText() == FRIEND)
+  local _, id, _, count = GetSendMailItem(1)
+  CHECK("fill: exactly 5 Felcloth attached", id == FELCLOTH and count == 5, count)
+  CALL("fill: you click Send", SendMail, FRIEND, SendMailSubjectEditBox:GetText(), "")
+  RUNTIMERS()
+  CHECK("fill: their list counts down once sent", not (NS.RemoteNeeds()[FRIEND] and NS.RemoteNeeds()[FRIEND][FELCLOTH]))
+  CHECK("fill: button hides with nothing left", not StandingOrdersProfessionalFillButton:IsShown())
+  CHECK("journal: acc-mail-fill", journaled("acc-mail-fill"))
+  CALL("fill: /sop fill with nothing to fill", SLASH, "fill")
+  CHECK("fill: says so", CHAT_HAS("Nothing here that a guild member's or friend's list still needs"))
 end
