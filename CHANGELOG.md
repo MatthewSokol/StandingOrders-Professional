@@ -9,6 +9,7 @@
 - One-click mailbox button that sends one letter with exactly the materials still needed.
 - `/sop` list, status, self-tests (`/sop test`), debug, and optional Mechanic support.
 - Chat logging levels: `/sop log off|basic|verbose` (off by default on every build; a level you pick is kept); `/sop debug` switches verbose on and off.
+- `/sop help` (or `/sop ?`) lists the commands; an unknown word gets one line pointing to it.
 - Project logo and in-game icon (AddOn List, settings window, button tooltips).
 - Settings window (`/sop settings` or `/sop options`): a chat-logging dropdown, and switches for tooltip lines and bag-slot marks.
 - More ways to do each thing: keybindings to add the shown recipe, mail the next letter and show the list; `/sop mail`; a `/click StandingOrdersProfessionalMailButton` macro; right-click Crafting list to take a recipe off.

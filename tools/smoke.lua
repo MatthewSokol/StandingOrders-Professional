@@ -52,6 +52,16 @@ if SCENARIO == "crafter" then
   CHECK("craft: counts down", e.count == 2, e.count)
   CALL("/sop", SLASH, "")
   CHECK("list: shows the entry", CHAT_HAS("2 x Mooncloth Robe for " .. CRAFTER))
+  -- The bare command shows the list (its main job), help lists the commands, an unknown word gets one line.
+  local n = #CHAT
+  CALL("/sop help", SLASH, "help")
+  CHECK("help: lists the commands and names settings", CHAT_HAS("/sop settings opens the settings") and #CHAT - n > 8, #CHAT - n)
+  n = #CHAT
+  CALL("/sop ?", SLASH, "?")
+  CHECK("help: ? is an alias", #CHAT - n > 8)
+  n = #CHAT
+  CALL("/sop frobnicate", SLASH, "frobnicate")
+  CHECK("help: unknown word is one line", #CHAT - n == 1 and CHAT_HAS("Unknown command 'frobnicate': /sop help lists them"))
   CALL("/sop test", SLASH, "test")
   CHECK("selftest: in chat", CHAT_HAS("self%-tests: %d/%d passed"))
   -- Chat logging: 1.0.0 is a release build, so off by default; routine lines show only at basic and up.

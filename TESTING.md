@@ -35,3 +35,4 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 - 2.12 Show the list by keybinding: "Show the crafting list" prints the same as `/sop`.
 - 2.13 Icon: the AddOn List shows the Professional logo next to the addon; the settings window shows it bottom right; the Crafting list and mailbox button tooltips start with it.
 - 2.14 README "What makes this crafting list different": each bullet is still true in game (tooltip line names crafter, recipe and count; letters carry exact counts; a second alt does not resend what is on the way; Mooncloth asked for as Felcloth; Custodian-protected items stay). Re-check at every release.
+- 2.15 Bare command and help (sm-help): `/sop` shows the crafting list (its main job); `/sop help` and `/sop ?` list every command and say `/sop settings` opens the settings; `/sop frobnicate` prints one line pointing to `/sop help`.

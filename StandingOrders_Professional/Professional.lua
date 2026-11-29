@@ -282,8 +282,8 @@ BINDING_NAME_STANDINGORDERSPROFESSIONAL_MAIL = "Mail the next letter of crafting
 BINDING_NAME_STANDINGORDERSPROFESSIONAL_LIST = "Show the crafting list"
 
 local function Help()
-  Print("commands:")
-  print("  /sop - the crafting list and what each recipe still needs")
+  Print("commands (/sop settings opens the settings):")
+  print("  /sop - the crafting list and what each recipe still needs (/sop help: this list)")
   print("  /sop settings - chat logging, tooltip lines and bag marks (also /sop options)")
   print("  /sop add [count] [recipe name] - add the recipe shown in the profession window (or by name)")
   print("  /sop mail - at a mailbox, send the next letter of crafting materials (one letter each time)")
@@ -352,7 +352,8 @@ SlashCmdList.SOP = function(msg)
     -- The old debug switch: verbose on, or back to basic.
     ns.SetChatLevel(ns.ChatLevel() == "verbose" and "basic" or "verbose")
     Print("chat logging: %s.", ns.ChatLevel())
-  else Help() end
+  elseif cmd == "help" or cmd == "?" then Help()
+  else Print("Unknown command '%s': /sop help lists them.", cmd) end
 end
 
 ---------------------------------------------------------------------------------------------------
