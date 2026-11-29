@@ -87,6 +87,23 @@ local SURNAMES = (function()
   return type(consts) == "table" and consts.CHARACTERNAME_SURNAME_SEPARATOR ~= nil
 end)()
 
+-- The ruleset from the client's game rules ("PvP", "RP-PvE", "Hardcore"...), or nil on clients without
+-- them, which key by realm name instead. Characters of one ruleset and faction can mail and trade.
+local function Ruleset()
+  local R, active = Enum and Enum.GameRule, C_GameRules and C_GameRules.IsGameRuleActive
+  if not (R and active) or (R.PvPRuleset == nil and R.RPRuleset == nil and R.HardcoreRuleset == nil) then return end
+  local function On(rule)
+    if rule == nil then return false end
+    local ok, v = pcall(active, rule)
+    return ok and v and true or false
+  end
+  if On(R.HardcoreRuleset) then return "Hardcore" end
+  local rp, pvp = On(R.RPRuleset), On(R.PvPRuleset)
+  return (rp and "RP-" or "") .. (pvp and "PvP" or "PvE")
+end
+ns.Ruleset = Ruleset
+
+-- me, the ruleset (or realm name) and the faction: what the list, mail and trades are kept per.
 function ns.Me() return me, realm, faction end
 function ns.Surnames() return SURNAMES end
 
@@ -249,7 +266,7 @@ local function List()
     return Print("The crafting list is empty. Open a profession and click Crafting list (or /sop add).")
   end
   local needs = ns.AllNeeds()
-  Print("Crafting list (%s):", realm)
+  Print("Crafting list (%s, %s):", realm, faction or "?")
   for i, e in ipairs(entries) do
     print(("  %d. %d x %s for %s"):format(i, e.count, e.name, e.crafter))
     for _, row in ipairs(Needs.Rows(e, {})) do
@@ -385,7 +402,13 @@ f:SetScript("OnEvent", function(_, event, arg1, _, arg3)
   elseif event == "PLAYER_LOGIN" then
     local name, second = (UnitNameUnmodified or UnitName)("player")
     me = Names.Full(name, second, SURNAMES)
-    realm, faction = GetRealmName(), UnitFactionGroup("player")
+    faction = UnitFactionGroup("player")
+    local realmName = (GetRealmName and GetRealmName()) or ""
+    realm = Ruleset() or realmName
+    if realm ~= realmName then
+      local moved = Names.Regroup(db, realm, realmName, me)
+      if moved > 0 then ns.Log("basic", "Moved %d saved record(s) from realm names to the %s ruleset.", moved, realm) end
+    end
     db.chars[realm] = db.chars[realm] or {}
     local rec = db.chars[realm][me] or {}
     db.chars[realm][me] = rec

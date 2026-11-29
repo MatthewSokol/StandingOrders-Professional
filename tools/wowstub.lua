@@ -334,3 +334,8 @@ local menu
 function UIDropDownMenu_AddButton(info) menu[#menu + 1] = info end
 function CloseDropDownMenus() end
 function DROPDOWN_ITEMS(name) menu = {}; DROPDOWNS[name].init(nil, 1); return menu end
+
+-- Forever's game rules: this character is on the PvP ruleset. GetRealmName gives "Forever", which earlier
+-- versions keyed by, so the saved data moves to "PvP" at login (Names.Regroup).
+Enum.GameRule = { PvPRuleset = 1, RPRuleset = 2, HardcoreRuleset = 3 }
+C_GameRules = { IsGameRuleActive = function(rule) return rule == 1 end }

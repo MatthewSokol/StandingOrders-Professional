@@ -24,14 +24,14 @@ if SCENARIO == "crafter" then
   FIRE("ADDON_LOADED", "StandingOrders_Professional")
   FIRE("PLAYER_LOGIN")
   CHECK("loaded: /sop", SLASH ~= nil and SLASH_SOP1 == "/sop")
-  CHECK("names: saved by full name", StandingOrdersProfessionalDB.chars.Forever[CRAFTER] ~= nil)
+  CHECK("names: saved by full name", StandingOrdersProfessionalDB.chars.PvP[CRAFTER] ~= nil)
   FIRE("TRADE_SKILL_SHOW")
   CHECK("window: Crafting list button", StandingOrdersProfessionalAddButton ~= nil)
   CALL("window: click the button", StandingOrdersProfessionalAddButton:GetScript("OnClick"))
   local e = StandingOrdersProfessionalDB.list[1]
   CHECK("add: entry saved", e and e.name == "Mooncloth Robe" and e.count == 2 and e.crafter == CRAFTER, e and e.name)
   CHECK("add: Mooncloth expanded to Felcloth", e and e.subs and e.subs[MOONCLOTH] and e.subs[MOONCLOTH].reagents[1].id == FELCLOTH)
-  CHECK("add: bags counted", e and StandingOrdersProfessionalDB.chars.Forever[CRAFTER].bags[MOONCLOTH] == 1)
+  CHECK("add: bags counted", e and StandingOrdersProfessionalDB.chars.PvP[CRAFTER].bags[MOONCLOTH] == 1)
   -- 2 robes: 8 Mooncloth, 1 on hand -> 7 to make -> 14 Felcloth; 12 Runecloth, 2 on hand -> 10.
   CHECK("needs: Felcloth", remaining(FELCLOTH) == 14, remaining(FELCLOTH))
   CHECK("needs: Runecloth", remaining(RUNECLOTH) == 10, remaining(RUNECLOTH))
@@ -40,12 +40,12 @@ if SCENARIO == "crafter" then
   CHECK("add: same recipe adds to the count", #StandingOrdersProfessionalDB.list == 1 and e.count == 3, e and e.count)
   CHECK("tooltip: the crafter sees its own line", has(TOOLTIP(RUNECLOTH), "Crafting list: 18 for Mooncloth Robe"), TOOLTIP(RUNECLOTH)[1])
   -- A letter from an alt arrives: it stops being "on the way" and counts from the inbox.
-  StandingOrdersProfessionalDB.transit["Forever|" .. CRAFTER] = { { token = "ab1", t = 900, items = { [RUNECLOTH] = 5 } } }
+  StandingOrdersProfessionalDB.transit["PvP|" .. CRAFTER] = { { token = "ab1", t = 900, items = { [RUNECLOTH] = 5 } } }
   NS.Invalidate()
   CHECK("transit: counted before it arrives", remaining(RUNECLOTH) == 11, remaining(RUNECLOTH))
   INBOX = { { subject = "Crafting materials [SOP:ab1]", items = { [RUNECLOTH] = 5 } } }
   FIRE("MAIL_SHOW"); FIRE("MAIL_INBOX_UPDATE")
-  CHECK("inbox: letter no longer in transit", #StandingOrdersProfessionalDB.transit["Forever|" .. CRAFTER] == 0)
+  CHECK("inbox: letter no longer in transit", #StandingOrdersProfessionalDB.transit["PvP|" .. CRAFTER] == 0)
   CHECK("inbox: counted once", remaining(RUNECLOTH) == 11, remaining(RUNECLOTH))
   CHECK("mail: no button for the crafter's own needs", not StandingOrdersProfessionalMailButton:IsShown())
   FIRE("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 18560)
@@ -126,6 +126,7 @@ else
   CHECK("log: a release build with saved data stays off", NS.ChatLevel() == "off" and StandingOrdersProfessionalDB.chatLog == nil)
 end
 for _, e in ipairs(StandingOrdersProfessionalDB.journal or {}) do if not e.ok then CHECK("journal: " .. e.step, false, e.info) end end
+CHECK("ruleset: saved data moved from the realm name to PvP", StandingOrdersProfessionalDB.chars.PvP[CRAFTER] ~= nil and StandingOrdersProfessionalDB.chars.Forever == nil and StandingOrdersProfessionalDB.list[1].realm == "PvP")
 CHECK("journal: self-tests ran", journaled("smoke-selftest"))
 CHECK("needs: Felcloth", remaining(FELCLOTH) == 14, remaining(FELCLOTH))
 CHECK("tooltip: needed by the crafter", has(TOOLTIP(FELCLOTH), "Needed by " .. CRAFTER .. " for Mooncloth Robe: 14 of 14"), TOOLTIP(FELCLOTH)[1])
