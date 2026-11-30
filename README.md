@@ -64,6 +64,17 @@ you'd send, not what you have.
 Your own list works the same way: its order is its priority (`/sop move <n> <position>`), so materials that
 arrive without being earmarked fill the first entries first.
 
+## The requests window
+
+`/sop window` (or a keybinding, or **Open requests window** in the Options page) has two tabs:
+
+- **Requests you make:** your list in priority order. Drag a row or use its arrows to reorder. Each says
+  whether it's ready to craft (and for whom) or what it's still waiting for. When you can craft one, **Craft**
+  makes one and **Craft N** makes all you can, like the profession window's Create All.
+- **Requests you help with:** a checklist in the order you'd send. Ticked is accepted, unticked is skipped.
+  Drag to reorder; green means your bags cover it, yellow part of it, grey nothing yet. It's what you'd send,
+  not what you have.
+
 ## Guild and friends (optional)
 
 Switch it on in the Options page (Guild and friends; friends and how often are under Show advanced options) or with `/sop sharing`:
@@ -105,6 +116,7 @@ Nothing is ever traded or mailed to anyone without your click.
 | `/sop requests`, `accept <n> on\|off\|default`, `move <n> <position>`, `order newest\|oldest`, `reset` | the requests you help with, in order, and what your bags cover |
 | `/sop move <n> <position>` | reorder your own list (its order is its priority) |
 | `/sop request <n> <player>` | make entry n a direct request for that player (`none` to undo) |
+| `/sop window` | the requests window (Requests you make, Requests you help with) |
 | `/sop help` (or `?`) | every command, one line each |
 | `/sop status`, `/sop test`, `/sop debug` | status, self-tests, verbose logging on/off |
 

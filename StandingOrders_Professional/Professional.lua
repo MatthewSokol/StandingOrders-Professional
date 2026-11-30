@@ -417,6 +417,7 @@ BINDING_HEADER_STANDINGORDERSPROFESSIONAL = NAME
 BINDING_NAME_STANDINGORDERSPROFESSIONAL_ADD = "Add the shown recipe to the crafting list"
 BINDING_NAME_STANDINGORDERSPROFESSIONAL_MAIL = "Mail the next letter of crafting materials"
 BINDING_NAME_STANDINGORDERSPROFESSIONAL_LIST = "Show the crafting list"
+BINDING_NAME_STANDINGORDERSPROFESSIONAL_WINDOW = "Open or close the requests window"
 BINDING_NAME_STANDINGORDERSPROFESSIONAL_TRADE = "Fill the trade with what the crafter needs"
 BINDING_NAME_STANDINGORDERSPROFESSIONAL_FILL = "Fill a letter for a guild member's or friend's crafter"
 

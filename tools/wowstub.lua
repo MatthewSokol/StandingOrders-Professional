@@ -26,6 +26,8 @@ local function stub(name)
       if k == "GetText" then return rawget(t, "__text") or "" end
       if k == "SetText" then rawset(t, "__text", a[1]); return end
       if k == "IsShown" or k == "IsVisible" then return rawget(t, "__shown") or false end
+      if k == "SetShown" then if a[1] then t:Show() else t:Hide() end return end
+      if k == "IsMouseOver" then return rawget(t, "__mouse") or false end
       if k == "Show" then rawset(t, "__shown", true); local s = rawget(t, "__s_OnShow"); if s then s(t) end return end
       if k == "Hide" then rawset(t, "__shown", false); local s = rawget(t, "__s_OnHide"); if s then s(t) end return end
       if k == "SetScript" then rawset(t, "__s_" .. a[1], a[2]); return end
@@ -259,7 +261,8 @@ RECIPES = {
 }
 C_TradeSkillUI = {
   GetAllRecipeIDs = function() local t = {} for id in pairs(RECIPES) do t[#t + 1] = id end table.sort(t) return t end,
-  GetRecipeInfo = function(id) local r = RECIPES[id]; return r and { recipeID = id, name = r.name, learned = r.learned } end,
+  GetRecipeInfo = function(id) local r = RECIPES[id]; return r and { recipeID = id, name = r.name, learned = r.learned, numAvailable = r.available or 0 } end,
+  CraftRecipe = function(id, n) CRAFTED = { id = id, n = n } end,
   GetRecipeSchematic = function(id)
     local r = RECIPES[id]
     if not r then return nil end

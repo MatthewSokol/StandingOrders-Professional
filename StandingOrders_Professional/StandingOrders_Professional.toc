@@ -22,5 +22,6 @@ Settings.lua
 Share.lua
 Trade.lua
 Priority.lua
+Window.lua
 SelfTest.lua
 Mechanic.lua

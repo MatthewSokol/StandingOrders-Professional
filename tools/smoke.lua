@@ -192,6 +192,25 @@ if SCENARIO == "crafter" then
   CHECK("direct: /sop request <n> none undoes it", d.forName == nil)
   CALL("/sop request 1 Dana Brook", SLASH, "request 1 Dana Brook")
   CHECK("direct: /sop request <n> <player> sets it", d.forName == "Dana Brook")
+
+  -- The requests window: your requests with Craft buttons, in an order you can change.
+  StandingOrdersProfessionalDB.list[2] = { realm = "PvP", faction = "Horde", recipeID = 18560, name = "Mooncloth Robe", count = 3, crafter = CRAFTER,
+    reagents = { { id = MOONCLOTH, n = 4 }, { id = RUNECLOTH, n = 6 } } }
+  RECIPES[18560].available = 2
+  NS.Invalidate()
+  CALL("/sop window", SLASH, "window")
+  CHECK("window: open on Requests you make", StandingOrdersProfessionalWindow:IsShown())
+  local rows = NS.WindowRows()
+  CHECK("window: the direct request says who it's for", rows[1].text:GetText():find("for Dana Brook", 1, true) ~= nil, rows[1].text:GetText())
+  CHECK("window: Craft all offers what the bags allow", rows[2].craftAll:IsShown() and rows[2].craftAll:GetText() == "Craft 2", rows[2].craftAll:GetText())
+  CALL("window: Craft all", rows[2].craftAll:GetScript("OnClick"))
+  CHECK("window: crafts 2 of the robe in one click", CRAFTED and CRAFTED.id == 18560 and CRAFTED.n == 2)
+  CALL("window: the robe's up arrow", rows[2].up:GetScript("OnClick"))
+  CHECK("window: the robe is first now", StandingOrdersProfessionalDB.list[1].name == "Mooncloth Robe")
+  rawset(rows[2], "__mouse", true)
+  CALL("window: drag row 1 onto row 2", function() rows[1]:GetScript("OnDragStart")(rows[1]); rows[1]:GetScript("OnDragStop")(rows[1]) end)
+  CHECK("window: dragged back down", StandingOrdersProfessionalDB.list[2].name == "Mooncloth Robe")
+  rawset(rows[2], "__mouse", false)
   return
 end
 
@@ -390,4 +409,11 @@ if SCENARIO == "alt" then
   CHECK("priority: moved to the top", NS.HelpList().list[1].crafter == GUILDIE)
   CALL("/sop requests reset", SLASH, "requests reset")
   CHECK("priority: reset puts the groups back", NS.HelpList().list[1].group == "direct")
+  CALL("/sop requests accept 1 default", SLASH, "requests accept 1 default")
+  CALL("/sop window help", SLASH, "window help")
+  local rows = NS.WindowRows()
+  CHECK("window: the checklist ticks accepted requests", rows[1].check:IsShown() and rows[1].check:GetChecked())
+  rows[1].check:SetChecked(false)
+  CALL("window: untick the first", rows[1].check:GetScript("OnClick"), rows[1].check)
+  CHECK("window: unticked is rejected", NS.HelpList().list[1].cover == "rejected")
 end
