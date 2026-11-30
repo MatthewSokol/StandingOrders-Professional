@@ -6,7 +6,7 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 
 - 1.1 Install: full game restart (new addon folder); Standing Orders: Professional is enabled in the AddOn List.
 - 1.2 `/sop test` on any character: 5/5 passed (auto validated: `smoke-selftest`).
-- 1.3 Crafter: open Tailoring on a recipe with a craftable reagent (Mooncloth Robe), set the count box to 2, click **Crafting list**: chat says "Added 2 x ..." (auto validated: `acc-add`).
+- 1.3 Crafter: open Tailoring on a recipe with a craftable reagent (Mooncloth Robe), type 2 in the small box left of **Crafting list** (it takes any number, even with no materials), click **Crafting list**: chat says "Added 2 x ..." (auto validated: `acc-add`).
 - 1.4 Crafter: `/sop` lists the entry with Felcloth (not Mooncloth) and Runecloth, minus what the crafter holds.
 - 1.5 Crafter: hover Runecloth: "Crafting list: ... (n still to come)".
 - 1.6 Alt (same realm and faction): hover Felcloth in the bags: "Needed by <crafter> for Mooncloth Robe: n of n"; its Blizzard bag slot has a small mailbox mark.

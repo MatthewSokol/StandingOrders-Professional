@@ -27,6 +27,8 @@ if SCENARIO == "crafter" then
   CHECK("names: saved by full name", StandingOrdersProfessionalDB.chars.PvP[CRAFTER] ~= nil)
   FIRE("TRADE_SKILL_SHOW")
   CHECK("window: Crafting list button", StandingOrdersProfessionalAddButton ~= nil)
+  CHECK("window: our own count box, 1 to start", StandingOrdersProfessionalCountBox and StandingOrdersProfessionalCountBox:GetText() == "1")
+  StandingOrdersProfessionalCountBox:SetText("2")
   CALL("window: click the button", StandingOrdersProfessionalAddButton:GetScript("OnClick"))
   local e = StandingOrdersProfessionalDB.list[1]
   CHECK("add: entry saved", e and e.name == "Mooncloth Robe" and e.count == 2 and e.crafter == CRAFTER, e and e.name)
@@ -117,6 +119,9 @@ if SCENARIO == "crafter" then
   -- The other ways: the keybinding adds the shown recipe, a right-click on the button takes it off.
   CALL("keybinding: add", StandingOrdersProfessional.AddShownRecipe, StandingOrdersProfessional)
   CHECK("keybinding: added with the box's count", #StandingOrdersProfessionalDB.list == 1 and StandingOrdersProfessionalDB.list[1].count == 2)
+  StandingOrdersProfessionalCountBox:SetText("0")
+  CHECK("window: an empty or zero box counts as 1", NS.CraftCount() == 1)
+  StandingOrdersProfessionalCountBox:SetText("2")
   CALL("right-click: remove", StandingOrdersProfessionalAddButton:GetScript("OnClick"), StandingOrdersProfessionalAddButton, "RightButton")
   CHECK("right-click: taken off", #StandingOrdersProfessionalDB.list == 0)
   CALL("keybinding: list", StandingOrdersProfessional.ShowList, StandingOrdersProfessional)

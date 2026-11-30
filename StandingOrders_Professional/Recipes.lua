@@ -105,12 +105,14 @@ end
 ---------------------------------------------------------------------------------------------------
 -- The button
 
-local button
+-- Our own count box: Blizzard's craft-count box won't go above what you can craft right now, and the
+-- list is for what you can't craft yet.
+local button, countBox
 local function CraftCount()
-  local box = Page() and Page().CreateMultipleInputBox
-  local n = box and box.GetValue and tonumber(box:GetValue())
-  return (n and n >= 1) and math.floor(n) or 1
+  local n = countBox and tonumber(countBox:GetText())
+  return (n and n >= 1) and math.min(math.floor(n), 999) or 1
 end
+ns.CraftCount = CraftCount
 
 local function MakeButton()
   local page = Page()
@@ -120,6 +122,22 @@ local function MakeButton()
   local anchor = page.CreateAllButton or page.CreateMultipleInputBox or page.CreateButton
   if anchor then button:SetPoint("RIGHT", anchor, "LEFT", -8, 0) else button:SetPoint("BOTTOMLEFT", page, "BOTTOMLEFT", 300, 6) end
   button:SetText("Crafting list")
+  countBox = CreateFrame("EditBox", "StandingOrdersProfessionalCountBox", page, "InputBoxTemplate")
+  countBox:SetSize(34, 20)
+  countBox:SetPoint("RIGHT", button, "LEFT", -6, 0)
+  countBox:SetAutoFocus(false)
+  countBox:SetNumeric(true)
+  countBox:SetMaxLetters(3)
+  countBox:SetText("1")
+  countBox:SetScript("OnEnterPressed", function(self) self:ClearFocus() end)
+  countBox:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
+  countBox:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP")
+    GameTooltip:AddLine("How many to add")
+    GameTooltip:AddLine("How many of this recipe Crafting list adds, even if you have none of the materials yet.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  countBox:SetScript("OnLeave", function() GameTooltip:Hide() end)
   button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   button:SetScript("OnClick", function(_, mouse)
     if mouse == "RightButton" then ns.RemoveShown() else ns.AddFromWindow(CraftCount()) end
@@ -129,7 +147,7 @@ local function MakeButton()
     GameTooltip:AddLine(ns.ICON_TEXT .. ns.NAME)
     GameTooltip:AddLine(("Adds %d of this recipe to the crafting list, crafted by this character. Your other characters then mail the materials still missing."):format(CraftCount()), 1, 1, 1, true)
     GameTooltip:AddLine("Right-click: take this recipe off the list.", 1, 0.82, 0, true)
-    GameTooltip:AddLine("Set the count in the box next to Create. /sop shows the list.", 0.6, 0.6, 0.6, true)
+    GameTooltip:AddLine("Set how many in the box to the left. /sop shows the list.", 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
   end)
   button:SetScript("OnLeave", function() GameTooltip:Hide() end)
