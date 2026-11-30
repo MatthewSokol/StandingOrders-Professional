@@ -124,6 +124,32 @@ function B.Choice(name, label, width, choices, cur, set, opts)
   return dd
 end
 
+-- A dropdown of choices() where several can be ticked: isOn(value), toggle(value, on), text() for the box.
+function B.Multi(name, label, width, choices, isOn, toggle, text, opts)
+  if not Mine(opts) then return end
+  FlushHeader()
+  local fs = parent:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+  fs:SetPoint("TOPLEFT", 20, y - 6)
+  fs:SetText(label)
+  local dd = CreateFrame("Frame", name, parent, "UIDropDownMenuTemplate")
+  dd:SetPoint("TOPLEFT", 170, y)
+  UIDropDownMenu_SetWidth(dd, width)
+  UIDropDownMenu_Initialize(dd, function(_, level)
+    for _, c in ipairs(choices()) do
+      local info = UIDropDownMenu_CreateInfo()
+      info.text, info.arg1, info.checked = c.text, c.value, isOn(c.value)
+      info.isNotRadio, info.keepShownOnClick = true, true
+      info.tooltipTitle, info.tooltipText, info.tooltipOnButton = c.text, c.tip, true
+      info.func = function(_, v) toggle(v, not isOn(v)); UIDropDownMenu_SetText(dd, text()) end
+      UIDropDownMenu_AddButton(info, level)
+    end
+  end)
+  dd.refresh = function() UIDropDownMenu_SetText(dd, text()) end
+  rows[#rows + 1] = dd
+  y = y - 34
+  return dd
+end
+
 function B.Button(label, tip, onClick, opts)
   if not Mine(opts) then return end
   FlushHeader()

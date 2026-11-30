@@ -14,6 +14,7 @@ Core\Names.lua
 Core\Needs.lua
 Core\Sync.lua
 Core\Requests.lua
+Core\Ranks.lua
 Professional.lua
 Recipes.lua
 Marks.lua
@@ -22,6 +23,7 @@ Settings.lua
 Share.lua
 Trade.lua
 Priority.lua
+Ranks.lua
 Window.lua
 SelfTest.lua
 Mechanic.lua

@@ -19,7 +19,7 @@ Requests.GROUPS = {
   { id = "self_other", label = "Your other characters", accept = true },
   { id = "guild_friend", label = "Friends in your guild", accept = true },
   { id = "friend", label = "Friends outside your guild", accept = true },
-  { id = "guild_crafter", label = "Guild leader and guild crafters", accept = true },
+  { id = "guild_leader", label = "Guild leaders (ranks you pick)", accept = true },
   { id = "guild", label = "Others in your guild", accept = true },
   { id = "other", label = "Others", accept = false },
 }
@@ -27,13 +27,13 @@ Requests.RANK = {}
 for i, g in ipairs(Requests.GROUPS) do Requests.RANK[g.id] = i end
 
 -- The group for what we know about a request's crafter:
--- { forMe, own, sameGuild, friend, guildmate, guildCrafter }.
+-- { forMe, own, sameGuild, friend, guildmate, guildLeader }.
 function Requests.Classify(info)
   if info.forMe then return "direct" end
   if info.own then return info.sameGuild and "self_guild" or "self_other" end
   if info.friend and info.guildmate then return "guild_friend" end
   if info.friend then return "friend" end
-  if info.guildCrafter then return "guild_crafter" end
+  if info.guildLeader then return "guild_leader" end
   if info.guildmate then return "guild" end
   return "other"
 end

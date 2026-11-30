@@ -12,6 +12,7 @@ local function P()
   db.prio = db.prio or {}
   local p = db.prio
   p.accept, p.groups, p.score = p.accept or {}, p.groups or {}, p.score or {}
+  if p.groups.guild_crafter ~= nil then p.groups.guild_leader, p.groups.guild_crafter = p.groups.guild_crafter, nil end
   return p
 end
 
@@ -50,9 +51,9 @@ local function SharedRequests()
   local out = {}
   for _, r in ipairs(ns.SharedRequests and ns.SharedRequests() or {}) do
     local guildmate = ns.IsGuildMate(r.crafter)
-    local rankIndex, rankName = ns.GuildRankOf(r.crafter)
-    local crafterRank = guildmate and (rankIndex == 0 or (rankName or ""):lower():find("craft", 1, true) ~= nil)
-    r.group = Requests.Classify({ forMe = r.forMe, friend = ns.IsFriend(r.crafter), guildmate = guildmate, guildCrafter = crafterRank })
+    local rankIndex = ns.GuildRankOf(r.crafter)
+    local leader = guildmate and ns.IsLeaderRank(rankIndex)
+    r.group = Requests.Classify({ forMe = r.forMe, friend = ns.IsFriend(r.crafter), guildmate = guildmate, guildLeader = leader })
     r.name = r.name or ns.RecipeName(r.recipeID) or "their crafting list"
     out[#out + 1] = r
   end

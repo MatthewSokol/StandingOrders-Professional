@@ -15,7 +15,7 @@ local function log(s) LOG[#LOG + 1] = s end
 KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true, MAIL_SHOW = true, MAIL_CLOSED = true, MAIL_FAILED = true,
   MAIL_SEND_SUCCESS = true, MAIL_INBOX_UPDATE = true, BAG_UPDATE_DELAYED = true, BANKFRAME_OPENED = true,
   PLAYERBANKSLOTS_CHANGED = true, TRADE_SKILL_SHOW = true, UNIT_SPELLCAST_SUCCEEDED = true, CHAT_MSG_ADDON = true,
-  TRADE_SHOW = true, TRADE_CLOSED = true, TRADE_ACCEPT_UPDATE = true, TRADE_PLAYER_ITEM_CHANGED = true, UI_INFO_MESSAGE = true }
+  GUILD_RANKS_UPDATE = true, TRADE_SHOW = true, TRADE_CLOSED = true, TRADE_ACCEPT_UPDATE = true, TRADE_PLAYER_ITEM_CHANGED = true, UI_INFO_MESSAGE = true }
 
 local frames = {}
 local function stub(name)
@@ -199,6 +199,10 @@ function GetGuildRosterInfo(i)
   return g, "Member", 5
 end
 function GetGuildInfo(u) if u == "player" and IN_GUILD then return "Testguild", "Member", 5 end end
+-- The guild's ranks: RANKS[1] is the guild master (GuildControlGetRankName is 1-based).
+RANKS = { "Guild Master", "Officer", "Crafter", "Member" }
+function GuildControlGetNumRanks() return IN_GUILD and #RANKS or 0 end
+function GuildControlGetRankName(i) return RANKS[i] end
 C_FriendList = {
   GetNumFriends = function() return #FRIENDS end,
   GetFriendInfoByIndex = function(i) local f = FRIENDS[i]; return f and { name = f[1], connected = f[2] } end,

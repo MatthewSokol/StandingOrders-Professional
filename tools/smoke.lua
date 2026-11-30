@@ -397,7 +397,7 @@ if SCENARIO == "alt" then
   local h = NS.HelpList()
   local order = {}
   for i, r in ipairs(h.list) do order[i] = r.group end
-  CHECK("priority: direct, then guild leader, then guild", order[1] == "direct" and order[2] == "guild_crafter" and order[3] == "guild", table.concat(order, " "))
+  CHECK("priority: direct, then guild leader, then guild", order[1] == "direct" and order[2] == "guild_leader" and order[3] == "guild", table.concat(order, " "))
   CHECK("priority: bags go down the list", h.list[1].cover == "full" and h.list[2].cover == "part" and h.list[3].cover == "none",
     (h.list[1].cover or "?") .. " " .. (h.list[2].cover or "?") .. " " .. (h.list[3].cover or "?"))
   CALL("/sop requests", SLASH, "requests")
@@ -409,6 +409,25 @@ if SCENARIO == "alt" then
   CHECK("priority: moved to the top", NS.HelpList().list[1].crafter == GUILDIE)
   CALL("/sop requests reset", SLASH, "requests reset")
   CHECK("priority: reset puts the groups back", NS.HelpList().list[1].group == "direct")
+  -- Guild leaders are the ranks you pick (guild master and officer by default); a rank you opt in counts too.
+  GUILD[#GUILD + 1] = { "Hal Crafter", "Crafter", 2 }
+  list("g4", "Hal Crafter", 1, 40)
+  local function groupOf(name) for _, r in ipairs(NS.HelpList().list) do if r.crafter == name then return r.group end end end
+  CHECK("ranks: a Crafter is just guild at first", groupOf("Hal Crafter") == "guild", groupOf("Hal Crafter"))
+  CALL("/sop ranks 3 on", SLASH, "ranks 3 on")
+  CHECK("ranks: opted in, a Crafter counts as a guild leader", groupOf("Hal Crafter") == "guild_leader", groupOf("Hal Crafter"))
+  CHECK("ranks: /sop ranks lists them", CHAT_HAS("%[x%] 3%. Crafter"))
+  -- An 'Officer Alt' rank is inserted above Crafter: alarm, then follow the names.
+  table.insert(RANKS, 3, "Officer Alt")
+  FIRE("GUILD_RANKS_UPDATE")
+  CHECK("ranks: alarm in chat and a popup", CHAT_HAS("Your guild's ranks changed") and POPUPS[#POPUPS].which == "SOP_RANKS_CHANGED")
+  CHECK("ranks: says what moved", CHAT_HAS("\"Crafter\" was rank 3 and is rank 4 now"))
+  local popups = #POPUPS
+  FIRE("GUILD_RANKS_UPDATE")
+  CHECK("ranks: not raised twice in a session", #POPUPS == popups)
+  CALL("ranks: Follow the names", StaticPopupDialogs.SOP_RANKS_CHANGED.OnAccept)
+  CHECK("ranks: Crafter is ticked at its new position", NS.IsLeaderRank(3) and not NS.IsLeaderRank(2))
+  CHECK("journal: acc-ranks-alarm", journaled("acc-ranks-alarm"))
   CALL("/sop requests accept 1 default", SLASH, "requests accept 1 default")
   CALL("/sop window help", SLASH, "window help")
   local rows = NS.WindowRows()

@@ -54,8 +54,9 @@ in `/sop`, with who it's for and who sent the materials ("completed by *their al
 
 Everything you could send (your other characters' lists, and guild members' and friends' if you use them)
 is one list in this order: **direct requests to you** > your characters in this guild > your other
-characters > friends in your guild > friends outside it > guild leader and guild crafters > others in your
-guild > others. Within each group the newest request goes first (or the oldest: your choice). Each group is
+characters > friends in your guild > friends outside it > **guild leaders** (the ranks you pick: guild
+master and officers unless you choose others) > others in your guild > others. If your guild's ranks move
+(a rank inserted above one you picked), you're warned and asked to follow the names or pick again. Within each group the newest request goes first (or the oldest: your choice). Each group is
 accepted or not by default (Options page), and you can accept, skip or move any one request
 (`/sop requests`). Your bags are shared out down the list, and the mailbox and trade buttons send exactly
 that, so with too few materials the request you care about most gets them. `/sop requests` shows what
@@ -114,6 +115,7 @@ Nothing is ever traded or mailed to anyone without your click.
 | `/sop fill` | at a mailbox: fill a letter for a guild member's or friend's crafter (you click Send) |
 | `/sop share` (or `sync`), `/sop push <name>` | send your list now (and ask for theirs); send it to one player |
 | `/sop requests`, `accept <n> on\|off\|default`, `move <n> <position>`, `order newest\|oldest`, `reset` | the requests you help with, in order, and what your bags cover |
+| `/sop ranks`, `/sop ranks <n> on\|off`, `/sop ranks follow` | which guild ranks count as guild leaders |
 | `/sop move <n> <position>` | reorder your own list (its order is its priority) |
 | `/sop request <n> <player>` | make entry n a direct request for that player (`none` to undo) |
 | `/sop window` | the requests window (Requests you make, Requests you help with) |
