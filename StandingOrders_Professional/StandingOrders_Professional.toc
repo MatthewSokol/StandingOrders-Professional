@@ -13,6 +13,7 @@
 Core\Names.lua
 Core\Needs.lua
 Core\Sync.lua
+Core\Requests.lua
 Professional.lua
 Recipes.lua
 Marks.lua
