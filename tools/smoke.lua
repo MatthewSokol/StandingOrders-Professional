@@ -261,6 +261,20 @@ if SCENARIO == "crafter" then
   shared = NS.MyShareLists()[CRAFTER] or {}
   CHECK("vendor: ticked, the direct request asks for the thread", has(THREAD, "Dana Brook") and not has(0, "Dana Brook"))
   StandingOrdersProfessionalDB.vendorAsk = nil
+
+  -- Alternates: with Mining, a recipe needing Copper Bar takes Copper Ore too; ore in the bags counts.
+  StandingOrdersProfessionalDB.list = {}
+  MINING, SHOWN_RECIPE = true, 2738
+  StandingOrdersProfessionalCountBox:SetText("3")
+  bag(10, 2770, 5)
+  CALL("alts: add the axe", StandingOrdersProfessionalAddButton:GetScript("OnClick"), StandingOrdersProfessionalAddButton, "LeftButton")
+  local axe = StandingOrdersProfessionalDB.list[1]
+  CHECK("alts: the entry takes ore for its bars", axe and axe.alts and axe.alts[2840] and axe.alts[2840].id == 2770)
+  CHECK("alts: 5 ore count toward the 12 bars", remaining(2840) == 7, remaining(2840))
+  local s2 = NS.MyShareLists()[CRAFTER] or {}
+  CHECK("alts: the shared list says ore is welcome", s2[1] and s2[1].id == 2840 and s2[1].o == true)
+  MINING = nil
+  StandingOrdersProfessionalDB.list = {}
   return
 end
 
@@ -494,6 +508,17 @@ if SCENARIO == "alt" then
   NS.Invalidate()
   local function ownHas(id) for _, r in ipairs(NS.HelpList().list) do if r.own and r.items[id] then return true end end end
   CHECK("vendor: your alts are asked for vendor items by default", ownHas(2320))
+  -- Your alt's request takes ore for bars: you send bars first, then ore.
+  table.insert(StandingOrdersProfessionalDB.list, { realm = "PvP", faction = "Horde", recipeID = 2738, name = "Copper Axe", count = 3, crafter = CRAFTER, added = 7,
+    reagents = { { id = 2840, n = 4 } }, alts = { [2840] = { id = 2770, ratio = 1 } } })
+  bag(11, 2840, 4); bag(12, 2770, 20)
+  NS.Invalidate()
+  local send = NS.AllocFor(CRAFTER) or {}
+  CHECK("alts: bars first, then ore for the rest", send[2840] == 4 and send[2770] == 8, tostring(send[2840]) .. " / " .. tostring(send[2770]))
+  CHECK("alts: an ore holder sees the request on the ore's tooltip", has(TOOLTIP(2770), "as Copper Bar"), TOOLTIP(2770)[1])
+  table.remove(StandingOrdersProfessionalDB.list)
+  BAGS[0][11], BAGS[0][12] = nil, nil
+  NS.Invalidate()
   StandingOrdersProfessionalDB.vendorAsk = { self = false }
   NS.Invalidate()
   CHECK("vendor: switched off, your alts aren't", not ownHas(2320) and #TOOLTIP(2320) == 0)

@@ -67,6 +67,12 @@ Only materials from other players pay for it: your own stock and your alts' lett
 send is set aside for it. When their materials reach you (by mail or trade) it moves to **Ready to craft**
 in `/sop list`, with who it's for and who sent the materials ("completed by *their alt*, for *them*").
 
+## Bars or ore
+
+A crafter with Mining takes ore for the bars a recipe needs (copper, tin, silver, iron, gold, mithril,
+truesilver, thorium; dark iron at 8 ore a bar). Ore they already have counts, rows say "or <ore>", and your
+other characters send bars first, then ore for the rest. A crafter without Mining is only sent bars.
+
 ## Vendor materials
 
 Materials merchants sell (threads, dyes, vials, flux, and whatever you've seen a merchant sell in unlimited

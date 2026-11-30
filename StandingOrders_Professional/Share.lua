@@ -95,7 +95,7 @@ local function MyLists()
           if price then gold[e] = (gold[e] or 0) + price * row.remaining end
         elseif row.remaining > 0 then
           out[crafter] = out[crafter] or {}
-          table.insert(out[crafter], { id = id, n = row.remaining, r = e.recipeID, a = e.added, f = e.forName })
+          table.insert(out[crafter], { id = id, n = row.remaining, r = e.recipeID, a = e.added, f = e.forName, o = item.alt ~= nil or nil })
         end
       end
     end

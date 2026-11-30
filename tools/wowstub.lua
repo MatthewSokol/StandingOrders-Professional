@@ -423,3 +423,9 @@ function GetTradeTargetItemLink(i) local s = TRADE_TARGET and TRADE_TARGET[i]; i
 function TakeInboxItem(i, a) for _, h in ipairs(HOOKS.TakeInboxItem or {}) do h(i, a) end end
 function AutoLootMailItem(i) for _, h in ipairs(HOOKS.AutoLootMailItem or {}) do h(i) end end
 function GetTradeTargetItemInfo(i) local s = TRADE_TARGET and TRADE_TARGET[i]; if s then return "Item " .. s, nil, TRADE_TARGET_COUNT or 1 end end
+
+-- Professions: MINING = true gives this character Mining (skill line 186).
+function GetProfessions() if MINING then return 1 end end
+function GetProfessionInfo(i) if i == 1 and MINING then return "Mining", nil, 100, 150, 0, 0, 186 end end
+ITEMS[2840], ITEMS[2770] = "Copper Bar", "Copper Ore"
+RECIPES[2738] = { name = "Copper Axe", output = 2047, yield = 1, learned = true, reagents = { { 2840, 4 } } }

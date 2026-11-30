@@ -26,8 +26,14 @@ function Needs.Rows(entry, pool)
   local rows, count = {}, math.max(0, math.floor(entry.count or 0))
   local function add(r, need)
     if need <= 0 then return end
-    local covered = Take(pool, r.id, need)
-    rows[#rows + 1] = { id = r.id, name = r.name, need = need, remaining = need - covered }
+    local remaining = need - Take(pool, r.id, need)
+    local alt = entry.alts and entry.alts[r.id] -- bars that can come as ore (Core/Alternates)
+    if alt and remaining > 0 then
+      local use = math.min(pool[alt.id] or 0, remaining * alt.ratio)
+      use = use - use % alt.ratio
+      if use > 0 then pool[alt.id] = pool[alt.id] - use; remaining = remaining - use / alt.ratio end
+    end
+    rows[#rows + 1] = { id = r.id, name = r.name, need = need, remaining = remaining, alt = alt }
   end
   for _, r in ipairs(entry.reagents or {}) do
     local need = (r.n or 1) * count
@@ -74,7 +80,7 @@ function Needs.Compute(entries, pools)
         for id, n in pairs(e.funded or {}) do pool[id] = n end
       end
       for _, row in ipairs(Needs.Rows(e, pool)) do
-        local item = out[c][row.id] or { need = 0, remaining = 0, private = 0, name = row.name, rows = {} }
+        local item = out[c][row.id] or { need = 0, remaining = 0, private = 0, name = row.name, rows = {}, alt = row.alt }
         out[c][row.id] = item
         item.need, item.remaining = item.need + row.need, item.remaining + row.remaining
         if not e.forName then item.private = item.private + row.remaining end

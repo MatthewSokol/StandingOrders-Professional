@@ -1,5 +1,6 @@
 -- Offline specs for Core/Sync (node tools/run.js specs, or Mechanic's sandbox.test).
 _G.ns = _G.ns or {}
+require("Core.Alternates")
 require("Core.Sync")
 local Sync = _G.ns.Sync
 
@@ -154,5 +155,16 @@ describe("Sync gold for vendor items", function()
     assert.equals(12005, req.gold)
     assert.is_nil(req.items[0])
     assert.equals(2, req.items[FELCLOTH])
+  end)
+end)
+
+describe("Sync alternates", function()
+  it("says a request takes ore for its bars", function()
+    local msgs = Sync.Encode("abc1", 500, "Horde", "PvP", { ["Aldren Brightwater"] = { { id = 2840, n = 12, r = 2738, a = 5, o = true } } })
+    local cache = {}
+    Sync.Store(cache, assemble(msgs, 100))
+    local req = Sync.Requests(cache, "Horde", "PvP", "me", 150, 3600)[1]
+    assert.equals(2770, req.alts[2840].id)
+    assert.is_nil(req["for"])
   end)
 end)

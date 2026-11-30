@@ -35,6 +35,7 @@ local function Materials(list)
   for _, m in ipairs(list) do
     local color = m.a >= m.b and GREEN or (m.a > 0 and YELLOW or GREY)
     local vendor = ns.IsVendorItem and ns.IsVendorItem(m.id) and " |cff9d9d9d(vendor)|r" or ""
+    if m.alt then vendor = vendor .. (" |cff9d9d9dor|r %s %s"):format(Icon(ItemIcon(m.alt.id), 16), ns.ItemName(m.alt.id)) end
     parts[#parts + 1] = ("%s |c%s%d/%d|r %s%s"):format(Icon(ItemIcon(m.id), 16), color, m.a, m.b, ns.ItemName(m.id), vendor)
   end
   return table.concat(parts, "   ")
@@ -60,7 +61,7 @@ local function MineData()
       local mats = {}
       for id, item in pairs(needs[e.crafter] or {}) do
         for _, r in ipairs(item.rows) do
-          if r.entry == e then mats[#mats + 1] = { id = id, a = r.need - r.remaining, b = r.need } end
+          if r.entry == e then mats[#mats + 1] = { id = id, a = r.need - r.remaining, b = r.need, alt = item.alt } end
         end
       end
       local ready = not waiting[e]
@@ -103,7 +104,7 @@ local function HelpData(which)
   for i, r in ipairs(ns.HelpList().list) do
     if InTab(r, which) then
       local mats = {}
-      for id, n in pairs(r.items) do mats[#mats + 1] = { id = id, a = r.give and r.give[id] or 0, b = n } end
+      for id, n in pairs(r.items) do mats[#mats + 1] = { id = id, a = r.give and r.give[id] or 0, b = n, alt = r.alts and r.alts[id] } end
       local badges = Badges(r)
       local cover = COVER[r.cover] or COVER.none
       out[#out + 1] = {

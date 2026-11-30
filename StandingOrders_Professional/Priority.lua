@@ -38,6 +38,7 @@ local function OwnRequests(myGuild)
               byEntry[e], out[#out + 1] = r, r
             end
             r.items[id] = (r.items[id] or 0) + row.remaining
+            if item.alt then r.alts = r.alts or {}; r.alts[id] = item.alt end
           end
         end
       end
@@ -82,20 +83,32 @@ function ns.HelpList()
   local list = OwnRequests(myGuild)
   for _, r in ipairs(SharedRequests()) do list[#list + 1] = r end
   Requests.Sort(list, P().order or "lifo", P().score)
-  local want, have = {}, {}
-  for _, r in ipairs(list) do for id in pairs(r.items) do want[id] = true end end
+  local want, have, alts = {}, {}, {}
+  for _, r in ipairs(list) do
+    for id in pairs(r.items) do want[id] = true end
+    for id, alt in pairs(r.alts or {}) do want[alt.id] = true; alts[r.crafter] = alts[r.crafter] or {}; alts[r.crafter][id] = alt end
+  end
   for _, s in ipairs(ns.Stacks(want)) do have[s.id] = (have[s.id] or 0) + s.count end
-  cache = { list = list, alloc = Requests.Allocate(list, ns.Accepted, have) }
+  -- Ore counts toward bars a request takes it for, in whole bars.
+  local pool = {}
+  for id, n in pairs(have) do pool[id] = n end
+  for _, byCrafter in pairs(alts) do
+    for id, alt in pairs(byCrafter) do
+      if not pool["ore" .. alt.id] then pool["ore" .. alt.id] = true; pool[id] = (pool[id] or 0) + math.floor((have[alt.id] or 0) / alt.ratio) end
+    end
+  end
+  for k in pairs(pool) do if type(k) == "string" then pool[k] = nil end end
+  cache = { list = list, alloc = Requests.Allocate(list, ns.Accepted, pool), have = have, alts = alts }
   return cache
 end
 
--- What to send each crafter now: a copy of their share of your bags ({ [itemID] = count }), or nil.
+-- What to send each crafter now: their share of your bags ({ [itemID] = count }), with ore for bars where
+-- the request takes it and you have it (Core/Alternates), or nil.
 function ns.AllocFor(crafter)
-  local a = ns.HelpList().alloc[crafter]
+  local h = ns.HelpList()
+  local a = h.alloc[crafter]
   if not a then return nil end
-  local out = {}
-  for id, n in pairs(a) do out[id] = n end
-  return out
+  return ns.Alternates.Substitute(a, h.have, h.alts and h.alts[crafter])
 end
 
 function ns.SetAccepted(r, on) P().accept[r.key] = on; ns.Invalidate(); ns.RefreshMarks() end

@@ -45,7 +45,8 @@ end
 function ns.BuildEntry(recipeID, count, forName)
   local r = ReadRecipe(recipeID)
   if not r or #r.reagents == 0 then return nil end
-  local e = { recipeID = recipeID, name = r.name, output = r.output, count = count, crafter = (ns.Me()), reagents = r.reagents, forName = forName }
+  local e = { recipeID = recipeID, name = r.name, output = r.output, count = count, crafter = (ns.Me()), reagents = r.reagents, forName = forName,
+    alts = ns.Alternates.ForReagents(r.reagents, ns.HasMining()) }
   local outputs = LearnedOutputs()
   for _, reagent in ipairs(r.reagents) do
     local sub = outputs[reagent.id] and ReadRecipe(outputs[reagent.id])
@@ -58,6 +59,21 @@ function ns.BuildEntry(recipeID, count, forName)
 end
 
 local function Page() return ProfessionsFrame and ProfessionsFrame.CraftingPage end
+
+-- Whether this character has Mining (it can smelt ore into bars, so a request may take ore).
+function ns.HasMining()
+  if GetProfessions and GetProfessionInfo then
+    for _, index in pairs({ GetProfessions() }) do
+      local name, _, _, _, _, _, skillLine = GetProfessionInfo(index)
+      if skillLine == 186 or name == "Mining" then return true end
+    end
+    return false
+  end
+  for i = 1, (GetNumSkillLines and GetNumSkillLines() or 0) do
+    if GetSkillLineInfo(i) == "Mining" then return true end
+  end
+  return false
+end
 
 -- The recipe the window shows, if it's this character's own profession.
 local function ShownRecipe()

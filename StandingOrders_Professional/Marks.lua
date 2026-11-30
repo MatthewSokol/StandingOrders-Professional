@@ -19,6 +19,17 @@ local function Lines(id, othersOnly)
       end
     end
   end
+  -- Ore that stands in for bars a request takes it for.
+  for crafter, items in pairs(ns.AllNeeds()) do
+    for barID, item in pairs(items) do
+      if item.alt and item.alt.id == id and not (othersOnly and crafter == me) then
+        for _, r in ipairs(item.rows) do
+          out[#out + 1] = { crafter = crafter, recipe = r.entry.name .. " (as " .. ns.ItemName(barID) .. ")", remaining = r.remaining * item.alt.ratio,
+            need = r.need * item.alt.ratio, mine = crafter == me }
+        end
+      end
+    end
+  end
   -- Guild members' and friends' lists (Share.lua), when you use them.
   for crafter, items in pairs(ns.RemoteNeeds and ns.RemoteNeeds() or {}) do
     local it = items[id]

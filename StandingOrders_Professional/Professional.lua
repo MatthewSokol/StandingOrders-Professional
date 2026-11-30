@@ -144,6 +144,8 @@ function ns.WatchedIDs(crafter)
     if e.crafter == crafter then
       for _, r in ipairs(e.reagents or {}) do
         ids[r.id] = true
+        local alt = e.alts and e.alts[r.id]
+        if alt then ids[alt.id] = true end -- ore that can stand in for bars
         local sub = e.subs and e.subs[r.id]
         for _, s in ipairs(sub and sub.reagents or {}) do ids[s.id] = true end
       end

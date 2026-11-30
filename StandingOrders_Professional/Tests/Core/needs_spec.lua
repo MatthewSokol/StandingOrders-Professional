@@ -153,3 +153,14 @@ describe("Direct requests", function()
     assert.equals(6, d.funded[RUNECLOTH])
   end)
 end)
+
+describe("Alternates in needs", function()
+  it("counts the crafter's ore toward bars, in whole bars", function()
+    local e = { count = 1, crafter = "Aldren Brightwater", reagents = { { id = 2840, n = 12 } }, alts = { [2840] = { id = 2770, ratio = 1 } } }
+    local rows = Needs.Rows(e, { [2840] = 2, [2770] = 5 })
+    assert.equals(5, rows[1].remaining)
+    assert.equals(2770, rows[1].alt.id)
+    local dark = { count = 1, reagents = { { id = 11371, n = 2 } }, alts = { [11371] = { id = 11370, ratio = 8 } } }
+    assert.equals(1, Needs.Rows(dark, { [11370] = 15 })[1].remaining) -- 15 ore is one bar's worth
+  end)
+end)

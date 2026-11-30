@@ -16,6 +16,7 @@ Core\Sync.lua
 Core\Requests.lua
 Core\Ranks.lua
 Core\Vendor.lua
+Core\Alternates.lua
 Professional.lua
 Recipes.lua
 Marks.lua
