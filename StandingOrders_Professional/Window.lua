@@ -41,8 +41,9 @@ local function Materials(list)
     if m.alt then extra = extra .. " or " .. ns.ItemName(m.alt.id) end
     local alt = m.alt and (NB .. "|cff9d9d9dor|r" .. NB .. Icon(ItemIcon(m.alt.id), 16) .. NB .. nb(ns.ItemName(m.alt.id))) or ""
     local vendor = ns.IsVendorItem and ns.IsVendorItem(m.id) and (NB .. "|cff9d9d9d(vendor)|r") or ""
-    parts[#parts + 1] = Icon(ItemIcon(m.id), 16) .. NB .. ("|c%s%d/%d|r"):format(color, m.a, m.b) .. NB .. nb(ns.ItemName(m.id)) .. vendor .. alt
-    lines[#lines + 1] = ("|c%s%d/%d|r %s%s"):format(color, m.a, m.b, ns.ItemName(m.id), extra)
+    -- "11 of 36", not "11/36": the game breaks lines after a slash even with no space there.
+    parts[#parts + 1] = Icon(ItemIcon(m.id), 16) .. NB .. ("|c%s%d" .. NB .. "of" .. NB .. "%d|r"):format(color, m.a, m.b) .. NB .. nb(ns.ItemName(m.id)) .. vendor .. alt
+    lines[#lines + 1] = ("|c%s%d of %d|r %s%s"):format(color, m.a, m.b, ns.ItemName(m.id), extra)
   end
   return table.concat(parts, "    "), lines
 end
@@ -154,7 +155,7 @@ local function Refresh()
       row.done:SetShown(mine)
       row.paid:SetShown(mine and d.paid and true or false)
       if mine and not row.count:HasFocus() then row.count:SetText(tostring(d.count or 1)) end
-      local textWidth = mine and (WIDTH - 102 - 350) or (WIDTH - 150)
+      local textWidth = mine and (WIDTH - 102 - 375) or (WIDTH - 150) -- clear of the count box and buttons
       row.title:SetWidth(textWidth)
       row.mats:SetWidth(textWidth)
       local craft = tab == "mine" and d.craft or nil
