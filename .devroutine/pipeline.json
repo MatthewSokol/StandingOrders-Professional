@@ -32,7 +32,7 @@
       "powershell -ExecutionPolicy Bypass -File release.ps1 -Version {version}"
     ],
     "verifyPackage": [
-      "powershell -ExecutionPolicy Bypass -File tools/verify-zip.ps1 dist/StandingOrders_Professional-{version}.zip"
+      "node tools/check-zip.js dist/StandingOrders_Professional-{version}.zip --version {version}"
     ]
   },
   "artifacts": [

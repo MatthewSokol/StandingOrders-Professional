@@ -20,8 +20,28 @@ if (-not $Version) {
 }
 $tocVersion = if ($tag) { $tag } else { $Version }
 
+# The release notes: every CHANGELOG.md entry since the last release, from this version's entry down to the previous
+# plain vX.Y.Z tag's (old tags like v0.1.0-beta1 are skipped). A test build takes the newest entry ([Unreleased]
+# when no version has one yet).
+$changelog = [IO.File]::ReadAllText((Join-Path $root "CHANGELOG.md"))
+$start = [regex]::Match($changelog, "(?m)^## \[" + [regex]::Escape($Version) + "\]")
+if (-not $start.Success -and $tag) { throw "CHANGELOG.md has no '## [$Version]' entry" }
+if (-not $start.Success) { $start = [regex]::Match($changelog, "(?m)^## \[") }
+$rest = $changelog.Substring($start.Index)
+$prev = $null
+if ($tag) {
+    $ErrorActionPreference = "Continue"
+    $prev = git -C $root describe --tags --abbrev=0 --match "v[0-9]*.[0-9]*.[0-9]*" --exclude "*-*" "$tag^" 2>$null
+    $ErrorActionPreference = "Stop"
+}
+$next = if ($tag -and $prev) { "(?m)^## \[" + [regex]::Escape(($prev -replace '^v', '')) + "\]" } elseif ($tag) { "(?!)" } else { "(?m)(?<!\A)^## \[" }
+$end = [regex]::Match($rest, $next)
+$notes = if ($end.Success) { $rest.Substring(0, $end.Index) } else { $rest }
+
 $dist = Join-Path $root "dist"
 New-Item -ItemType Directory -Force $dist | Out-Null
+$notesPath = Join-Path $dist "StandingOrders_Professional-$Version-changelog.md"
+[IO.File]::WriteAllText($notesPath, $notes.Trim() + "`n")
 $zipPath = Join-Path $dist "StandingOrders_Professional-$version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
@@ -48,3 +68,4 @@ try {
     }
 } finally { $zip.Dispose() }
 Write-Host "Built $zipPath ($($files.Count) files)"
+Write-Host "Release notes: $notesPath"
