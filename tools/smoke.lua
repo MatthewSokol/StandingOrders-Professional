@@ -211,7 +211,9 @@ if SCENARIO == "crafter" then
   CHECK("window: opens on Your requests", NS.WindowTab() == "mine")
   CHECK("window: the direct request says who it's for", rows[1].title:GetText():find("for Dana Brook", 1, true) ~= nil, rows[1].title:GetText())
   CHECK("window: materials as icons with have/need counts", rows[2].mats:GetText():find("|T", 1, true) ~= nil and rows[2].mats:GetText():find("/18", 1, true) ~= nil, rows[2].mats:GetText())
-  CHECK("window: status on the row", rows[2].status:GetText():find("Waiting for materials", 1, true) ~= nil)
+  CHECK("window: status after the title", rows[2].title:GetText():find("Waiting for materials", 1, true) ~= nil, rows[2].title:GetText())
+  CHECK("window: a material's icon, counts and name stay together", rows[2].mats:GetText():find("\194\160", 1, true) ~= nil)
+  CALL("window: hover a row", rows[2]:GetScript("OnEnter"), rows[2])
   CHECK("window: Craft all offers what the bags allow", rows[2].craftAll:IsShown() and rows[2].craftAll:GetText() == "Craft 2", rows[2].craftAll:GetText())
   CALL("window: Craft all", rows[2].craftAll:GetScript("OnClick"))
   CHECK("window: crafts 2 of the robe in one click", CRAFTED and CRAFTED.id == 18560 and CRAFTED.n == 2)
@@ -273,6 +275,9 @@ if SCENARIO == "crafter" then
   CHECK("alts: 5 ore count toward the 12 bars", remaining(2840) == 7, remaining(2840))
   local s2 = NS.MyShareLists()[CRAFTER] or {}
   CHECK("alts: the shared list says ore is welcome", s2[1] and s2[1].id == 2840 and s2[1].o == true)
+  axe.alts = nil -- as if added before alternates existed
+  CALL("alts: login refresh", NS.RefreshAlternates)
+  CHECK("alts: an older entry takes ore after the login refresh", axe.alts and axe.alts[2840] ~= nil)
   MINING = nil
   StandingOrdersProfessionalDB.list = {}
   return

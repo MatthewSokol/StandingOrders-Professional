@@ -8,7 +8,8 @@
 -- Each row: an icon, the title with badges and status, then each material as its icon with counts.
 
 local _, ns = ...
-local ROWS, ROW_H, WIDTH = 9, 42, 820
+local ROWS, ROW_H, WIDTH = 8, 54, 900
+local NB = "\194\160" -- a no-break space: a material's icon, counts and name stay on one line
 local frame, tab, offset, dragFrom, insertLine = nil, "mine", 0, nil, nil
 local rows, tabButtons = {}, {}
 
@@ -28,17 +29,22 @@ local function RecipeIcon(output, recipeID)
 end
 local function Icon(tex, size) return ("|T%s:%d:%d|t"):format(tostring(tex), size, size) end
 
--- "icon 4/6  icon 0/6": each material with a count pair, coloured full / part / none.
+-- "icon 4/6 Name   icon 0/6 Name": each material with a count pair, coloured full / part / none, kept
+-- together on one line (no-break spaces inside an item). Also returns one plain line per item, for the tooltip.
 local function Materials(list)
-  local parts = {}
+  local parts, lines = {}, {}
   table.sort(list, function(a, b) return a.id < b.id end)
+  local function nb(s) return (s:gsub(" ", NB)) end
   for _, m in ipairs(list) do
     local color = m.a >= m.b and GREEN or (m.a > 0 and YELLOW or GREY)
-    local vendor = ns.IsVendorItem and ns.IsVendorItem(m.id) and " |cff9d9d9d(vendor)|r" or ""
-    if m.alt then vendor = vendor .. (" |cff9d9d9dor|r %s %s"):format(Icon(ItemIcon(m.alt.id), 16), ns.ItemName(m.alt.id)) end
-    parts[#parts + 1] = ("%s |c%s%d/%d|r %s%s"):format(Icon(ItemIcon(m.id), 16), color, m.a, m.b, ns.ItemName(m.id), vendor)
+    local extra = ns.IsVendorItem and ns.IsVendorItem(m.id) and " (vendor)" or ""
+    if m.alt then extra = extra .. " or " .. ns.ItemName(m.alt.id) end
+    local alt = m.alt and (NB .. "|cff9d9d9dor|r" .. NB .. Icon(ItemIcon(m.alt.id), 16) .. NB .. nb(ns.ItemName(m.alt.id))) or ""
+    local vendor = ns.IsVendorItem and ns.IsVendorItem(m.id) and (NB .. "|cff9d9d9d(vendor)|r") or ""
+    parts[#parts + 1] = Icon(ItemIcon(m.id), 16) .. NB .. ("|c%s%d/%d|r"):format(color, m.a, m.b) .. NB .. nb(ns.ItemName(m.id)) .. vendor .. alt
+    lines[#lines + 1] = ("|c%s%d/%d|r %s%s"):format(color, m.a, m.b, ns.ItemName(m.id), extra)
   end
-  return table.concat(parts, "   ")
+  return table.concat(parts, "    "), lines
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -70,7 +76,7 @@ local function MineData()
       out[#out + 1] = {
         title = ("%d x %s%s"):format(e.count, e.name, e.forName and ("  |cffffd200for " .. e.forName .. "|r") or ""),
         status = ready and ("Ready to craft" .. ns.ReadyNote(e)) or "Waiting for materials",
-        statusColor = ready and GREEN or YELLOW, icon = RecipeIcon(e.output, e.recipeID), mats = Materials(mats),
+        statusColor = ready and GREEN or YELLOW, icon = RecipeIcon(e.output, e.recipeID), mats = Materials(mats), matLines = select(2, Materials(mats)),
         craft = { recipeID = e.recipeID, count = math.min(can, e.count), open = info ~= nil },
         remove = function() ns.RemoveEntry(e) end, entry = e, count = e.count,
         paid = e.forName ~= nil and not ready,
@@ -111,7 +117,8 @@ local function HelpData(which)
         title = ("%s%s: %s%s"):format(badges ~= "" and (badges .. "  ") or "", r.crafter, r.name or "?",
           r["for"] and ("  |cffffd200for " .. r["for"] .. "|r") or ""),
         status = cover[2], statusColor = cover[1], icon = RecipeIcon(nil, r.recipeID),
-        mats = Materials(mats) .. (r.gold and ("   |cffffd200+ %s for vendor items|r"):format(ns.Vendor.Money(r.gold)) or ""),
+        mats = Materials(mats) .. (r.gold and ("    |cffffd200+" .. NB .. "%s" .. NB .. "for" .. NB .. "vendor" .. NB .. "items|r"):format(ns.Vendor.Money(r.gold)) or ""),
+        matLines = select(2, Materials(mats)),
         checked = ns.Accepted(r), check = function(on) ns.SetAccepted(r, on) end, index = i,
       }
     end
@@ -135,8 +142,8 @@ local function Refresh()
     row.index = index
     if d then
       row.icon:SetTexture(d.icon)
-      row.title:SetText(d.title)
-      row.status:SetText(("|c%s%s|r"):format(d.statusColor, d.status))
+      row.title:SetText(d.title .. ("    |c%s%s|r"):format(d.statusColor, d.status))
+      row.status:SetText("")
       row.mats:SetText(d.mats)
       row.check:SetShown(tab ~= "mine")
       row.check:SetChecked(d.checked and true or false)
@@ -147,9 +154,9 @@ local function Refresh()
       row.done:SetShown(mine)
       row.paid:SetShown(mine and d.paid and true or false)
       if mine and not row.count:HasFocus() then row.count:SetText(tostring(d.count or 1)) end
-      row.status:ClearAllPoints()
-      row.status:SetPoint("TOPRIGHT", mine and -330 or -8, -6)
-      row.mats:SetWidth(mine and (WIDTH - 450) or (WIDTH - 140))
+      local textWidth = mine and (WIDTH - 102 - 350) or (WIDTH - 150)
+      row.title:SetWidth(textWidth)
+      row.mats:SetWidth(textWidth)
       local craft = tab == "mine" and d.craft or nil
       row.craft:SetShown(craft ~= nil)
       row.craftAll:SetShown(craft ~= nil)
@@ -279,6 +286,7 @@ local function MakeRow(i)
   row.title = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
   row.title:SetPoint("TOPLEFT", 102, -5)
   row.title:SetJustifyH("LEFT")
+  if row.title.SetWordWrap then row.title:SetWordWrap(false) end -- one line; a long title ends in "..."
   row.status = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   row.status:SetPoint("TOPRIGHT", -150, -6)
   row.status:SetJustifyH("RIGHT")
@@ -286,6 +294,18 @@ local function MakeRow(i)
   row.mats:SetPoint("TOPLEFT", 102, -24)
   row.mats:SetWidth(WIDTH - 280)
   row.mats:SetJustifyH("LEFT")
+  if row.mats.SetMaxLines then row.mats:SetMaxLines(2) end -- two lines at most; the tooltip lists them all
+  row:SetScript("OnEnter", function(self)
+    local d = data[self.index]
+    if not d then return end
+    GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+    GameTooltip:AddLine(d.title)
+    GameTooltip:AddLine(("|c%s%s|r"):format(d.statusColor, d.status))
+    for _, line in ipairs(d.matLines or {}) do GameTooltip:AddLine(line, 1, 1, 1) end
+    GameTooltip:AddLine("Drag to reorder.", 0.6, 0.6, 0.6)
+    GameTooltip:Show()
+  end)
+  row:SetScript("OnLeave", function() GameTooltip:Hide() end)
   row.craft = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
   row.craft:SetSize(50, 20)
   row.craft:SetPoint("RIGHT", -86, 0)

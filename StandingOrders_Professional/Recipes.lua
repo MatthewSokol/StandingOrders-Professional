@@ -181,6 +181,17 @@ local function MakeButton()
   ns.Debug("profession window button added")
 end
 ns.HasAddButton = function() return button ~= nil end
+
+-- This character's entries take ore for their bars when it has Mining (and not when it hasn't): at login,
+-- so entries added before, or before Mining was learned, follow.
+function ns.RefreshAlternates()
+  local me, mining = ns.Me(), ns.HasMining()
+  for _, e in ipairs(ns.Entries()) do
+    if e.crafter == me then e.alts = ns.Alternates.ForReagents(e.reagents, mining) end
+  end
+  ns.Invalidate()
+end
+table.insert(ns.LOGIN, ns.RefreshAlternates)
 function ns.SOP:AddShownRecipe() ns.AddFromWindow(CraftCount()) end
 
 local f = CreateFrame("Frame")

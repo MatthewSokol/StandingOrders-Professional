@@ -76,7 +76,7 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 
 - 5.1 `/sop` opens the requests window; `/sop list` prints the list in chat.
 - 5.2 Real tabs along the bottom: Your requests, Alts, Others; the selected tab looks selected. With the advanced option "Split Others into Guild and Friends tabs", Others becomes Guild and Friends.
-- 5.3 Rows: an icon, the title (count, recipe, "for <player>" on direct requests), the status on the right in colour, and below it each material as its icon with counts (have/need on Your requests; what you'd send/still needed on the other tabs).
+- 5.3 Rows: an icon, the title (count, recipe, "for <player>" on direct requests) with the status after it in colour, and below it each material as its icon with counts (have/need on Your requests; what you'd send/still needed on the other tabs). A material never breaks across two lines, a row's materials take two lines at most, and hovering a row lists them all.
 - 5.4 Badges on Alts and Others rows: Direct, Friend, Guild, Alt, several when more than one applies.
 - 5.5 Drag a row (by the move grip, or anywhere on it): it fades and a gold line shows where it lands; letting go moves it. The arrows still work.
 - 5.6 Manual edits on Your requests rows: type a number in a row's count box and press Enter (the count changes); **Done** counts one down without a craft (off the list at zero); **For...** asks for a player name (empty clears it), and the row then says "for <player>"; **Paid** shows only on a waiting direct request and makes it Ready to craft "(completed by you (marked paid), for <player>)". `/sop done <n>` and `/sop paid <n>` do the same (auto validated: `acc-done`, `acc-paid`).
