@@ -16,6 +16,7 @@ Forever
 ## CurseForge
 main: Professions
 additional: Mail, Tooltip, Bags & Inventory
+project-id: 1840688
 
 ## GitHub topics
 wow-addon, professions, mail, wow-forever

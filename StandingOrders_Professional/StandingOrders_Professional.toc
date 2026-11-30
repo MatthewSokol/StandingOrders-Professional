@@ -8,6 +8,7 @@
 ## IconTexture: Interface\AddOns\StandingOrders_Professional\Media\Icon
 ## Category: Professions
 ## X-Website: https://github.com/MatthewSokol/StandingOrders-Professional
+## X-Curse-Project-ID: 1840688
 ## X-License: MIT
 
 Core\Names.lua
