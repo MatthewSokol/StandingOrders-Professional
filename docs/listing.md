@@ -26,6 +26,7 @@ docs/logo.png
 ## Screenshots
 - docs/screenshots/profession-window.png | Add any recipe to your crafting list, any count, even with none of the materials yet.
 - docs/screenshots/tooltip.png | Your other characters see what's needed, by whom and for what, on the item's tooltip.
+- docs/screenshots/window-your-requests.png | Your requests in priority order: each material's counts, bars or ore, vendor items marked, and Craft when you can.
 - docs/screenshots/window-alts.png | Your alts' requests as a checklist in the order you'd send, with what each still needs.
 - docs/screenshots/options.png | Simple options up front.
 - docs/screenshots/options-advanced.png | The rest behind Show advanced options: who you help first, guild leader ranks, vendor materials.
