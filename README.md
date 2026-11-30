@@ -42,6 +42,14 @@ their materials the crafter still lacks and mail exactly that, one click per let
   are never mailed. With **Standing Orders: Mail**, once it shows the crafting-materials buttons,
   Professional's own mail buttons step aside; `/sop mail`, `/sop fill` and the keybindings keep working.
 
+## Direct requests
+
+Crafting something for someone who brings the materials? Target them and **Shift-click** Crafting list (or
+`/sop request <n> <player>` for an entry already on the list). It's shared with them as a request to them.
+Only materials from other players pay for it: your own stock and your alts' letters never do, and what they
+send is set aside for it. When their materials reach you (by mail or trade) it moves to **Ready to craft**
+in `/sop`, with who it's for and who sent the materials ("completed by *their alt*, for *them*").
+
 ## Guild and friends (optional)
 
 Switch it on in the Options page (Guild and friends) or with `/sop sharing`:

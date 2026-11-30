@@ -112,3 +112,44 @@ describe("Needs.Transit", function()
     assert.is_nil(Needs.Token("Hello"))
   end)
 end)
+
+describe("Direct requests", function()
+  local same = function(a, b) return a == b end
+  local function direct(forName) local e = robe(1); e.forName = forName; return e end
+
+  it("aren't paid for by the crafter's own stock", function()
+    local d = direct("Cara Moonfield")
+    local out = Needs.Compute({ d }, { ["Aldren Brightwater"] = { [FELCLOTH] = 20, [RUNECLOTH] = 20 } })
+    assert.equals(8, out["Aldren Brightwater"][FELCLOTH].remaining)
+    assert.equals(0, out["Aldren Brightwater"][FELCLOTH].private)
+    assert.same({}, Needs.Wanted(out["Aldren Brightwater"], true))
+  end)
+
+  it("are paid for by what other players send, the customer's own request first", function()
+    local a, b = direct("Dana Brook"), direct("Cara Moonfield")
+    local left = Needs.Earmark({ a, b }, { [FELCLOTH] = 10, [RUNECLOTH] = 6 }, "Cara Moonfield", same)
+    assert.equals(8, b.funded[FELCLOTH])
+    assert.equals(6, b.funded[RUNECLOTH])
+    assert.equals("Cara Moonfield", b.fundedBy)
+    assert.equals(2, a.funded[FELCLOTH])
+    assert.equals(0, left[FELCLOTH])
+  end)
+
+  it("set earmarked materials aside from the other entries", function()
+    local d, own = direct("Cara Moonfield"), robe(1)
+    d.funded = { [FELCLOTH] = 8, [RUNECLOTH] = 6 }
+    local out = Needs.Compute({ d, own }, { ["Aldren Brightwater"] = { [FELCLOTH] = 8, [RUNECLOTH] = 6 } })
+    local fel = out["Aldren Brightwater"][FELCLOTH]
+    assert.equals(0, fel.rows[1].remaining) -- the direct request: covered by its own materials
+    assert.equals(8, fel.rows[2].remaining) -- the other entry can't use them
+    assert.equals(8, fel.private)
+  end)
+
+  it("use up one craft's worth when one is crafted", function()
+    local d = direct("Cara Moonfield")
+    d.count, d.funded = 2, { [FELCLOTH] = 16, [RUNECLOTH] = 12 }
+    Needs.UseFunded(d)
+    assert.equals(8, d.funded[FELCLOTH])
+    assert.equals(6, d.funded[RUNECLOTH])
+  end)
+end)

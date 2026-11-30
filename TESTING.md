@@ -52,3 +52,10 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 - 3.11 Mailbox fill: B (using A's shared list) at a mailbox: under the usual button, a **Fill letter: n to <A's crafter>** button; its tooltip lists the counts. One click attaches exactly those (a stack split if needed) and fills in recipient and subject, but sends nothing: B checks the letter and clicks Send. After it goes, B's tooltip line counts down. Your own alts' button still sends in one click.
 - 3.12 Mailbox fill, other ways: `/sop fill`, the keybinding "Fill a letter for a guild member's or friend's crafter", and a macro `/click StandingOrdersProfessionalFillButton` do the same; with nothing to fill, `/sop fill` says so.
 - 3.13 Mail hand-off (once Standing Orders: Mail has its crafting-materials button): with Mail loaded, Professional's **Mail n to** and **Fill letter** buttons don't show; Mail's do. A letter Mail sends for the crafting list counts down here too (`/sop`, tooltips). Without Mail, Professional's buttons are back.
+
+## 4. Unit 0.2.0, direct requests and request priority
+
+- 4.1 Direct request, crafter side: target a friend or guild member, open your profession on a recipe, **Shift-click** Crafting list: "Added 1 x <recipe>, crafted by <you>, as a direct request for <them>". `/sop` lists it under "Waiting for materials" with "a direct request for <them>". Shift-click with no player targeted says to target one.
+- 4.2 Your own stock never pays for a direct request: with the materials already in your bags it still waits; a letter from one of your own alts doesn't count for it either.
+- 4.3 Ready to craft: when their materials reach you (you take their letter, or they trade them), chat says "<recipe> is ready to craft (for <them>, materials from them)" and `/sop` lists it under "Ready to craft". If one of their alts sent the materials: "(completed by <alt>, for <them>)" (auto validated: `acc-ready`, `acc-earmark`).
+- 4.4 `/sop request <n> <player>` makes entry n a direct request; `/sop request <n> none` undoes it. Crafting it counts it down and uses its materials.

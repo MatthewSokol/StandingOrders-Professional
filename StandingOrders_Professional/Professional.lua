@@ -172,6 +172,94 @@ function ns.Snapshot()
   end
   rec.bags, rec.bank = bags, bank
   ns.Invalidate()
+  ns.CheckReady()
+end
+
+---------------------------------------------------------------------------------------------------
+-- Ready to craft: an entry whose materials are all here (bags, bank, mailbox) moves from "waiting" to
+-- "ready", once, with a note of who sent the last of them. For a direct request that may be the customer
+-- or someone else (their alt): "completed by X, for Y".
+
+-- Who sent materials most recently: rec.sources[itemID] = { from, t } (the mailbox and trades fill it).
+function ns.NoteSource(id, from)
+  local rec = Chars() and Chars()[me]
+  if not (rec and id and from) then return end
+  rec.sources = rec.sources or {}
+  rec.sources[id] = { from = from, t = time() }
+end
+
+-- Materials that reached this crafter from `sender` (a letter taken, a trade): from another player they're
+-- earmarked for direct requests (Needs.Earmark); from one of our own characters they're not ("private").
+function ns.Receive(items, sender)
+  if not (db and me and sender and next(items or {})) then return end
+  for id in pairs(items) do ns.NoteSource(id, sender) end
+  if ns.FindChar(sender) then return end
+  local mine = {}
+  for _, e in ipairs(ns.Entries()) do if e.crafter == me then mine[#mine + 1] = e end end
+  local norm = ns.NormName or function(s) return (s or ""):lower() end
+  local before = 0
+  for _, e in ipairs(mine) do for _, n in pairs(e.funded or {}) do before = before + n end end
+  Needs.Earmark(mine, items, sender, function(a, b) return norm(a) == norm(b) end)
+  local after = 0
+  for _, e in ipairs(mine) do for _, n in pairs(e.funded or {}) do after = after + n end end
+  if after > before then
+    ns.Log("basic", "%d materials from %s set aside for direct requests.", after - before, sender)
+    ns.Journal("acc-earmark", true, tostring(after - before))
+    ns.Invalidate()
+    ns.CheckReady()
+  end
+end
+
+local function LastSource(e)
+  if e.forName then return e.fundedBy end
+  local rec = Chars() and Chars()[me]
+  local best
+  local function look(id)
+    local s = rec and rec.sources and rec.sources[id]
+    if s and (not best or s.t >= best.t) then best = s end
+  end
+  for _, r in ipairs(e.reagents or {}) do
+    look(r.id)
+    local sub = e.subs and e.subs[r.id]
+    for _, x in ipairs(sub and sub.reagents or {}) do look(x.id) end
+  end
+  return best and best.from
+end
+
+-- Entries still waiting for something: { [entry] = true }.
+local function Waiting()
+  local out = {}
+  for _, items in pairs(ns.AllNeeds()) do
+    for _, item in pairs(items) do
+      for _, row in ipairs(item.rows) do if row.remaining > 0 then out[row.entry] = true end end
+    end
+  end
+  return out
+end
+ns.Waiting = Waiting
+
+function ns.ReadyNote(e)
+  local by, who = e.readyBy, e.forName
+  if who and by and ns.NormName and ns.NormName(by) ~= ns.NormName(who) then return (" (completed by %s, for %s)"):format(by, who) end
+  if who then return (" (for %s%s)"):format(who, by and ", materials from them" or "") end
+  if by then return (" (materials from %s)"):format(by) end
+  return ""
+end
+
+function ns.CheckReady()
+  if not (db and me) then return end
+  local waiting = Waiting()
+  for _, e in ipairs(ns.Entries()) do
+    if e.crafter == me then
+      if not waiting[e] and not e.readyAt then
+        e.readyAt, e.readyBy = time(), LastSource(e)
+        Print("%s is ready to craft%s.", e.name, ns.ReadyNote(e))
+        ns.Journal("acc-ready", true, e.forName and "direct" or "own")
+      elseif waiting[e] and e.readyAt then
+        e.readyAt, e.readyBy = nil, nil -- materials used elsewhere: waiting again
+      end
+    end
+  end
 end
 
 -- Letters on their way to `crafter`: db.transit["realm|crafter"].
@@ -211,7 +299,7 @@ function SOP:GetMailNeeds()
   if not db then return out end
   for crafter, items in pairs(ns.AllNeeds()) do
     if crafter ~= me then
-      for id, n in pairs(Needs.Wanted(items)) do out[#out + 1] = { to = crafter, id = id, count = n } end
+      for id, n in pairs(Needs.Wanted(items, true)) do out[#out + 1] = { to = crafter, id = id, count = n } end
     end
   end
   return out
@@ -221,7 +309,7 @@ function SOP:GetEntries() return db and ns.Entries() or {} end
 function ns.AddEntry(e)
   e.realm, e.faction, e.added = realm, faction, time()
   for _, old in ipairs(db.list) do
-    if old.realm == realm and old.recipeID == e.recipeID and old.crafter == e.crafter then
+    if old.realm == realm and old.recipeID == e.recipeID and old.crafter == e.crafter and old.forName == e.forName then
       old.count = old.count + e.count
       ns.Snapshot()
       Print("%s for %s: now %d.", old.name, old.crafter, old.count)
@@ -230,7 +318,11 @@ function ns.AddEntry(e)
   end
   db.list[#db.list + 1] = e
   ns.Snapshot()
-  Print("Added %d x %s for %s.", e.count, e.name, e.crafter)
+  if e.forName then
+    Print("Added %d x %s, crafted by %s, as a direct request for %s: their materials come to %s.", e.count, e.name, e.crafter, e.forName, e.crafter)
+  else
+    Print("Added %d x %s for %s.", e.count, e.name, e.crafter)
+  end
   ns.Journal("acc-add", true, #e.reagents .. " reagents")
   return e
 end
@@ -239,6 +331,7 @@ end
 function ns.Crafted(recipeID)
   for i, e in ipairs(db.list) do
     if e.realm == realm and e.recipeID == recipeID and e.crafter == me then
+      Needs.UseFunded(e)
       e.count = e.count - 1
       if e.count <= 0 then
         table.remove(db.list, i)
@@ -266,16 +359,30 @@ local function List()
   if #entries == 0 then
     return Print("The crafting list is empty. Open a profession and click Crafting list (or /sop add).")
   end
-  local needs = ns.AllNeeds()
+  local needs, waiting = ns.AllNeeds(), Waiting()
   Print("Crafting list (%s, %s):", realm, faction or "?")
+  local ready = {}
   for i, e in ipairs(entries) do
-    print(("  %d. %d x %s for %s"):format(i, e.count, e.name, e.crafter))
+    if not waiting[e] then ready[#ready + 1] = i end
+  end
+  if #ready > 0 then
+    print("  |cff40ff40Ready to craft:|r")
+    for _, i in ipairs(ready) do
+      local e = entries[i]
+      print(("  %d. %d x %s, crafted by %s%s"):format(i, e.count, e.name, e.crafter, ns.ReadyNote(e)))
+    end
+  end
+  if #ready < #entries then print("  |cffffd200Waiting for materials:|r") end
+  for i, e in ipairs(entries) do
+    if waiting[e] then
+    print(("  %d. %d x %s, crafted by %s%s"):format(i, e.count, e.name, e.crafter, e.forName and (", a direct request for " .. e.forName) or ""))
     for _, row in ipairs(Needs.Rows(e, {})) do
       local item = needs[e.crafter] and needs[e.crafter][row.id]
       local left = 0
       for _, r in ipairs(item and item.rows or {}) do if r.entry == e then left = r.remaining end end
       local color = left > 0 and "ffff8040" or "ff40ff40"
       print(("      |c%s%s: %d of %d still needed|r"):format(color, ItemName(row.id, row.name), left, row.need))
+    end
     end
   end
 end
@@ -309,6 +416,7 @@ local function Help()
   print("  /sop mail - at a mailbox, send the next letter of crafting materials (one letter each time)")
   print("  /sop count <n> <count> - change how many of entry n to craft")
   print("  /sop for <n> <character> - entry n is crafted by another of your characters")
+  print("  /sop request <n> <player> - entry n is a direct request: you craft it for that player, who sends the materials (none to undo)")
   print("  /sop remove <n> | /sop clear - take entries off the list (or right-click Crafting list)")
   print("  Keybindings: Options > Keybindings > AddOns. Macro: /click StandingOrdersProfessionalMailButton")
   print("  /sop log off|basic|verbose - how much the addon logs to chat (now: " .. ns.ChatLevel() .. ")")
@@ -356,6 +464,20 @@ SlashCmdList.SOP = function(msg)
     local rec, full = ns.FindChar(who)
     if e and not rec then return ns.Err("%s isn't one of your characters here (log in on them once with %s enabled).", tostring(who), NAME) end
     if e then e.crafter, e.subs = full, full == me and e.subs or nil; ns.Invalidate(); Print("%s is now crafted by %s.", e.name, full) end
+  elseif cmd == "request" then
+    local n, who = rest:match("^(%d+)%s+(.+)$")
+    local e = Pick(n)
+    if not e then return end
+    if who:lower() == "none" then
+      e.forName = nil
+      return Print("%s is no longer a direct request.", e.name)
+    end
+    who = Names.Clean(who)
+    if not who or (ns.FindChar(who)) then return ns.Err("/sop request <n> <player>: the player you'll craft it for (not one of your characters).") end
+    e.forName, e.readyAt = who, nil
+    ns.Invalidate()
+    Print("%s is now a direct request for %s: when their materials reach %s it moves to Ready to craft.", e.name, who, e.crafter)
+    if ns.PushTo then ns.PushTo(who) end
   elseif cmd == "remove" then
     local e = Pick(rest)
     if e then Remove(e); Print("%s taken off the crafting list.", e.name) end

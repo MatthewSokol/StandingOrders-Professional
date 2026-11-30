@@ -43,7 +43,7 @@ function ns.NextLetter()
   for crafter in pairs(needs) do if crafter ~= me then crafters[#crafters + 1] = crafter end end
   table.sort(crafters)
   for _, crafter in ipairs(crafters) do
-    local want = Needs.Wanted(needs[crafter])
+    local want = Needs.Wanted(needs[crafter], true) -- our own characters never pay for direct requests
     local plan, sent = Needs.Plan(want, Stacks(want), ATTACH_MAX)
     if #plan > 0 then return crafter, plan, sent end
   end
@@ -197,19 +197,23 @@ local function ScanInbox()
   if not (rec and GetInboxNumItems) then return end
   local inbox, tokens, watch = {}, {}, ns.WatchedIDs(me)
   for i = 1, (GetInboxNumItems() or 0) do
-    local _, _, _, subject, _, _, _, hasItem = GetInboxHeaderInfo(i)
+    local _, _, sender, subject, _, _, _, hasItem = GetInboxHeaderInfo(i)
     local token = Needs.Token(subject)
     if token then tokens[token] = true end
     if hasItem then
       for a = 1, ATTACHMENTS_MAX_RECEIVE or 16 do
         local _, id, _, count = GetInboxItem(i, a)
-        if id and watch[id] then inbox[id] = (inbox[id] or 0) + (count or 1) end
+        if id and watch[id] then
+          inbox[id] = (inbox[id] or 0) + (count or 1)
+          if sender then ns.NoteSource(id, sender) end
+        end
       end
     end
   end
   rec.inbox = inbox
   ns.db.transit[ns.TransitKey(me)] = (Needs.Transit(ns.Transit(me), time(), tokens, MAIL_KEEP))
   ns.Invalidate()
+  ns.CheckReady()
 end
 ns.ScanInbox = ScanInbox
 
@@ -319,6 +323,18 @@ table.insert(ns.LOGIN, function()
   MakeButton()
   MakeFillButton()
   hooksecurefunc("SendMail", function(to, subject) lastTo, lastSubject, lastItems = to, subject, Attached() end)
+  -- Taking mail (by hand or with a mail addon, which calls these too): what came from whom.
+  local function Took(i, a)
+    local _, _, sender = GetInboxHeaderInfo(i)
+    local items = {}
+    for k = a or 1, a or (ATTACHMENTS_MAX_RECEIVE or 16) do
+      local _, id, _, count = GetInboxItem(i, k)
+      if id then items[id] = (items[id] or 0) + (count or 1) end
+    end
+    ns.Receive(items, sender)
+  end
+  if TakeInboxItem then hooksecurefunc("TakeInboxItem", function(i, a) Took(i, a) end) end
+  if AutoLootMailItem then hooksecurefunc("AutoLootMailItem", function(i) Took(i) end) end
 end)
 
 local f = CreateFrame("Frame")

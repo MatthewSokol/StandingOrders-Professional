@@ -131,6 +131,47 @@ if SCENARIO == "crafter" then
   CHECK("right-click: taken off", #StandingOrdersProfessionalDB.list == 0)
   CALL("keybinding: list", StandingOrdersProfessional.ShowList, StandingOrdersProfessional)
   CHECK("keybinding: binding names set", BINDING_NAME_STANDINGORDERSPROFESSIONAL_MAIL ~= nil and BINDING_HEADER_STANDINGORDERSPROFESSIONAL ~= nil)
+
+  -- A direct request: Shift-click with a friend targeted. Our own Felcloth and our alt's letter don't pay
+  -- for it; the friend's alt's letter does.
+  StandingOrdersProfessionalDB.list = {}
+  StandingOrdersProfessionalDB.chars.PvP["Bank Keeper"] = { faction = "Horde" }
+  bag(9, FELCLOTH, 5)
+  FRIENDS = { { "Dana Brook", true } }
+  SHOWN_RECIPE, SHIFT = 18401, true
+  StandingOrdersProfessionalCountBox:SetText("1")
+  CALL("direct: Shift-click with no target", StandingOrdersProfessionalAddButton:GetScript("OnClick"), StandingOrdersProfessionalAddButton, "LeftButton")
+  CHECK("direct: asks for a target first", CHAT_HAS("target the player you'll craft it for first") and #StandingOrdersProfessionalDB.list == 0)
+  TARGET = { "Dana", "Brook" }
+  CALL("direct: Shift-click with a friend targeted", StandingOrdersProfessionalAddButton:GetScript("OnClick"), StandingOrdersProfessionalAddButton, "LeftButton")
+  SHIFT = nil
+  local d = StandingOrdersProfessionalDB.list[1]
+  CHECK("direct: saved for the friend", d and d.forName == "Dana Brook" and d.name == "Mooncloth", d and d.forName)
+  CHECK("direct: our own 5 Felcloth don't pay for it", d and not d.readyAt and remaining(FELCLOTH) == 2, remaining(FELCLOTH))
+  RUNTIMERS()
+  local pushed
+  for _, s in ipairs(ADDON_SENT) do if s.target == "Dana Brook" and s.msg:find(":Dana Brook", 1, true) then pushed = true end end
+  CHECK("direct: pushed to them at once, saying who it's for", pushed)
+  CALL("/sop", SLASH, "")
+  CHECK("direct: listed as waiting, for the friend", CHAT_HAS("Waiting for materials") and CHAT_HAS("a direct request for Dana Brook"))
+  INBOX = { { subject = "mats", sender = "Bank Keeper", items = { [FELCLOTH] = 2 } } }
+  CALL("direct: take our alt's letter", TakeInboxItem, 1, 1)
+  CHECK("direct: our own alt's materials don't pay for it either", not (d.funded and d.funded[FELCLOTH]))
+  INBOX = { { subject = "Felcloth for you", sender = "Evan Brook", items = { [FELCLOTH] = 2 } } }
+  CALL("direct: take the friend's alt's letter", TakeInboxItem, 1, 1)
+  CHECK("direct: earmarked for the request", d.funded and d.funded[FELCLOTH] == 2, d.funded and d.funded[FELCLOTH])
+  CHECK("direct: ready, completed by the alt, for the friend", d.readyAt ~= nil and CHAT_HAS("Mooncloth is ready to craft %(completed by Evan Brook, for Dana Brook%)"))
+  CALL("/sop", SLASH, "")
+  CHECK("direct: listed under Ready to craft", CHAT_HAS("Ready to craft"))
+  CHECK("journal: acc-ready and acc-earmark", journaled("acc-ready") and journaled("acc-earmark"))
+  FIRE("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 18401)
+  CHECK("direct: crafting it uses its materials and finishes it", #StandingOrdersProfessionalDB.list == 0)
+  StandingOrdersProfessionalDB.list = { d }
+  d.count, d.funded, d.readyAt = 1, nil, nil
+  CALL("/sop request 1 none", SLASH, "request 1 none")
+  CHECK("direct: /sop request <n> none undoes it", d.forName == nil)
+  CALL("/sop request 1 Dana Brook", SLASH, "request 1 Dana Brook")
+  CHECK("direct: /sop request <n> <player> sets it", d.forName == "Dana Brook")
   return
 end
 

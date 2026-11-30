@@ -45,20 +45,39 @@ end
 
 -- Everything the list needs, per crafter: { [crafter] = { [itemID] = { need, remaining, name,
 -- rows = { { entry, need, remaining } } } } }. pools: { [crafter] = { [itemID] = count } } (not changed).
+--
+-- A direct request (entry.forName: crafted for another player, who sends the materials) is paid for only
+-- by what other players sent for it (entry.funded, see Needs.Earmark), never by the crafter's own stock.
+-- Those earmarked materials are set aside: the other entries can't count them. item.private is what the
+-- crafter's own characters may still send (everything but direct requests).
 function Needs.Compute(entries, pools)
   local out, work = {}, {}
   for _, e in ipairs(entries or {}) do
     local c = e.crafter
-    if c then
-      if not work[c] then
-        work[c] = {}
-        for id, n in pairs((pools or {})[c] or {}) do work[c][id] = n end
+    if c and not work[c] then
+      work[c] = {}
+      for id, n in pairs((pools or {})[c] or {}) do work[c][id] = n end
+      for _, d in ipairs(entries) do -- set aside what's earmarked for this crafter's direct requests
+        if d.crafter == c and d.forName then
+          for id, n in pairs(d.funded or {}) do work[c][id] = math.max(0, (work[c][id] or 0) - n) end
+        end
       end
+    end
+  end
+  for _, e in ipairs(entries or {}) do
+    local c = e.crafter
+    if c then
       out[c] = out[c] or {}
-      for _, row in ipairs(Needs.Rows(e, work[c])) do
-        local item = out[c][row.id] or { need = 0, remaining = 0, name = row.name, rows = {} }
+      local pool = work[c]
+      if e.forName then
+        pool = {}
+        for id, n in pairs(e.funded or {}) do pool[id] = n end
+      end
+      for _, row in ipairs(Needs.Rows(e, pool)) do
+        local item = out[c][row.id] or { need = 0, remaining = 0, private = 0, name = row.name, rows = {} }
         out[c][row.id] = item
         item.need, item.remaining = item.need + row.need, item.remaining + row.remaining
+        if not e.forName then item.private = item.private + row.remaining end
         item.rows[#item.rows + 1] = { entry = e, need = row.need, remaining = row.remaining }
       end
     end
@@ -67,12 +86,48 @@ function Needs.Compute(entries, pools)
 end
 
 -- What one character should mail to one crafter: { [itemID] = count } of the items still needed.
-function Needs.Wanted(byItem)
+-- private: only what the crafter's own characters may send (direct requests left out).
+function Needs.Wanted(byItem, private)
   local want = {}
   for id, item in pairs(byItem or {}) do
-    if item.remaining > 0 then want[id] = item.remaining end
+    local n = private and (item.private or item.remaining) or item.remaining
+    if n > 0 then want[id] = n end
   end
   return want
+end
+
+-- Materials that arrived from another player (not one of the crafter's own characters): earmark them for
+-- the crafter's direct requests, the sender's own first (same(a, b) compares names), then the others in
+-- list order. Adds to entry.funded and sets entry.fundedBy. Returns what's left: it goes to the other
+-- entries in list order like anything else in the bags.
+function Needs.Earmark(entries, received, sender, same)
+  local left = {}
+  for id, n in pairs(received or {}) do left[id] = n end
+  local order = {}
+  for _, e in ipairs(entries or {}) do if e.forName and same(e.forName, sender) then order[#order + 1] = e end end
+  for _, e in ipairs(entries or {}) do if e.forName and not same(e.forName, sender) then order[#order + 1] = e end end
+  for _, e in ipairs(order) do
+    local pool = {}
+    for id, n in pairs(e.funded or {}) do pool[id] = n end
+    for _, row in ipairs(Needs.Rows(e, pool)) do
+      local give = math.min(row.remaining, left[row.id] or 0)
+      if give > 0 then
+        e.funded = e.funded or {}
+        e.funded[row.id] = (e.funded[row.id] or 0) + give
+        e.fundedBy = sender
+        left[row.id] = left[row.id] - give
+      end
+    end
+  end
+  return left
+end
+
+-- Crafting one of a direct request uses up one craft's worth of what was earmarked for it.
+function Needs.UseFunded(e)
+  if not (e.forName and e.funded) then return end
+  for _, row in ipairs(Needs.Rows({ reagents = e.reagents, subs = e.subs, count = 1 }, {})) do
+    e.funded[row.id] = math.max(0, (e.funded[row.id] or 0) - row.need)
+  end
 end
 
 -- Which bag stacks to attach to one letter. stacks: { { bag, slot, id, count } } of items this character

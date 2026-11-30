@@ -7,14 +7,14 @@ local _, ns = ...
 local Needs, Names, Sync = ns.Needs, ns.Names, ns.Sync
 local C = C_Container
 local SLOTS = 6 -- the seventh trade slot is "will not be traded"
-local button, partner, partnerKey, offered = nil, nil, nil, nil
+local button, partner, partnerKey, offered, received = nil, nil, nil, nil, nil
 
 -- The partner's needs: { [itemID] = count } and the key of their list (nil for one of our own crafters).
 local function PartnerNeeds()
   if not partner then return nil end
   local n = ns.NormName(partner)
   for crafter, items in pairs(ns.AllNeeds()) do
-    if ns.NormName(crafter) == n then return Needs.Wanted(items), nil end
+    if ns.NormName(crafter) == n then return Needs.Wanted(items, true), nil end
   end
   for crafter, items in pairs(ns.RemoteNeeds()) do
     if ns.NormName(crafter) == n then
@@ -122,7 +122,16 @@ f:SetScript("OnEvent", function(_, event, a1, a2)
     ns.RefreshTradeButton()
   elseif event == "TRADE_ACCEPT_UPDATE" then
     offered = InTrade() -- what goes if the trade completes
+    received = { items = {}, from = partner }
+    for i = 1, SLOTS do
+      local link = GetTradeTargetItemLink and GetTradeTargetItemLink(i)
+      local id = link and tonumber(link:match("item:(%d+)"))
+      local _, _, count = GetTradeTargetItemInfo and GetTradeTargetItemInfo(i)
+      if id then received.items[id] = (received.items[id] or 0) + (count or 1) end
+    end
   elseif event == "UI_INFO_MESSAGE" and a2 == ERR_TRADE_COMPLETE then
+    if received then ns.Receive(received.items, received.from) end
+    received = nil
     if partnerKey and offered then
       Sync.Subtract(ns.db.remote, partnerKey, offered)
       ns.Invalidate(); ns.RefreshMarks()

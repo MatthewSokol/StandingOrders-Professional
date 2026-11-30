@@ -171,6 +171,7 @@ NUM_BAG_SLOTS = 4
 
 -- Character: Forever names have surnames.
 function UnitName(u)
+  if u == "target" then return TARGET and TARGET[1], TARGET and TARGET[2] end
   if u == "NPC" then return TRADE_PARTNER and TRADE_PARTNER[1], TRADE_PARTNER and TRADE_PARTNER[2] end
   if u ~= "player" then return end
   if SCENARIO == "crafter" then return "Aldren", "Brightwater" end
@@ -306,7 +307,7 @@ INBOX = {}
 function GetInboxNumItems() return #INBOX end
 function GetInboxHeaderInfo(i)
   local l = INBOX[i]
-  if l then return nil, nil, "Someone", l.subject, 0, 0, 30, next(l.items) ~= nil end
+  if l then return nil, nil, l.sender or "Someone", l.subject, 0, 0, 30, next(l.items) ~= nil end
 end
 function GetInboxItem(i, a)
   local n = 0
@@ -390,3 +391,14 @@ ERR_TRADE_COMPLETE = "Trade complete."
 function GetTradePlayerItemInfo(i) local s = TRADE_SLOTS[i]; if s then return "Item " .. s.id, nil, s.count end end
 function GetTradePlayerItemLink(i) local s = TRADE_SLOTS[i]; if s then return "|Hitem:" .. s.id .. "::|h[x]|h" end end
 function AcceptTrade() ACCEPTED = ACCEPTED + 1 end
+
+-- The target and modifier keys: TARGET = { first, surname } is a player; SHIFT = true holds Shift.
+function UnitIsPlayer(u) return u == "target" and TARGET ~= nil end
+function UnitIsUnit(a, b) return a == b end
+function IsShiftKeyDown() return SHIFT == true end
+function GetTradeTargetItemLink(i) local s = TRADE_TARGET and TRADE_TARGET[i]; if s then return "|Hitem:" .. s .. "::|h[x]|h" end end
+
+-- Taking mail: the client's functions, which addons post-hook.
+function TakeInboxItem(i, a) for _, h in ipairs(HOOKS.TakeInboxItem or {}) do h(i, a) end end
+function AutoLootMailItem(i) for _, h in ipairs(HOOKS.AutoLootMailItem or {}) do h(i) end end
+function GetTradeTargetItemInfo(i) local s = TRADE_TARGET and TRADE_TARGET[i]; if s then return "Item " .. s, nil, TRADE_TARGET_COUNT or 1 end end

@@ -42,10 +42,10 @@ end
 
 -- A list entry for `recipeID`: reagents this character can make itself are expanded one level, so
 -- alts are asked for Felcloth rather than Mooncloth.
-function ns.BuildEntry(recipeID, count)
+function ns.BuildEntry(recipeID, count, forName)
   local r = ReadRecipe(recipeID)
   if not r or #r.reagents == 0 then return nil end
-  local e = { recipeID = recipeID, name = r.name, output = r.output, count = count, crafter = (ns.Me()), reagents = r.reagents }
+  local e = { recipeID = recipeID, name = r.name, output = r.output, count = count, crafter = (ns.Me()), reagents = r.reagents, forName = forName }
   local outputs = LearnedOutputs()
   for _, reagent in ipairs(r.reagents) do
     local sub = outputs[reagent.id] and ReadRecipe(outputs[reagent.id])
@@ -76,7 +76,7 @@ local function FindByName(text)
   end
 end
 
-function ns.AddFromWindow(count, name)
+function ns.AddFromWindow(count, name, forName)
   local id, problem = ShownRecipe()
   if problem then return ns.Err(problem) end
   if name and name ~= "" then id = FindByName(name) end
@@ -84,9 +84,10 @@ function ns.AddFromWindow(count, name)
     return ns.Err((name and name ~= "" and ("No recipe you know matches \"" .. name .. "\" in the open profession.") or
       "Open the profession window on the recipe first, or /sop add <count> <recipe name>."))
   end
-  local e = ns.BuildEntry(id, math.max(1, count or 1))
+  local e = ns.BuildEntry(id, math.max(1, count or 1), forName)
   if not e then return ns.Err("Couldn't read that recipe's reagents.") end
   ns.AddEntry(e)
+  if forName and ns.PushTo then ns.PushTo(forName) end -- they see it straight away (if they're a guild member or friend)
 end
 
 -- Takes the shown recipe off this character's list (right-click on the button).
@@ -140,12 +141,22 @@ local function MakeButton()
   countBox:SetScript("OnLeave", function() GameTooltip:Hide() end)
   button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
   button:SetScript("OnClick", function(_, mouse)
-    if mouse == "RightButton" then ns.RemoveShown() else ns.AddFromWindow(CraftCount()) end
+    if mouse == "RightButton" then return ns.RemoveShown() end
+    -- Shift-click with a player targeted: a direct request for them.
+    if IsShiftKeyDown and IsShiftKeyDown() then
+      if not (UnitIsPlayer and UnitIsPlayer("target")) or (UnitIsUnit and UnitIsUnit("target", "player")) then
+        return ns.Err("Shift-click makes a direct request: target the player you'll craft it for first.")
+      end
+      local name, second = UnitName("target")
+      return ns.AddFromWindow(CraftCount(), nil, ns.Names.Full(name, second, ns.Surnames()))
+    end
+    ns.AddFromWindow(CraftCount())
   end)
   button:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:AddLine(ns.ICON_TEXT .. ns.NAME)
     GameTooltip:AddLine(("Adds %d of this recipe to the crafting list, crafted by this character. Your other characters then mail the materials still missing."):format(CraftCount()), 1, 1, 1, true)
+    GameTooltip:AddLine("Shift-click with a player targeted: a direct request (you craft it for them, they send the materials).", 1, 0.82, 0, true)
     GameTooltip:AddLine("Right-click: take this recipe off the list.", 1, 0.82, 0, true)
     GameTooltip:AddLine("Set how many in the box to the left. /sop shows the list.", 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
