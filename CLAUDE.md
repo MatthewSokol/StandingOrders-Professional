@@ -19,6 +19,13 @@ Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill (`pipeline
 - `Marks.lua`: tooltip line (`TooltipDataProcessor`) and Blizzard bag-slot marks (kept in a weak table, no fields on Blizzard frames).
 - `Mail.lua`: the one-click letter and the crafter's inbox scan. `SelfTest.lua` and `Mechanic.lua` follow the siblings.
 
+## Public API (used by Standing Orders: Mail; don't change without updating it)
+
+- `StandingOrdersProfessional:GetMailNeeds()`: `{ { to, id, count } }` this character should mail to your own crafters (this ruleset and faction).
+- `:GetSharedMailNeeds()`: the same for guild members' and friends' crafters (`shared = true`), when "use shared lists" is on.
+- `:LetterSubject()`: `subject, token` (`Crafting materials [SOP:<token>]`). Any letter sent with it is counted here at `MAIL_SEND_SUCCESS` (a `SendMail` post-hook reads the attachments), whoever sent it.
+- `:HandOffMail(name)`: the mail addon shows the buttons; Professional hides its own (`/sop mail`, `/sop fill`, keybindings still work).
+
 ## Rules
 
 - **One hardware event per letter.** `ns.SendNext()` runs only from the button's OnClick: it attaches and calls `SendMail` once. Never send from a timer or event, never chain letters, never buy anything. If the attachments don't match the plan, fill in the letter and let the user click Send.

@@ -279,4 +279,20 @@ if SCENARIO == "alt" then
   CHECK("journal: acc-mail-fill", journaled("acc-mail-fill"))
   CALL("fill: /sop fill with nothing to fill", SLASH, "fill")
   CHECK("fill: says so", CHAT_HAS("Nothing here that a guild member's or friend's list still needs"))
+
+  -- Standing Orders: Mail takes over the mail buttons and sends with our subject: we still count it.
+  bag(7, RUNECLOTH, 5)
+  CALL("handoff: HandOffMail", StandingOrdersProfessional.HandOffMail, StandingOrdersProfessional, "Standing Orders: Mail")
+  FIRE("MAIL_CLOSED"); FIRE("MAIL_SHOW")
+  CHECK("handoff: our mail buttons stay hidden", not StandingOrdersProfessionalMailButton:IsShown() and not StandingOrdersProfessionalFillButton:IsShown())
+  local wantRune = 0
+  for _, n in ipairs(StandingOrdersProfessional:GetMailNeeds()) do if n.to == CRAFTER and n.id == RUNECLOTH then wantRune = n.count end end
+  CHECK("handoff: GetMailNeeds says 3 Runecloth to the crafter", wantRune == 3, wantRune)
+  CHECK("handoff: GetSharedMailNeeds is a list", type(StandingOrdersProfessional:GetSharedMailNeeds()) == "table")
+  local subject = StandingOrdersProfessional:LetterSubject()
+  C_Container.SplitContainerItem(0, 7, 3); ClickSendMailItemButton(1)
+  CALL("handoff: the other addon sends", SendMail, CRAFTER, subject, "")
+  RUNTIMERS()
+  CHECK("handoff: its letter counts as on the way", remaining(RUNECLOTH) == 0, remaining(RUNECLOTH))
+  CHECK("journal: acc-mail-external", journaled("acc-mail-external"))
 end

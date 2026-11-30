@@ -39,8 +39,8 @@ their materials the crafter still lacks and mail exactly that, one click per let
   needed materials for one crafter (splitting stacks to the exact count) and sends that one letter.
   Nothing is ever sent without your click, and nothing is ever bought.
 - Works on its own. With **Standing Orders: Custodian**, items it protects (Confirm, Locked, Always on me)
-  are never mailed. With **Standing Orders: Mail**, use Professional's button for crafting materials;
-  `StandingOrdersProfessional:GetMailNeeds()` is there for Mail to pick them up later.
+  are never mailed. With **Standing Orders: Mail**, once it shows the crafting-materials buttons,
+  Professional's own mail buttons step aside; `/sop mail`, `/sop fill` and the keybindings keep working.
 
 ## Guild and friends (optional)
 

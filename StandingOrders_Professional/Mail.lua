@@ -11,7 +11,8 @@ local ATTACH_MAX = ATTACHMENTS_MAX_SEND or 12
 local MAIL_KEEP = 30 * 86400 -- mail is kept 30 days: a letter not seen in the inbox by then is gone
 ns.MAIL_KEEP = MAIL_KEEP
 
-local mailOpen, pending, lastSubject, lastItems = false, nil, nil, nil
+local mailOpen, pending, lastTo, lastSubject, lastItems = false, nil, nil, nil, nil
+local mailOwner -- the addon that shows the mail buttons instead of us (SOP:HandOffMail)
 local button, fillButton
 
 local function Protected(id)
@@ -148,18 +149,41 @@ function ns.FillSharedLetter()
   ns.Print("Filled a letter to %s: %s. Check it and click Send.", crafter, Summary(items))
 end
 
+-- The shared list's key for a recipient, if they're a guild member's or friend's crafter.
+local function SharedKey(to)
+  local n = ns.NormName(to)
+  for crafter in pairs(ns.RemoteNeeds()) do if ns.NormName(crafter) == n then return crafter end end
+end
+
+-- Counts a letter that went: to one of our crafters it's "on the way" until their inbox shows it; to a
+-- shared list's crafter it counts their list down until their next one arrives.
+local function Record(to, token, items, t, shared)
+  local key = shared and to or SharedKey(to)
+  local own = not shared and ns.AllNeeds()[to] ~= nil
+  if own or not key then
+    local list = ns.Transit(to)
+    list[#list + 1] = { token = token, t = t, items = items }
+  else
+    ns.Sync.Subtract(ns.db.remote, key, items)
+  end
+  ns.Invalidate()
+end
+
 local function OnSent()
   local p = pending
   pending = nil
-  if not (p and lastSubject and Needs.Token(lastSubject) == p.token) then return end
-  local items = lastItems or p.items -- what was attached when the letter went
-  if p.shared then
-    ns.Sync.Subtract(ns.db.remote, p.to, items) -- their list counts down until their next one
-    ns.Invalidate()
-  else
-    local list = ns.Transit(p.to)
-    list[#list + 1] = { token = p.token, t = p.t, items = items }
+  local token = Needs.Token(lastSubject)
+  if not token then return end
+  if not (p and p.token == token) then
+    -- Another addon's letter with our subject tag (Standing Orders: Mail sending crafting needs): count it.
+    if lastTo and lastItems and next(lastItems) then Record(lastTo, token, lastItems, time()) end
+    ns.Journal("acc-mail-external", true, "letter counted")
+    ns.RefreshMarks()
+    if ns.RefreshMailButton then ns.RefreshMailButton() end
+    return
   end
+  local items = lastItems or p.items -- what was attached when the letter went
+  Record(p.to, p.token, items, p.t, p.shared)
   ns.Print("Mailed %s to %s.", Summary(items), p.to)
   ns.Journal("acc-mail-sent", true, tostring(select(2, Attached()) == 0))
   ns.RefreshMarks()
@@ -193,6 +217,11 @@ ns.ScanInbox = ScanInbox
 -- The button, beside the mail window
 
 function ns.RefreshMailButton()
+  if mailOwner then -- another addon shows these buttons now; /sop mail, /sop fill and the keybindings still work
+    if fillButton then fillButton:Hide() end
+    if button then button:Hide() end
+    return
+  end
   if fillButton then
     local crafter, plan = nil, nil
     if mailOpen and not pending then crafter, plan = ns.NextSharedLetter() end
@@ -259,6 +288,28 @@ local function MakeFillButton()
   fillButton:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 function ns.SOP:FillLetter() ns.FillSharedLetter(); ns.RefreshMailButton() end
+
+-- For Standing Orders: Mail (or another mail addon) to show the crafting-needs mail buttons instead of us.
+-- SOP:GetMailNeeds() and SOP:GetSharedMailNeeds() say what to send; a letter whose subject comes from
+-- SOP:LetterSubject() is counted here when it goes (MAIL_SEND_SUCCESS), whoever sent it.
+function ns.SOP:HandOffMail(owner)
+  mailOwner = type(owner) == "string" and owner or "another addon"
+  ns.Debug("%s shows the mail buttons now", mailOwner)
+  ns.RefreshMailButton()
+end
+function ns.SOP:LetterSubject()
+  local token = Token()
+  return ("Crafting materials [SOP:%s]"):format(token), token
+end
+function ns.SOP:GetSharedMailNeeds()
+  local out = {}
+  if not ns.db then return out end
+  for crafter, items in pairs(ns.RemoteNeeds()) do
+    for id, it in pairs(items) do out[#out + 1] = { to = crafter, id = id, count = it.n, shared = true } end
+  end
+  return out
+end
+function ns.MailOwner() return mailOwner end
 ns.COMMANDS.fill = function() ns.SOP:FillLetter() end
 ns.HELP[#ns.HELP + 1] = "/sop fill - at a mailbox, fill a letter for a guild member's or friend's crafter (you click Send)"
 -- The other ways to send (button, /sop mail, keybinding; a macro uses /click on the button): one letter each.
@@ -267,7 +318,7 @@ function ns.SOP:MailNext() ns.SendNext(); ns.RefreshMailButton() end
 table.insert(ns.LOGIN, function()
   MakeButton()
   MakeFillButton()
-  hooksecurefunc("SendMail", function(_, subject) lastSubject, lastItems = subject, Attached() end)
+  hooksecurefunc("SendMail", function(to, subject) lastTo, lastSubject, lastItems = to, subject, Attached() end)
 end)
 
 local f = CreateFrame("Frame")
@@ -292,7 +343,7 @@ f:SetScript("OnEvent", function(_, event)
     OnSent()
   elseif event == "MAIL_FAILED" then
     if pending then ns.Err("That letter didn't go through, so nothing was counted as sent.") end
-    pending = nil
+    pending, lastSubject = nil, nil
   elseif event == "BAG_UPDATE_DELAYED" and mailOpen then
     ns.RefreshMailButton()
   end

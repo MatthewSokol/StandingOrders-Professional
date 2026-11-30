@@ -17,5 +17,6 @@
 - Fill letter: at a mailbox, one click attaches what a guild member's or friend's crafter still needs and fills in the letter; you check it and click Send. Also `/sop fill` and a keybinding.
 - The Crafting list button has its own count box, since the profession window's won't go above what you can craft now.
 - `/sop share` sends your list now; `/sop sharing` shows the sharing settings one per line, values in capitals.
+- For Standing Orders: Mail: `GetMailNeeds`, `GetSharedMailNeeds`, `LetterSubject` and `HandOffMail`, so Mail can show the crafting-materials buttons; Professional counts the letters it sends.
 - Options page (Esc > Options > AddOns, and the Standing Orders hub's tab; `/sop settings` or `/sop options`): a chat-logging dropdown, and switches for tooltip lines and bag-slot marks.
 - More ways to do each thing: keybindings to add the shown recipe, mail the next letter and show the list; `/sop mail`; a `/click StandingOrdersProfessionalMailButton` macro; right-click Crafting list to take a recipe off.
