@@ -16,5 +16,6 @@
 - Fill trade: trading with a crafter whose list you use (or one of your own crafters), one click puts exactly the materials they still need in the trade; you check it and click Trade. Also `/sop trade` and a keybinding.
 - Fill letter: at a mailbox, one click attaches what a guild member's or friend's crafter still needs and fills in the letter; you check it and click Send. Also `/sop fill` and a keybinding.
 - The Crafting list button has its own count box, since the profession window's won't go above what you can craft now.
+- `/sop share` sends your list now; `/sop sharing` shows the sharing settings one per line, values in capitals.
 - Options page (Esc > Options > AddOns, and the Standing Orders hub's tab; `/sop settings` or `/sop options`): a chat-logging dropdown, and switches for tooltip lines and bag-slot marks.
 - More ways to do each thing: keybindings to add the shown recipe, mail the next letter and show the list; `/sop mail`; a `/click StandingOrdersProfessionalMailButton` macro; right-click Crafting list to take a recipe off.

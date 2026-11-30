@@ -102,7 +102,7 @@ if SCENARIO == "crafter" then
   IN_GUILD, GUILD = true, { "Cara Moonfield" }
   RUNTIMERS()
   CHECK("share: nothing sent while off", #ADDON_SENT == 0, #ADDON_SENT)
-  CALL("/sop share guild on", SLASH, "share guild on")
+  CALL("/sop sharing guild on", SLASH, "sharing guild on")
   RUNTIMERS()
   CHECK("share: list sent to the guild", SENT_TO("GUILD", nil, "B") == 1 and SENT_TO("GUILD", nil, "P") >= 1, #ADDON_SENT)
   CHECK("share: prefix registered, refresh timer at 10 minutes", PREFIX_REGISTERED == "SOProf" and TICKERS[#TICKERS].d == 600)
@@ -112,8 +112,13 @@ if SCENARIO == "crafter" then
   FIRE("CHAT_MSG_ADDON", "SOProf", "Q^1^yy8", "WHISPER", "Some Stranger")
   RUNTIMERS()
   CHECK("share: a stranger's request is ignored", SENT_TO("WHISPER", "Some Stranger") == 0)
-  CALL("/sop share every 15", SLASH, "share every 15")
+  CALL("/sop sharing every 15", SLASH, "sharing every 15")
   CHECK("share: interval changed", TICKERS[#TICKERS].d == 900 and TICKERS[#TICKERS - 1].cancelled)
+  CHECK("sharing: one bulleted line per setting, values in capitals", CHAT_HAS("Share my list with my guild: |cff40ff40ON|r") and CHAT_HAS("Share my list with online friends: |cffff6060OFF|r") and CHAT_HAS("15 MINUTES"))
+  local sent = #ADDON_SENT
+  CALL("/sop share", SLASH, "share")
+  RUNTIMERS()
+  CHECK("share: /sop share sends now", #ADDON_SENT > sent and CHAT_HAS("Sent your crafting list to your guild and friends"))
   CALL("/sop remove 1", SLASH, "remove 1")
   CHECK("remove: list empty", #StandingOrdersProfessionalDB.list == 0)
   -- The other ways: the keybinding adds the shown recipe, a right-click on the button takes it off.
@@ -217,7 +222,9 @@ if SCENARIO == "alt" then
   end
   push("zz9", "Horde", "PvP", GUILDIE, "GUILD", GUILDIE)
   CHECK("shared: ignored until 'use' is on", next(NS.RemoteNeeds()) == nil)
-  CALL("/sop share use on", SLASH, "share use on")
+  CALL("/sop share while sharing is off", SLASH, "share")
+  CHECK("share: says nothing was sent while off", CHAT_HAS("Sharing is off, so nothing was sent"))
+  CALL("/sop sharing use on", SLASH, "sharing use on")
   RUNTIMERS()
   CHECK("shared: asking the guild for lists", SENT_TO("GUILD", nil, "Q") == 1)
   push("zz9", "Horde", "PvP", GUILDIE, "GUILD", GUILDIE)

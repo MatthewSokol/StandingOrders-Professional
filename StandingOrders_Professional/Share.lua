@@ -228,7 +228,26 @@ end)
 
 local function OnOff(word) if word == "on" then return true elseif word == "off" then return false end end
 
-ns.COMMANDS.share = function(rest)
+-- A value as players scan for it: in capitals and colored, since chat text can't be bold.
+local function Value(on, text)
+  return (on and "|cff40ff40" or "|cffff6060") .. (text or (on and "ON" or "OFF")) .. "|r"
+end
+
+-- /sop sharing: the settings, one per line.
+local function ShowSharing()
+  local players, crafters = Count()
+  local _, ruleset, faction = ns.Me()
+  ns.Print("Sharing (%s, %s):", tostring(ruleset), tostring(faction))
+  print("  \226\128\162 Share my list with my guild: " .. Value(S().guild))
+  print("  \226\128\162 Share my list with online friends: " .. Value(S().friends))
+  print("  \226\128\162 Use lists guild members and friends share: " .. Value(S().use))
+  print("  \226\128\162 Share again every: " .. Value(true, S().every .. " MINUTES"))
+  print(("  \226\128\162 Lists from |cffffffff%d|r players; |cffffffff%d|r crafters need something you can see."):format(players, crafters))
+  print("  Change: /sop sharing guild|friends|use on|off, /sop sharing every <minutes>. Send now: /sop share.") -- pipes:ok
+end
+
+-- /sop sharing [guild|friends|use on|off] [every <minutes>]: change a setting, then show them all.
+ns.COMMANDS.sharing = function(rest)
   local what, word = rest:lower():match("^(%S*)%s*(%S*)$")
   local on = OnOff(word)
   if (what == "guild" or what == "friends" or what == "use") and on ~= nil then
@@ -237,19 +256,22 @@ ns.COMMANDS.share = function(rest)
   elseif what == "every" and tonumber(word) then
     S().every = math.max(1, math.min(120, math.floor(tonumber(word)))); Restart()
   elseif what ~= "" then
-    return ns.Err("/sop share guild|friends|use on|off, or /sop share every <minutes>.")
+    return ns.Err("/sop sharing guild|friends|use on|off, or /sop sharing every <minutes>.") -- pipes:ok
   end
-  local players, crafters = Count()
-  ns.Print("sharing: guild %s, friends %s, using shared lists %s, every %d minutes; lists from %d players, %d crafters need something.",
-    S().guild and "on" or "off", S().friends and "on" or "off", S().use and "on" or "off", S().every, players, crafters)
+  ShowSharing()
 end
-ns.COMMANDS.sync = function()
+
+-- /sop share (and /sop sync): send our list now and ask for theirs.
+local function ShareCommand(rest)
+  if rest ~= "" then return ns.COMMANDS.sharing(rest) end -- "/sop share guild on" still changes the setting
   local n = ns.ShareNow(); AskForLists()
-  ns.Print(n > 0 and "Shared your crafting list." or "Sharing is off: /sop share guild on, or /sop share friends on.")
+  ns.Print(n > 0 and "Sent your crafting list to your guild and friends, and asked for theirs."
+    or "Sharing is off, so nothing was sent: /sop sharing guild on, or /sop sharing friends on.")
 end
+ns.COMMANDS.share, ns.COMMANDS.sync = ShareCommand, ShareCommand
 ns.COMMANDS.push = function(rest) ns.PushTo(rest) end
-ns.HELP[#ns.HELP + 1] = "/sop share [guild|friends|use on|off] [every <minutes>] - guild and friends sharing"
-ns.HELP[#ns.HELP + 1] = "/sop sync - share your list now and ask for theirs; /sop push <name> - send it to one player"
+ns.HELP[#ns.HELP + 1] = "/sop share - send your list to your guild and friends now (/sop sync too); /sop push <name> - to one player"
+ns.HELP[#ns.HELP + 1] = "/sop sharing - the sharing settings; /sop sharing guild|friends|use on|off, /sop sharing every <minutes>" -- pipes:ok
 
 ---------------------------------------------------------------------------------------------------
 
