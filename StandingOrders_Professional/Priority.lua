@@ -119,17 +119,17 @@ local ORDER = {
 
 ns.AddSettings(function(B)
   B.Header("Requests you help with")
-  B.Note("The order the trade and mailbox buttons fill requests in: groups top to bottom. Untick a group to skip it unless you tick a request yourself.")
+  B.Note("The order the trade and mailbox buttons fill requests in: groups top to bottom. Untick a group to skip it unless you tick a request yourself.", { advanced = true })
   B.Choice("StandingOrdersProfessionalOrderDropDown", "Within a group", 130, function() return ORDER end,
-    function() return P().order or "lifo" end, function(v) P().order = v; ns.Invalidate() end)
+    function() return P().order or "lifo" end, function(v) P().order = v; ns.Invalidate() end, { advanced = true, default = "lifo" })
   for _, g in ipairs(Requests.GROUPS) do
     B.Check(g.label, ("Accept requests from this group unless you choose otherwise for one. Default: %s."):format(g.accept and "on" or "off"),
       function() local v = P().groups[g.id]; if v == nil then return g.accept end return v end,
-      function(on) P().groups[g.id] = on; ns.Invalidate() end)
+      function(on) P().groups[g.id] = on; ns.Invalidate() end, { advanced = true, default = g.accept })
   end
   B.Button("Reset your order", "Forget the moves you made and use the group order again.", function()
     ns.ResetRequestOrder(); ns.Print("Requests are back in the group order.")
-  end)
+  end, { advanced = true })
 end)
 
 local COVER = { full = "|cff40ff40your bags cover it|r", part = "|cffffd200partly in your bags|r", none = "|cff888888nothing in your bags|r",

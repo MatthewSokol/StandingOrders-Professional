@@ -238,17 +238,18 @@ ns.AddSettings(function(B)
   B.Check("Share my list with my guild", "Your guild members who use this addon see what your crafters still need.",
     function() return S().guild end, function(on) S().guild = on; Restart(); if on then ns.ShareNow() end end)
   B.Check("Share my list with online friends", "Your online friends who use this addon see what your crafters still need.",
-    function() return S().friends end, function(on) S().friends = on; Restart(); if on then ns.ShareNow() end end)
+    function() return S().friends end, function(on) S().friends = on; Restart(); if on then ns.ShareNow() end end,
+    { advanced = true, default = false })
   B.Check("Use lists guild members and friends share", "Their needs show on your tooltips, and the trade and mailbox fill buttons offer them.",
     function() return S().use end, function(on) S().use = on; ns.Invalidate(); if on then AskForLists() end end)
   local choices = {}
   for _, m in ipairs(EVERY) do choices[#choices + 1] = { value = m, text = m .. " minutes", tip = ("Send your list again every %d minutes while you play."):format(m) } end
   B.Choice("StandingOrdersProfessionalEveryDropDown", "Share again every", 110, function() return choices end,
-    function() return S().every end, function(v) S().every = v; Restart() end)
+    function() return S().every end, function(v) S().every = v; Restart() end, { advanced = true, default = 10 })
   B.Button("Share now", "Send your list to your guild and friends now, and ask for theirs.", function()
     local n = ns.ShareNow(); AskForLists()
     ns.Print(n > 0 and "Shared your crafting list." or "Sharing is off: tick Share with guild or friends first.")
-  end)
+  end, { advanced = true })
 end)
 
 local function OnOff(word) if word == "on" then return true elseif word == "off" then return false end end

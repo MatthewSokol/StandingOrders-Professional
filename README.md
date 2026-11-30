@@ -66,7 +66,7 @@ arrive without being earmarked fill the first entries first.
 
 ## Guild and friends (optional)
 
-Switch it on in the Options page (Guild and friends) or with `/sop sharing`:
+Switch it on in the Options page (Guild and friends; friends and how often are under Show advanced options) or with `/sop sharing`:
 
 - **Share my list with my guild / with online friends:** what your crafters still need goes out at login, every
   few minutes (5 to 60, your choice) and when you click **Share now** (or type `/sop share`). `/sop push <name>` sends it

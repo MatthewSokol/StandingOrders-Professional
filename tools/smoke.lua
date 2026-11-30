@@ -98,6 +98,20 @@ if SCENARIO == "crafter" then
   CALL("settings: pick Off", items[1].func, nil, items[1].arg1)
   CHECK("settings: Off applied", NS.ChatLevel() == "off" and DROPDOWNS.StandingOrdersProfessionalLogDropDown.text == "Off")
   CHECK("settings: release build hides Verbose once it isn't in use", #DROPDOWN_ITEMS("StandingOrdersProfessionalLogDropDown") == 2)
+  -- Simple up front, advanced behind a switch, with a note of what differs and Back to simple.
+  NS.RefreshSettings()
+  CHECK("settings: advanced options hidden at first", not StandingOrdersProfessionalAdvanced:IsShown())
+  StandingOrdersProfessionalAdvancedCheck:SetChecked(true)
+  CALL("settings: Show advanced options", StandingOrdersProfessionalAdvancedCheck:GetScript("OnClick"), StandingOrdersProfessionalAdvancedCheck)
+  CHECK("settings: advanced options shown", StandingOrdersProfessionalAdvanced:IsShown() and StandingOrdersProfessionalDB.advanced)
+  StandingOrdersProfessionalDB.bagMarks = false
+  StandingOrdersProfessionalDB.share.every = 30
+  NS.RefreshSettings()
+  CHECK("settings: the note names what differs", #NS.ChangedAdvanced() == 2, table.concat(NS.ChangedAdvanced(), "; "))
+  CALL("/sop simple", SLASH, "simple")
+  CHECK("settings: /sop simple asks first", POPUPS[#POPUPS] and POPUPS[#POPUPS].which == "SOP_BACK_TO_SIMPLE" and StandingOrdersProfessionalDB.share.every == 30)
+  CALL("settings: OK", StaticPopupDialogs.SOP_BACK_TO_SIMPLE.OnAccept)
+  CHECK("settings: back to the defaults", StandingOrdersProfessionalDB.bagMarks == true and StandingOrdersProfessionalDB.share.every == 10 and #NS.ChangedAdvanced() == 0)
   -- Sharing with the guild: off until switched on; then the list goes out and requests get an answer.
   IN_GUILD, GUILD = true, { "Cara Moonfield" }
   RUNTIMERS()
