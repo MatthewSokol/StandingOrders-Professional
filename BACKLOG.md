@@ -10,14 +10,6 @@
    - 5.3 Each step becomes a request on the crafting list (own priority, so materials fill them in order), shareable with guild and friends like any other.
    - 5.4 Fits Standing Orders: Mail's levelling routes (`needs[prof]`, `Route.MASTER`): decide which addon owns levelling so they don't both ask for the same materials.
 6. Earmarking edge cases: a sub-craft made for a direct request (Mooncloth from its earmarked Felcloth) frees the Mooncloth for other entries; a take that fails (bags full) still earmarks.
-7. The requests window, from the user's screenshot review (2026-11-29):
-   - 7.1 Real tabs, with the selected one clearly selected (today the selected button is greyed and the other one red).
-   - 7.2 Three tabs: Your requests, Alts (your other characters), Others (guild members and friends); an advanced option splits Others into Guild and Friends.
-   - 7.3 On Alts and Others rows, simple indicators: direct to you, friend, guild, alt, and several at once when more than one applies.
-   - 7.4 Pretty formatting: the recipe's icon and name, who it's for, each material as its icon with have/need counts, the status in colour, instead of one long line of text.
-   - 7.5 Dragging that shows what's happening (a grip, an insert line); the arrows stay.
-   - 7.6 Bare `/sop` opens the window; the chat list moves to `/sop list`.
-   - 7.7 Manual edits per row: Done (count down by one, or remove, without a craft), Mark paid (count your own materials toward a direct request paid another way), a count box and a "for" field.
-8. Materials:
-   - 8.1 Alternates: a request accepts either form of a material (bars or the ore to smelt them, and similar pairs), and says so.
-   - 8.2 Vendor materials: know which reagents are sold by vendors (a built-in list, plus what's seen at merchants), and include or leave them out per scope: your own alts, direct requests, open requests (guild and friends). For a direct request, offer gold instead of the vendor items.
+7. The requests window and materials notes from the screenshot review (2026-11-29): done in PRs #27-#31 (tabs, badges, icon rows, drag feedback, bare `/sop`, manual edits, vendor materials per scope, bars or ore). Still open from them:
+   - 7.1 Send the gold for vendor items with the Fill letter / Fill trade buttons (today it's shown, and you add it yourself).
+   - 7.2 More alternates (leather from scraps, cloth bolts) once their ratios are checked on Forever.
