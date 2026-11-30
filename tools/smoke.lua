@@ -216,7 +216,7 @@ if SCENARIO == "alt" then
   local GUILDIE, FRIEND = "Cara Moonfield", "Dana Brook"
   IN_GUILD, GUILD, FRIENDS = true, { GUILDIE }, { { FRIEND, true } }
   local function push(owner, faction, ruleset, crafter, channel, sender, n)
-    for _, m in ipairs(Sync.Encode(owner, 900, faction, ruleset, { [crafter] = { [FELCLOTH] = { n = n or 5, r = 18560 } } })) do
+    for _, m in ipairs(Sync.Encode(owner, 900, faction, ruleset, { [crafter] = { { id = FELCLOTH, n = n or 5, r = 18560, a = 800 } } })) do
       FIRE("CHAT_MSG_ADDON", "SOProf", m, channel, sender)
     end
   end

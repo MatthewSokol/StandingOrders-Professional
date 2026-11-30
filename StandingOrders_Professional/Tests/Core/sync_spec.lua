@@ -6,9 +6,10 @@ local Sync = _G.ns.Sync
 local FELCLOTH, RUNECLOTH, ROBE = 14256, 14047, 18560
 local function list(n)
   local items = {}
-  for i = 1, n do items[1000 + i] = { n = i, r = ROBE } end
+  for i = 1, n do items[i] = { id = 1000 + i, n = i, r = ROBE, a = 1700000000 + i } end
   return { ["Aldren Brightwater"] = items }
 end
+local function find(items, id) for _, it in ipairs(items) do if it.id == id then return it end end end
 local function assemble(msgs, now)
   local A, out = Sync.NewAssembler(), nil
   for _, m in ipairs(msgs) do out = A:Add(Sync.Parse(m), now or 100) or out end
@@ -18,24 +19,24 @@ end
 describe("Sync.Encode and Parse", function()
   it("round-trips a list", function()
     local msgs = Sync.Encode("abc1", 500, "Horde", "PvP",
-      { ["Aldren Brightwater"] = { [FELCLOTH] = { n = 14, r = ROBE }, [RUNECLOTH] = { n = 3 } } })
+      { ["Aldren Brightwater"] = { { id = FELCLOTH, n = 14, r = ROBE, a = 1700000500, f = "Bank Keeper" }, { id = RUNECLOTH, n = 3 } } })
     assert.equals(2, #msgs)
     local l = assemble(msgs)
     assert.equals("abc1", l.owner)
     assert.equals("PvP", l.ruleset)
-    assert.equals(14, l.crafters["Aldren Brightwater"][FELCLOTH].n)
-    assert.equals(ROBE, l.crafters["Aldren Brightwater"][FELCLOTH].r)
-    assert.is_nil(l.crafters["Aldren Brightwater"][RUNECLOTH].r)
+    local fel = find(l.crafters["Aldren Brightwater"], FELCLOTH)
+    assert.equals(14, fel.n)
+    assert.equals(ROBE, fel.r)
+    assert.equals(1700000500, fel.a)
+    assert.equals("Bank Keeper", fel.f)
+    assert.is_nil(find(l.crafters["Aldren Brightwater"], RUNECLOTH).r)
   end)
 
   it("keeps every message under the size limit, splitting long lists", function()
     local msgs = Sync.Encode("abc1", 500, "Horde", "PvP", list(40))
     assert.truthy(#msgs > 2)
     for _, m in ipairs(msgs) do assert.truthy(#m <= Sync.MAX_LEN, #m) end
-    local l = assemble(msgs)
-    local n = 0
-    for _ in pairs(l.crafters["Aldren Brightwater"]) do n = n + 1 end
-    assert.equals(40, n)
+    assert.equals(40, #assemble(msgs).crafters["Aldren Brightwater"])
   end)
 
   it("sends an empty list as a header with no parts", function()
@@ -55,6 +56,9 @@ describe("Sync.Encode and Parse", function()
     assert.is_nil(Sync.Parse("P^abc1^500^1^Aldren^1:99999:0"))        -- silly count
     assert.is_nil(Sync.Parse("P^abc1^500^1^Aldren^x:1:0"))            -- not a number
     assert.is_nil(Sync.Parse("P^ab c^500^1^Aldren^1:1:0"))            -- odd owner
+    assert.is_nil(Sync.Parse("P^abc1^500^1^Aldren^1:1:0:5:|cff00ff00X")) -- escape codes in who it's for
+    assert.is_nil(Sync.Parse("P^abc1^500^1^Aldren^1:1:0:x"))          -- not a time
+    assert.is_not_nil(Sync.Parse("P^abc1^500^1^Aldren^1:1:0"))        -- the short form still parses
     assert.is_nil(Sync.Parse(("x"):rep(300)))
     assert.is_nil(Sync.Parse("hello"))
   end)
@@ -78,7 +82,7 @@ describe("Sync.NewAssembler", function()
 
   it("caps crafters per account", function()
     local crafters = {}
-    for i = 1, 12 do crafters["Crafter" .. string.char(64 + i) .. "x"] = { [FELCLOTH] = { n = 1 } } end
+    for i = 1, 12 do crafters["Crafter" .. string.char(64 + i) .. "x"] = { { id = FELCLOTH, n = 1 } } end
     local l = assemble(Sync.Encode("abc1", 500, "Horde", "PvP", crafters))
     local n = 0
     for _ in pairs(l.crafters) do n = n + 1 end
@@ -89,14 +93,14 @@ end)
 describe("Sync.Store, Needs and Subtract", function()
   local function l(owner, stamp, t, faction, ruleset, n)
     return { owner = owner, stamp = stamp, t = t, faction = faction, ruleset = ruleset,
-      crafters = { ["Aldren Brightwater"] = { [FELCLOTH] = { n = n, r = ROBE } } } }
+      crafters = { ["Aldren Brightwater"] = { { id = FELCLOTH, n = n, r = ROBE } } } }
   end
 
   it("keeps the newest list per account", function()
     local cache = {}
     assert.is_true(Sync.Store(cache, l("a", 2, 10, "Horde", "PvP", 5)))
     assert.is_false(Sync.Store(cache, l("a", 1, 11, "Horde", "PvP", 9)))
-    assert.equals(5, cache.a.crafters["Aldren Brightwater"][FELCLOTH].n)
+    assert.equals(5, cache.a.crafters["Aldren Brightwater"][1].n)
   end)
 
   it("only offers needs of this faction and ruleset, not our own, not stale", function()
@@ -118,6 +122,24 @@ describe("Sync.Store, Needs and Subtract", function()
     Sync.Subtract(cache, "Aldren Brightwater", { [FELCLOTH] = 3 })
     assert.equals(2, Sync.Needs(cache, "Horde", "PvP", "me", 150, 3600)["Aldren Brightwater"][FELCLOTH].n)
     Sync.Subtract(cache, "Aldren Brightwater", { [FELCLOTH] = 9 })
-    assert.is_nil(Sync.Needs(cache, "Horde", "PvP", "me", 150, 3600)["Aldren Brightwater"][FELCLOTH])
+    local c = Sync.Needs(cache, "Horde", "PvP", "me", 150, 3600)["Aldren Brightwater"]
+    assert.is_nil(c and c[FELCLOTH])
+  end)
+end)
+
+describe("Sync.Requests", function()
+  it("groups by crafter, recipe and customer, with when it was asked", function()
+    local cache = {}
+    Sync.Store(cache, { owner = "a", stamp = 2, t = 100, faction = "Horde", ruleset = "PvP", crafters = { ["Aldren Brightwater"] = {
+      { id = FELCLOTH, n = 8, r = ROBE, a = 50, f = "Bank Keeper" }, { id = RUNECLOTH, n = 6, r = ROBE, a = 50, f = "Bank Keeper" },
+      { id = FELCLOTH, n = 2, r = 999, a = 70 } } } })
+    local reqs = Sync.Requests(cache, "Horde", "PvP", "me", 150, 3600)
+    assert.equals(2, #reqs)
+    local direct = reqs[1]["for"] and reqs[1] or reqs[2]
+    assert.equals("Bank Keeper", direct["for"])
+    assert.equals(50, direct.added)
+    assert.equals(8, direct.items[FELCLOTH])
+    assert.equals(6, direct.items[RUNECLOTH])
+    assert.equals(10, Sync.Needs(cache, "Horde", "PvP", "me", 150, 3600)["Aldren Brightwater"][FELCLOTH].n)
   end)
 end)

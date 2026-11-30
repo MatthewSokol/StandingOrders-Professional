@@ -78,21 +78,24 @@ local function Queue(msgs, channel, target)
   if not pumping and #queue > 0 then pumping = true; C_Timer.After(0, Pump) end
 end
 
--- Our crafters' missing materials: { [crafter] = { [itemID] = { n, r } } } (this ruleset and faction).
+-- Our crafters' missing materials, per request (recipe and customer) and material:
+-- { [crafter] = { { id, n, r, a, f } } } (this ruleset and faction).
 local function MyLists()
   local out = {}
   for crafter, items in pairs(ns.AllNeeds()) do
     for id, item in pairs(items) do
-      if item.remaining > 0 then
-        local recipe
-        for _, row in ipairs(item.rows) do if row.remaining > 0 then recipe = row.entry.recipeID; break end end
-        out[crafter] = out[crafter] or {}
-        out[crafter][id] = { n = item.remaining, r = recipe }
+      for _, row in ipairs(item.rows) do
+        if row.remaining > 0 then
+          local e = row.entry
+          out[crafter] = out[crafter] or {}
+          table.insert(out[crafter], { id = id, n = row.remaining, r = e.recipeID, a = e.added, f = e.forName })
+        end
       end
     end
   end
   return out
 end
+ns.MyShareLists = MyLists
 
 local function Encoded()
   local _, ruleset, faction = ns.Me()
@@ -279,6 +282,7 @@ table.insert(ns.LOGIN, function()
   local db = ns.db
   db.share = db.share or {}
   if db.share.every == nil then db.share.every = 10 end
+  if db.remoteFormat ~= 2 then db.remote, db.remoteFormat = {}, 2 end -- lists saved by earlier builds had another shape
   db.remote = db.remote or {}
   if not db.owner then db.owner = ("%x%x"):format(time() % 2147483647, math.random(0, 16777215)) end
   if C_ChatInfo and C_ChatInfo.RegisterAddonMessagePrefix then C_ChatInfo.RegisterAddonMessagePrefix(PREFIX) end
