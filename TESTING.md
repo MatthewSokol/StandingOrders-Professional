@@ -71,3 +71,11 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 - 4.14 **Requests you help with** tab: a checklist in the order you'd send, labelled as what you'd send, not what you have. Ticked means accepted; untick one and the next one gets your bags. Colours: green = your bags cover it, yellow = part, grey = nothing yet, red = not accepted. Drag or arrows reorder it (`/sop requests` agrees).
 - 4.15 Guild leaders: `/sop ranks` lists your guild's ranks with Guild Master and Officer ticked; `/sop ranks 3 on` (or the advanced options' "Ranks that count" dropdown) opts another rank in, and that rank's members' requests move to the Guild leaders group in `/sop requests`.
 - 4.16 Ranks alarm: with a rank picked, insert, rename or remove a guild rank above it (Guild Control), or have an officer do it: chat warns "Your guild's ranks changed ("<name>" was rank N and is rank M now)" and a popup offers Follow the names, Later or Open settings. Follow the names ticks the same names at their new positions; the alarm comes once a session per change (auto validated: `acc-ranks-alarm`).
+
+## 5. Unit 0.1.0, review changes (window, materials)
+
+- 5.1 `/sop` opens the requests window; `/sop list` prints the list in chat.
+- 5.2 Real tabs along the bottom: Your requests, Alts, Others; the selected tab looks selected. With the advanced option "Split Others into Guild and Friends tabs", Others becomes Guild and Friends.
+- 5.3 Rows: an icon, the title (count, recipe, "for <player>" on direct requests), the status on the right in colour, and below it each material as its icon with counts (have/need on Your requests; what you'd send/still needed on the other tabs).
+- 5.4 Badges on Alts and Others rows: Direct, Friend, Guild, Alt, several when more than one applies.
+- 5.5 Drag a row (by the move grip, or anywhere on it): it fades and a gold line shows where it lands; letting go moves it. The arrows still work.

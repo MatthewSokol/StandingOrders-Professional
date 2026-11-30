@@ -84,14 +84,16 @@ arrive without being earmarked fill the first entries first.
 
 ## The requests window
 
-`/sop` (or `/sop window`, a keybinding, or **Open requests window** in the Options page) has two tabs:
+`/sop` (or `/sop window`, a keybinding, or **Open requests window** in the Options page) has tabs along the
+bottom:
 
-- **Requests you make:** your list in priority order. Drag a row or use its arrows to reorder. Each says
-  whether it's ready to craft (and for whom) or what it's still waiting for. When you can craft one, **Craft**
-  makes one and **Craft N** makes all you can, like the profession window's Create All.
-- **Requests you help with:** a checklist in the order you'd send. Ticked is accepted, unticked is skipped.
-  Drag to reorder; green means your bags cover it, yellow part of it, grey nothing yet. It's what you'd send,
-  not what you have.
+- **Your requests:** this character's list in priority order. Drag a row (a gold line shows where it lands) or
+  use its arrows. Each row shows the recipe's icon, whether it's ready to craft (and for whom), and each
+  material as its icon with have/need counts. When you can craft one, **Craft** makes one and **Craft N** makes
+  all you can, like the profession window's Create All.
+- **Alts** and **Others** (or **Guild** and **Friends**, an advanced option): checklists in the order you'd
+  send. Ticked is accepted. Badges say whether a request is **Direct** to you, from a **Friend**, the **Guild** or
+  an **Alt**. The counts are what you'd send of what's still needed, not what you have.
 
 ## Guild and friends (optional)
 

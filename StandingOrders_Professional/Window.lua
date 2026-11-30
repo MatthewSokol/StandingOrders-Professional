@@ -1,75 +1,143 @@
--- The requests window (/sop window, a keybinding, or the Options page): two tabs.
---   Requests you make: your crafting list in priority order (drag a row, or its arrows, to reorder), each
---     ready or waiting, who it's for, and Craft / Craft all when you can craft it now.
---   Requests you help with: a checklist in the order you'd send. Ticked is accepted, unticked rejected;
---     drag to reorder; the colour says what your bags cover now. It's what you'd send, not what you have.
+-- The requests window (/sop, /sop window, a keybinding, or the Options page), with tabs along the bottom:
+--   Your requests: this character's crafting list in priority order (drag a row by its grip, or use its
+--     arrows), each ready or waiting, who it's for, and Craft / Craft N when you can craft it now.
+--   Alts: your other characters' requests. Others: guild members' and friends' (an advanced option splits
+--     it into Guild and Friends). A checklist in the order you'd send: ticked is accepted. Badges say
+--     whether a request is direct to you, from a friend, the guild or an alt. The counts are what you'd send
+--     of what's still needed, not what you have.
+-- Each row: an icon, the title with badges and status, then each material as its icon with counts.
 
 local _, ns = ...
-local ROWS, ROW_H = 12, 24
-local frame, tab, offset, dragFrom = nil, "mine", 0, nil
-local rows, tabs = {}, {}
+local ROWS, ROW_H, WIDTH = 9, 42, 820
+local frame, tab, offset, dragFrom, insertLine = nil, "mine", 0, nil, nil
+local rows, tabButtons = {}, {}
 
-local COVER_COLOR = { full = { 0.25, 1, 0.25 }, part = { 1, 0.82, 0 }, none = { 0.6, 0.6, 0.6 }, rejected = { 1, 0.4, 0.4 } }
+local GREEN, YELLOW, GREY, RED = "ff40ff40", "ffffd200", "ff9d9d9d", "ffff6060"
+local COVER = {
+  full = { GREEN, "Your bags cover it" }, part = { YELLOW, "Partly in your bags" },
+  none = { GREY, "Nothing in your bags yet" }, rejected = { RED, "Not accepted" },
+}
+local BADGE = { direct = "|cffffd200Direct|r", friend = "|cff40ff40Friend|r", guild = "|cff66bbffGuild|r", alt = "|cffcc88ffAlt|r" }
 
-local function Summary(items)
+local function ItemIcon(id)
+  return (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(id)) or (GetItemIcon and GetItemIcon(id)) or 134400
+end
+local function RecipeIcon(output, recipeID)
+  if output then return ItemIcon(output) end
+  return (recipeID and C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(recipeID)) or 134400
+end
+local function Icon(tex, size) return ("|T%s:%d:%d|t"):format(tostring(tex), size, size) end
+
+-- "icon 4/6  icon 0/6": each material with a count pair, coloured full / part / none.
+local function Materials(list)
   local parts = {}
-  for id, n in pairs(items) do parts[#parts + 1] = n .. " " .. ns.ItemName(id) end
-  table.sort(parts)
-  return table.concat(parts, ", ")
+  table.sort(list, function(a, b) return a.id < b.id end)
+  for _, m in ipairs(list) do
+    local color = m.a >= m.b and GREEN or (m.a > 0 and YELLOW or GREY)
+    parts[#parts + 1] = ("%s |c%s%d/%d|r %s"):format(Icon(ItemIcon(m.id), 16), color, m.a, m.b, ns.ItemName(m.id))
+  end
+  return table.concat(parts, "   ")
 end
 
--- This tab's rows: { text, color, checked (help tab), craft = { recipeID, count } (mine), move(to), remove() }.
+---------------------------------------------------------------------------------------------------
+-- Tabs and their rows. A row: { title, status, statusColor, icon, mats, checked, check(on), craft,
+-- remove(), key (what a move targets) }.
+
+local function SplitOthers() return ns.db and ns.db.splitOthers and true or false end
+local function Tabs()
+  if SplitOthers() then
+    return { { "mine", "Your requests" }, { "alts", "Alts" }, { "guild", "Guild" }, { "friends", "Friends" } }
+  end
+  return { { "mine", "Your requests" }, { "alts", "Alts" }, { "others", "Others" } }
+end
+
 local function MineData()
   local out, waiting, me = {}, ns.Waiting(), ns.Me()
   local needs = ns.AllNeeds()
-  for i, e in ipairs(ns.Entries()) do
-    local missing = {}
-    for id, item in pairs(needs[e.crafter] or {}) do
-      for _, r in ipairs(item.rows) do if r.entry == e and r.remaining > 0 then missing[id] = (missing[id] or 0) + r.remaining end end
-    end
-    local ready = not waiting[e]
-    local who = e.crafter == me and "" or (" by " .. e.crafter)
-    local text = ("%d. %d x %s%s%s - %s"):format(i, e.count, e.name, who, e.forName and (", for " .. e.forName) or "",
-      ready and ("Ready to craft" .. ns.ReadyNote(e)) or ("waiting for " .. Summary(missing)))
-    local craft
+  for _, e in ipairs(ns.Entries()) do
     if e.crafter == me then
+      local mats = {}
+      for id, item in pairs(needs[e.crafter] or {}) do
+        for _, r in ipairs(item.rows) do
+          if r.entry == e then mats[#mats + 1] = { id = id, a = r.need - r.remaining, b = r.need } end
+        end
+      end
+      local ready = not waiting[e]
       local info = C_TradeSkillUI and C_TradeSkillUI.GetRecipeInfo and C_TradeSkillUI.GetRecipeInfo(e.recipeID)
       local can = info and info.learned and (info.numAvailable or 0) or 0
-      craft = { recipeID = e.recipeID, count = math.min(can, e.count), open = info ~= nil }
+      out[#out + 1] = {
+        title = ("%d x %s%s"):format(e.count, e.name, e.forName and ("  |cffffd200for " .. e.forName .. "|r") or ""),
+        status = ready and ("Ready to craft" .. ns.ReadyNote(e)) or "Waiting for materials",
+        statusColor = ready and GREEN or YELLOW, icon = RecipeIcon(e.output, e.recipeID), mats = Materials(mats),
+        craft = { recipeID = e.recipeID, count = math.min(can, e.count), open = info ~= nil },
+        remove = function() ns.RemoveEntry(e) end, entry = e,
+      }
     end
-    out[#out + 1] = { text = text, color = ready and COVER_COLOR.full or { 1, 1, 1 }, craft = craft,
-      move = function(to) ns.MoveEntry(e, to) end, remove = function() ns.RemoveEntry(e) end }
   end
   return out
 end
 
-local function HelpData()
+-- A help request's badges: direct to you, friend, guild, alt (several when more than one applies).
+local function Badges(r)
+  local out = {}
+  if r.forMe then out[#out + 1] = BADGE.direct end
+  if r.own then out[#out + 1] = BADGE.alt end
+  if not r.own and ns.IsFriend and ns.IsFriend(r.crafter) then out[#out + 1] = BADGE.friend end
+  if not r.own and ns.IsGuildMate and ns.IsGuildMate(r.crafter) then out[#out + 1] = BADGE.guild end
+  return table.concat(out, " ")
+end
+
+local function InTab(r, which)
+  if which == "alts" then return r.own == true end
+  if r.own then return false end
+  if which == "others" then return true end
+  local guild = ns.IsGuildMate and ns.IsGuildMate(r.crafter)
+  if which == "guild" then return guild end
+  return not guild -- friends, and direct requests from outside the guild
+end
+
+local function HelpData(which)
   local out = {}
   for i, r in ipairs(ns.HelpList().list) do
-    out[#out + 1] = {
-      text = ("%d. [%s] %s: %s%s - %s"):format(i, ns.GroupLabel(r.group), r.crafter, r.name or "?", r["for"] and (" for " .. r["for"]) or "", Summary(r.items)),
-      color = COVER_COLOR[r.cover] or { 1, 1, 1 }, checked = ns.Accepted(r),
-      check = function(on) ns.SetAccepted(r, on) end, move = function(to) ns.MoveRequest(i, to) end,
-    }
+    if InTab(r, which) then
+      local mats = {}
+      for id, n in pairs(r.items) do mats[#mats + 1] = { id = id, a = r.give and r.give[id] or 0, b = n } end
+      local badges = Badges(r)
+      local cover = COVER[r.cover] or COVER.none
+      out[#out + 1] = {
+        title = ("%s%s: %s%s"):format(badges ~= "" and (badges .. "  ") or "", r.crafter, r.name or "?",
+          r["for"] and ("  |cffffd200for " .. r["for"] .. "|r") or ""),
+        status = cover[2], statusColor = cover[1], icon = RecipeIcon(nil, r.recipeID), mats = Materials(mats),
+        checked = ns.Accepted(r), check = function(on) ns.SetAccepted(r, on) end, index = i,
+      }
+    end
   end
   return out
 end
 
 local data = {}
+local function Data() if tab == "mine" then return MineData() end return HelpData(tab) end
+
 local function Refresh()
   if not (frame and frame:IsShown()) then return end
-  data = tab == "mine" and MineData() or HelpData()
+  local list = Tabs()
+  local known = false
+  for _, t in ipairs(list) do if t[1] == tab then known = true end end
+  if not known then tab = (tab == "guild" or tab == "friends") and "others" or (tab == "others" and "guild" or "mine") end
+  data = Data()
   offset = math.max(0, math.min(offset, #data - ROWS))
   for i, row in ipairs(rows) do
     local d, index = data[i + offset], i + offset
     row.index = index
     if d then
-      row.text:SetText(d.text)
-      row.text:SetTextColor(d.color[1], d.color[2], d.color[3])
-      row.check:SetShown(tab == "help")
+      row.icon:SetTexture(d.icon)
+      row.title:SetText(d.title)
+      row.status:SetText(("|c%s%s|r"):format(d.statusColor, d.status))
+      row.mats:SetText(d.mats)
+      row.check:SetShown(tab ~= "mine")
       row.check:SetChecked(d.checked and true or false)
       row.remove:SetShown(tab == "mine")
-      local craft = d.craft
+      local craft = tab == "mine" and d.craft or nil
       row.craft:SetShown(craft ~= nil)
       row.craftAll:SetShown(craft ~= nil)
       if craft then
@@ -77,6 +145,7 @@ local function Refresh()
         row.craftAll:SetEnabled(craft.count > 1)
         row.craftAll:SetText(craft.count > 1 and ("Craft " .. craft.count) or "Craft all")
       end
+      row:SetAlpha(dragFrom == index and 0.5 or 1)
       row:Show()
     else
       row:Hide()
@@ -84,15 +153,39 @@ local function Refresh()
   end
   frame.empty:SetShown(#data == 0)
   frame.note:SetText(tab == "mine"
-    and "Your list's order is its priority: materials that aren't earmarked fill the first rows first. Drag a row or use its arrows."
-    or "What you'd send, in this order (not what you have). Ticked: accepted. Green: your bags cover it now, yellow: part, grey: nothing yet, red: not accepted.")
-  for id, b in pairs(tabs) do b:SetEnabled(id ~= tab) end
+    and "This character's requests. The order is their priority: materials that aren't earmarked fill the top rows first. Drag a row by its grip, or use its arrows."
+    or "What you'd send, in this order: ticked is accepted. The counts are what you'd send of what's still needed, not what you have.")
+  for i, t in ipairs(list) do
+    local b = tabButtons[i]
+    b:SetText(t[2])
+    b.id = t[1]
+    b:Show()
+    if PanelTemplates_TabResize then pcall(PanelTemplates_TabResize, b, 0) end
+  end
+  for i = #list + 1, #tabButtons do tabButtons[i]:Hide() end
+  if PanelTemplates_SetNumTabs then PanelTemplates_SetNumTabs(frame, #list) end
+  for i, t in ipairs(list) do
+    if t[1] == tab then
+      frame.selectedTab = i
+      if PanelTemplates_SetTab then PanelTemplates_SetTab(frame, i) end
+    end
+  end
 end
 ns.RefreshWindow = Refresh
 
+-- Moves the row at `from` to where the row at `to` is, in this tab.
 local function Move(from, to)
-  local d = data[from]
-  if d and to >= 1 and to <= #data and to ~= from then d.move(to); ns.RefreshMarks(); Refresh() end
+  local a, b = data[from], data[to]
+  if not (a and b) or from == to then return end
+  if tab == "mine" then
+    local pos
+    for i, e in ipairs(ns.Entries()) do if e == b.entry then pos = i end end
+    ns.MoveEntry(a.entry, pos)
+  else
+    ns.MoveRequest(a.index, b.index)
+  end
+  ns.RefreshMarks()
+  Refresh()
 end
 
 local function Craft(row, all)
@@ -105,10 +198,17 @@ local function Craft(row, all)
   ns.Journal("acc-craft-button", true, all and "all" or "one")
 end
 
-local function Arrow(row, texture, dx, delta)
+---------------------------------------------------------------------------------------------------
+-- Building it
+
+local function RowUnderMouse()
+  for _, r in ipairs(rows) do if r:IsShown() and r:IsMouseOver() then return r end end
+end
+
+local function Arrow(row, texture, y, delta)
   local b = CreateFrame("Button", nil, row)
-  b:SetSize(18, 18)
-  b:SetPoint("LEFT", dx, 0)
+  b:SetSize(16, 16)
+  b:SetPoint("TOPLEFT", 22, y)
   b:SetNormalTexture(texture .. "-Up")
   b:SetPushedTexture(texture .. "-Down")
   b:SetScript("OnClick", function() Move(row.index, row.index + delta) end)
@@ -117,37 +217,69 @@ end
 
 local function MakeRow(i)
   local row = CreateFrame("Button", nil, frame)
-  row:SetSize(620, ROW_H)
-  row:SetPoint("TOPLEFT", 12, -60 - (i - 1) * ROW_H)
+  row:SetSize(WIDTH - 28, ROW_H)
+  row:SetPoint("TOPLEFT", 14, -32 - (i - 1) * ROW_H)
   row:RegisterForDrag("LeftButton")
-  row:SetScript("OnDragStart", function(self) dragFrom = self.index end)
+  local hl = row:CreateTexture(nil, "BACKGROUND")
+  hl:SetAllPoints()
+  hl:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.03 or 0)
+  -- The grip: drag the row by it (or anywhere on the row); a gold line shows where it lands.
+  row.grip = row:CreateTexture(nil, "ARTWORK")
+  row.grip:SetSize(16, 16)
+  row.grip:SetPoint("LEFT", 2, 0)
+  row.grip:SetTexture("Interface\\CURSOR\\UI-Cursor-Move")
+  row:SetScript("OnDragStart", function(self)
+    dragFrom = self.index
+    self:SetAlpha(0.5)
+    frame:SetScript("OnUpdate", function()
+      local over = RowUnderMouse()
+      if over and over.index ~= dragFrom then
+        insertLine:ClearAllPoints()
+        insertLine:SetPoint(over.index > dragFrom and "BOTTOMLEFT" or "TOPLEFT", over, over.index > dragFrom and "BOTTOMLEFT" or "TOPLEFT", 0, 0)
+        insertLine:SetWidth(WIDTH - 28)
+        insertLine:Show()
+      else
+        insertLine:Hide()
+      end
+    end)
+  end)
   row:SetScript("OnDragStop", function()
     local from = dragFrom
     dragFrom = nil
-    for _, other in ipairs(rows) do
-      if other:IsShown() and other:IsMouseOver() then return Move(from, other.index) end
-    end
+    frame:SetScript("OnUpdate", nil)
+    insertLine:Hide()
+    local over = RowUnderMouse()
+    if over then Move(from, over.index) else Refresh() end
   end)
-  row.up = Arrow(row, "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton", 0, -1)
-  row.down = Arrow(row, "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton", 18, 1)
+  row.up = Arrow(row, "Interface\\Buttons\\UI-ScrollBar-ScrollUpButton", -4, -1)
+  row.down = Arrow(row, "Interface\\Buttons\\UI-ScrollBar-ScrollDownButton", -22, 1)
   row.check = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
-  row.check:SetSize(22, 22)
-  row.check:SetPoint("LEFT", 38, 0)
+  row.check:SetSize(24, 24)
+  row.check:SetPoint("LEFT", 40, 0)
   row.check:SetScript("OnClick", function(self)
     local d = data[row.index]
     if d and d.check then d.check(self:GetChecked() and true or false); Refresh() end
   end)
-  row.text = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-  row.text:SetPoint("LEFT", 62, 0)
-  row.text:SetWidth(400)
-  row.text:SetJustifyH("LEFT")
+  row.icon = row:CreateTexture(nil, "ARTWORK")
+  row.icon:SetSize(30, 30)
+  row.icon:SetPoint("LEFT", 66, 0)
+  row.title = row:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+  row.title:SetPoint("TOPLEFT", 102, -5)
+  row.title:SetJustifyH("LEFT")
+  row.status = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  row.status:SetPoint("TOPRIGHT", -150, -6)
+  row.status:SetJustifyH("RIGHT")
+  row.mats = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  row.mats:SetPoint("TOPLEFT", 102, -24)
+  row.mats:SetWidth(WIDTH - 280)
+  row.mats:SetJustifyH("LEFT")
   row.craft = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
   row.craft:SetSize(50, 20)
-  row.craft:SetPoint("RIGHT", -84, 0)
+  row.craft:SetPoint("RIGHT", -86, 0)
   row.craft:SetText("Craft")
   row.craft:SetScript("OnClick", function() Craft(row, false) end)
   row.craftAll = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-  row.craftAll:SetSize(60, 20)
+  row.craftAll:SetSize(62, 20)
   row.craftAll:SetPoint("RIGHT", -22, 0)
   row.craftAll:SetScript("OnClick", function() Craft(row, true) end)
   row.remove = CreateFrame("Button", nil, row, "UIPanelCloseButton")
@@ -160,9 +292,24 @@ local function MakeRow(i)
   return row
 end
 
+-- Real tabs along the bottom, like the character window's.
+local function MakeTab(i)
+  local name = "StandingOrdersProfessionalWindowTab" .. i
+  local b
+  for _, template in ipairs({ "PanelTabButtonTemplate", "CharacterFrameTabButtonTemplate" }) do
+    local ok, made = pcall(CreateFrame, "Button", name, frame, template)
+    if ok and made then b = made; break end
+  end
+  b = b or CreateFrame("Button", name, frame, "UIPanelButtonTemplate")
+  b:SetID(i)
+  if i == 1 then b:SetPoint("TOPLEFT", frame, "BOTTOMLEFT", 12, 2) else b:SetPoint("LEFT", tabButtons[i - 1], "RIGHT", -14, 0) end
+  b:SetScript("OnClick", function(self) tab, offset = self.id, 0; Refresh() end)
+  return b
+end
+
 local function Make()
   frame = CreateFrame("Frame", "StandingOrdersProfessionalWindow", UIParent, "BasicFrameTemplateWithInset")
-  frame:SetSize(650, 120 + ROWS * ROW_H)
+  frame:SetSize(WIDTH, 80 + ROWS * ROW_H)
   frame:SetPoint("CENTER")
   frame:SetMovable(true)
   frame:EnableMouse(true)
@@ -172,22 +319,18 @@ local function Make()
   frame:SetFrameStrata("DIALOG")
   frame.TitleText:SetText(ns.NAME)
   tinsert(UISpecialFrames, "StandingOrdersProfessionalWindow") -- Esc closes it
-  local x = 14
-  for _, t in ipairs({ { "mine", "Requests you make" }, { "help", "Requests you help with" } }) do
-    local b = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
-    b:SetSize(170, 22)
-    b:SetPoint("TOPLEFT", x, -28)
-    b:SetText(t[2])
-    b:SetScript("OnClick", function() tab, offset = t[1], 0; Refresh() end)
-    tabs[t[1]], x = b, x + 176
-  end
   for i = 1, ROWS do rows[i] = MakeRow(i) end
+  for i = 1, 4 do tabButtons[i] = MakeTab(i) end
+  insertLine = frame:CreateTexture(nil, "OVERLAY")
+  insertLine:SetHeight(2)
+  insertLine:SetColorTexture(1, 0.82, 0, 0.9)
+  insertLine:Hide()
   frame.empty = frame:CreateFontString(nil, "ARTWORK", "GameFontDisable")
   frame.empty:SetPoint("TOP", 0, -90)
   frame.empty:SetText("Nothing here yet.")
   frame.note = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-  frame.note:SetPoint("BOTTOMLEFT", 14, 14)
-  frame.note:SetWidth(620)
+  frame.note:SetPoint("BOTTOMLEFT", 14, 12)
+  frame.note:SetWidth(WIDTH - 28)
   frame.note:SetJustifyH("LEFT")
   frame:EnableMouseWheel(true)
   frame:SetScript("OnMouseWheel", function(_, delta) offset = offset - delta; Refresh() end)
@@ -195,9 +338,10 @@ local function Make()
   frame:Hide()
 end
 
+local ALIASES = { help = "others", yours = "mine", self = "mine" }
 function ns.OpenWindow(which)
   if not frame then Make() end
-  if which then tab = which end
+  if which then tab = ALIASES[which] or which end
   frame:Show()
   Refresh()
 end
@@ -205,16 +349,24 @@ function ns.SOP:ToggleWindow()
   if frame and frame:IsShown() then frame:Hide() else ns.OpenWindow() end
 end
 
-ns.COMMANDS.window = function(rest) ns.OpenWindow(rest == "help" and "help" or (rest == "mine" and "mine" or nil)) end
-ns.HELP[#ns.HELP + 1] = "/sop window - the requests window: requests you make (order, Craft) and requests you help with (checklist)"
+ns.COMMANDS.window = function(rest)
+  local t = rest:lower()
+  ns.OpenWindow(t ~= "" and t or nil)
+end
+ns.HELP[#ns.HELP + 1] = "/sop window [mine||alts||others] - the requests window (tabs: Your requests, Alts, Others)"
 
 ns.AddSettings(function(B)
   B.Header("Requests window")
-  B.Button("Open requests window", "Your requests in priority order with Craft buttons, and the checklist of requests you help with. Also /sop window or a keybinding.",
+  B.Button("Open requests window", "Your requests in priority order with Craft buttons, and the checklists of your alts' and others' requests. Also /sop or a keybinding.",
     function() ns.OpenWindow() end)
+  B.Check("Split Others into Guild and Friends tabs", "Show guild members' requests and friends' requests on tabs of their own.",
+    function() return ns.db.splitOthers and true or false end, function(on) ns.db.splitOthers = on; Refresh() end,
+    { advanced = true, default = false })
 end)
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("BAG_UPDATE_DELAYED")
 f:SetScript("OnEvent", function() Refresh() end)
+
 function ns.WindowRows() return rows end -- for the smoke test
+function ns.WindowTab() return tab end

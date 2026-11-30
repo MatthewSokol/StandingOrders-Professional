@@ -208,7 +208,10 @@ if SCENARIO == "crafter" then
   CALL("/sop", SLASH, "")
   CHECK("window: bare /sop opens the requests window", StandingOrdersProfessionalWindow:IsShown())
   local rows = NS.WindowRows()
-  CHECK("window: the direct request says who it's for", rows[1].text:GetText():find("for Dana Brook", 1, true) ~= nil, rows[1].text:GetText())
+  CHECK("window: opens on Your requests", NS.WindowTab() == "mine")
+  CHECK("window: the direct request says who it's for", rows[1].title:GetText():find("for Dana Brook", 1, true) ~= nil, rows[1].title:GetText())
+  CHECK("window: materials as icons with have/need counts", rows[2].mats:GetText():find("|T", 1, true) ~= nil and rows[2].mats:GetText():find("/18", 1, true) ~= nil, rows[2].mats:GetText())
+  CHECK("window: status on the row", rows[2].status:GetText():find("Waiting for materials", 1, true) ~= nil)
   CHECK("window: Craft all offers what the bags allow", rows[2].craftAll:IsShown() and rows[2].craftAll:GetText() == "Craft 2", rows[2].craftAll:GetText())
   CALL("window: Craft all", rows[2].craftAll:GetScript("OnClick"))
   CHECK("window: crafts 2 of the robe in one click", CRAFTED and CRAFTED.id == 18560 and CRAFTED.n == 2)
@@ -436,10 +439,27 @@ if SCENARIO == "alt" then
   CHECK("ranks: Crafter is ticked at its new position", NS.IsLeaderRank(3) and not NS.IsLeaderRank(2))
   CHECK("journal: acc-ranks-alarm", journaled("acc-ranks-alarm"))
   CALL("/sop requests accept 1 default", SLASH, "requests accept 1 default")
-  CALL("/sop window help", SLASH, "window help")
+  CALL("/sop window others", SLASH, "window others")
   local rows = NS.WindowRows()
+  CHECK("window: Others tab, the direct request first with its badge", NS.WindowTab() == "others" and rows[1].title:GetText():find("Direct", 1, true) ~= nil, rows[1].title:GetText())
+  CHECK("window: help counts are what you'd send of what's needed", rows[1].mats:GetText():find("/", 1, true) ~= nil)
   CHECK("window: the checklist ticks accepted requests", rows[1].check:IsShown() and rows[1].check:GetChecked())
   rows[1].check:SetChecked(false)
   CALL("window: untick the first", rows[1].check:GetScript("OnClick"), rows[1].check)
   CHECK("window: unticked is rejected", NS.HelpList().list[1].cover == "rejected")
+  table.insert(StandingOrdersProfessionalDB.list, { realm = "PvP", faction = "Horde", recipeID = 18401, name = "Mooncloth", count = 50, crafter = CRAFTER,
+    reagents = { { id = FELCLOTH, n = 2 } } })
+  NS.Invalidate()
+  CALL("/sop window alts", SLASH, "window alts")
+  CHECK("window: Alts tab shows your other characters' requests, with the Alt badge", rows[1]:IsShown() and rows[1].title:GetText():find("Alt", 1, true) ~= nil and rows[1].title:GetText():find(CRAFTER, 1, true) ~= nil, rows[1].title:GetText())
+  StandingOrdersProfessionalDB.splitOthers = true
+  CALL("/sop window friends", SLASH, "window friends")
+  local friendsTab = {}
+  for _, r in ipairs(rows) do if r:IsShown() then friendsTab[#friendsTab + 1] = r.title:GetText() end end
+  CHECK("window: split, the Friends tab has the direct request from outside the guild", friendsTab[1] and friendsTab[1]:find("Ivy Guildie", 1, true) ~= nil, table.concat(friendsTab, " / "))
+  CALL("/sop window guild", SLASH, "window guild")
+  CHECK("window: split, the Guild tab has guild members", rows[1].title:GetText():find("Guild", 1, true) ~= nil, rows[1].title:GetText())
+  StandingOrdersProfessionalDB.splitOthers = nil
+  CALL("/sop window", SLASH, "window")
+  CHECK("window: unsplit again, back to Others", NS.WindowTab() == "others")
 end
