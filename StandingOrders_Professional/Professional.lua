@@ -328,22 +328,63 @@ function ns.AddEntry(e)
 end
 
 -- Crafting one counts it down; done at zero.
-function ns.Crafted(recipeID)
-  for i, e in ipairs(db.list) do
-    if e.realm == realm and e.recipeID == recipeID and e.crafter == me then
-      Needs.UseFunded(e)
-      e.count = e.count - 1
-      if e.count <= 0 then
-        table.remove(db.list, i)
-        Print("%s: done, taken off the crafting list.", e.name)
-      else
-        ns.Log("basic", "%s: crafted one, %d to go.", e.name, e.count)
-      end
-      ns.Journal("acc-crafted", true, tostring(e.count))
-      ns.Invalidate()
-      return
-    end
+-- One of entry e is done (crafted, or marked done by hand): count it down; off the list at zero.
+function ns.CountDown(e, byHand)
+  Needs.UseFunded(e)
+  e.count = e.count - 1
+  if e.count <= 0 then
+    for i, x in ipairs(db.list) do if x == e then table.remove(db.list, i); break end end
+    Print("%s: done, taken off the crafting list.", e.name)
+  elseif byHand then
+    Print("%s: one marked done, %d to go.", e.name, e.count)
+  else
+    ns.Log("basic", "%s: crafted one, %d to go.", e.name, e.count)
   end
+  ns.Journal(byHand and "acc-done" or "acc-crafted", true, tostring(e.count))
+  ns.Invalidate()
+end
+
+function ns.Crafted(recipeID)
+  for _, e in ipairs(db.list) do
+    if e.realm == realm and e.recipeID == recipeID and e.crafter == me then return ns.CountDown(e) end
+  end
+end
+
+-- Manual edits (the window's row controls and their slash commands).
+function ns.SetCount(e, n)
+  n = tonumber(n)
+  if not n or n < 1 then return ns.Err("A count is 1 or more (Done or X takes it off).") end
+  e.count = math.min(math.floor(n), 999)
+  ns.Invalidate()
+  Print("%s: %d to craft.", e.name, e.count)
+end
+
+-- Makes e a direct request for `who`, or not (nil or "none").
+function ns.SetFor(e, who)
+  if who == nil or who == "" or who:lower() == "none" then
+    e.forName, e.funded, e.fundedBy, e.readyAt = nil, nil, nil, nil
+    ns.Invalidate()
+    return Print("%s is no longer a direct request.", e.name)
+  end
+  who = Names.Clean(who)
+  if not who or ns.FindChar(who) then return ns.Err("A direct request is for another player (not one of your characters).") end
+  e.forName, e.readyAt = who, nil
+  ns.Invalidate()
+  Print("%s is now a direct request for %s: when their materials reach %s it moves to Ready to craft.", e.name, who, e.crafter)
+  if ns.PushTo then ns.PushTo(who) end
+end
+
+-- They paid some other way (the guild bank, gold): count your own materials toward a direct request.
+function ns.MarkPaid(e)
+  if not e.forName then return ns.Err("Only a direct request is paid for by someone else.") end
+  e.funded = {}
+  for _, row in ipairs(Needs.Rows({ reagents = e.reagents, subs = e.subs, count = e.count }, {})) do
+    e.funded[row.id] = (e.funded[row.id] or 0) + row.need
+  end
+  e.fundedBy, e.readyAt = "you (marked paid)", nil
+  ns.Journal("acc-paid", true, "marked paid")
+  ns.Invalidate()
+  ns.CheckReady()
 end
 
 ---------------------------------------------------------------------------------------------------
@@ -432,6 +473,7 @@ local function Help()
   print("  /sop for <n> <character> - entry n is crafted by another of your characters")
   print("  /sop move <n> <position> - your list's order is its priority: what isn't earmarked fills the first entries first")
   print("  /sop request <n> <player> - entry n is a direct request: you craft it for that player, who sends the materials (none to undo)")
+  print("  /sop done <n> - one of entry n is done without a craft; /sop paid <n> - a direct request was paid another way")
   print("  /sop remove <n> || /sop clear - take entries off the list (or right-click Crafting list)")
   print("  Keybindings: Options > Keybindings > AddOns. Macro: /click StandingOrdersProfessionalMailButton")
   print("  /sop log off||basic||verbose - how much the addon logs to chat (now: " .. ns.ChatLevel() .. ")")
@@ -492,17 +534,13 @@ SlashCmdList.SOP = function(msg)
   elseif cmd == "request" then
     local n, who = rest:match("^(%d+)%s+(.+)$")
     local e = Pick(n)
-    if not e then return end
-    if who:lower() == "none" then
-      e.forName = nil
-      return Print("%s is no longer a direct request.", e.name)
-    end
-    who = Names.Clean(who)
-    if not who or (ns.FindChar(who)) then return ns.Err("/sop request <n> <player>: the player you'll craft it for (not one of your characters).") end
-    e.forName, e.readyAt = who, nil
-    ns.Invalidate()
-    Print("%s is now a direct request for %s: when their materials reach %s it moves to Ready to craft.", e.name, who, e.crafter)
-    if ns.PushTo then ns.PushTo(who) end
+    if e then ns.SetFor(e, who) end
+  elseif cmd == "done" then
+    local e = Pick(rest)
+    if e then ns.CountDown(e, true) end
+  elseif cmd == "paid" then
+    local e = Pick(rest)
+    if e then ns.MarkPaid(e) end
   elseif cmd == "remove" then
     local e = Pick(rest)
     if e then Remove(e); Print("%s taken off the crafting list.", e.name) end

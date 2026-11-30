@@ -28,6 +28,7 @@ local function stub(name)
       if k == "IsShown" or k == "IsVisible" then return rawget(t, "__shown") or false end
       if k == "SetShown" then if a[1] then t:Show() else t:Hide() end return end
       if k == "IsMouseOver" then return rawget(t, "__mouse") or false end
+      if k == "HasFocus" then return false end
       if k == "Show" then rawset(t, "__shown", true); local s = rawget(t, "__s_OnShow"); if s then s(t) end return end
       if k == "Hide" then rawset(t, "__shown", false); local s = rawget(t, "__s_OnHide"); if s then s(t) end return end
       if k == "SetScript" then rawset(t, "__s_" .. a[1], a[2]); return end

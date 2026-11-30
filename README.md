@@ -90,7 +90,9 @@ bottom:
 - **Your requests:** this character's list in priority order. Drag a row (a gold line shows where it lands) or
   use its arrows. Each row shows the recipe's icon, whether it's ready to craft (and for whom), and each
   material as its icon with have/need counts. When you can craft one, **Craft** makes one and **Craft N** makes
-  all you can, like the profession window's Create All.
+  all you can, like the profession window's Create All. Each row also has a count box, **For...** (make it a
+  direct request, or not), **Done** (one is done without crafting it here) and, on a direct request still waiting,
+  **Paid** (they paid another way, so your own materials count for it).
 - **Alts** and **Others** (or **Guild** and **Friends**, an advanced option): checklists in the order you'd
   send. Ticked is accepted. Badges say whether a request is **Direct** to you, from a **Friend**, the **Guild** or
   an **Alt**. The counts are what you'd send of what's still needed, not what you have.
@@ -137,6 +139,7 @@ Nothing is ever traded or mailed to anyone without your click.
 | `/sop requests`, `accept <n> on\|off\|default`, `move <n> <position>`, `order newest\|oldest`, `reset` | the requests you help with, in order, and what your bags cover |
 | `/sop ranks`, `/sop ranks <n> on\|off`, `/sop ranks follow` | which guild ranks count as guild leaders |
 | `/sop move <n> <position>` | reorder your own list (its order is its priority) |
+| `/sop done <n>`, `/sop paid <n>` | one of entry n is done without a craft; a direct request was paid another way (both also buttons on the window's rows) |
 | `/sop request <n> <player>` | make entry n a direct request for that player (`none` to undo) |
 | `/sop window` | the requests window (Requests you make, Requests you help with) |
 | `/sop help` (or `?`) | every command, one line each |

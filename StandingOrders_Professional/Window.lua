@@ -70,7 +70,8 @@ local function MineData()
         status = ready and ("Ready to craft" .. ns.ReadyNote(e)) or "Waiting for materials",
         statusColor = ready and GREEN or YELLOW, icon = RecipeIcon(e.output, e.recipeID), mats = Materials(mats),
         craft = { recipeID = e.recipeID, count = math.min(can, e.count), open = info ~= nil },
-        remove = function() ns.RemoveEntry(e) end, entry = e,
+        remove = function() ns.RemoveEntry(e) end, entry = e, count = e.count,
+        paid = e.forName ~= nil and not ready,
       }
     end
   end
@@ -136,7 +137,16 @@ local function Refresh()
       row.mats:SetText(d.mats)
       row.check:SetShown(tab ~= "mine")
       row.check:SetChecked(d.checked and true or false)
-      row.remove:SetShown(tab == "mine")
+      local mine = tab == "mine"
+      row.remove:SetShown(mine)
+      row.count:SetShown(mine)
+      row.forBtn:SetShown(mine)
+      row.done:SetShown(mine)
+      row.paid:SetShown(mine and d.paid and true or false)
+      if mine and not row.count:HasFocus() then row.count:SetText(tostring(d.count or 1)) end
+      row.status:ClearAllPoints()
+      row.status:SetPoint("TOPRIGHT", mine and -330 or -8, -6)
+      row.mats:SetWidth(mine and (WIDTH - 450) or (WIDTH - 140))
       local craft = tab == "mine" and d.craft or nil
       row.craft:SetShown(craft ~= nil)
       row.craftAll:SetShown(craft ~= nil)
@@ -282,6 +292,37 @@ local function MakeRow(i)
   row.craftAll:SetSize(62, 20)
   row.craftAll:SetPoint("RIGHT", -22, 0)
   row.craftAll:SetScript("OnClick", function() Craft(row, true) end)
+  -- Your requests: the count, who it's for, Done (one without a craft), Paid (a direct request paid another way).
+  local function Small(label, width, x, onClick, tip)
+    local b = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
+    b:SetSize(width, 20)
+    b:SetPoint("RIGHT", x, 0)
+    b:SetText(label)
+    b:SetScript("OnClick", function() local d = data[row.index]; if d and d.entry then onClick(d.entry); Refresh() end end)
+    b:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine(label); GameTooltip:AddLine(tip, 1, 1, 1, true); GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return b
+  end
+  row.paid = Small("Paid", 44, -150, function(e) ns.MarkPaid(e) end,
+    "They paid for it another way (the guild bank, gold): count your own materials toward it, so it's ready to craft.")
+  row.done = Small("Done", 44, -196, function(e) ns.CountDown(e, true) end,
+    "One of these is done without crafting it here: count it down by one (off the list at zero).")
+  row.forBtn = Small("For...", 48, -242, function(e) StaticPopup_Show("SOP_SET_FOR", e.name, nil, e) end,
+    "Make it a direct request for a player (you craft it for them, they send the materials), or clear that.")
+  row.count = CreateFrame("EditBox", nil, row, "InputBoxTemplate")
+  row.count:SetSize(30, 20)
+  row.count:SetPoint("RIGHT", -296, 0)
+  row.count:SetAutoFocus(false)
+  row.count:SetNumeric(true)
+  row.count:SetMaxLetters(3)
+  row.count:SetScript("OnEnterPressed", function(self)
+    local d = data[row.index]
+    if d and d.entry then ns.SetCount(d.entry, self:GetText()) end
+    self:ClearFocus(); Refresh()
+  end)
+  row.count:SetScript("OnEscapePressed", function(self) self:ClearFocus(); Refresh() end)
   row.remove = CreateFrame("Button", nil, row, "UIPanelCloseButton")
   row.remove:SetSize(20, 20)
   row.remove:SetPoint("RIGHT", 0, 0)
@@ -337,6 +378,30 @@ local function Make()
   frame:SetScript("OnShow", Refresh)
   frame:Hide()
 end
+
+StaticPopupDialogs.SOP_SET_FOR = {
+  text = "Who is %s for? A player's name makes it a direct request (they send the materials); leave it empty for none.",
+  button1 = OKAY or "OK",
+  button2 = CANCEL or "Cancel",
+  hasEditBox = 1,
+  OnShow = function(self, e)
+    local box = self.editBox or self.EditBox
+    if box then box:SetText(e and e.forName or ""); box:SetFocus() end
+  end,
+  OnAccept = function(self, e)
+    local box = self.editBox or self.EditBox
+    if e and box then ns.SetFor(e, box:GetText()); Refresh() end
+  end,
+  EditBoxOnEnterPressed = function(self)
+    local parent = self:GetParent()
+    StaticPopupDialogs.SOP_SET_FOR.OnAccept(parent, parent.data)
+    parent:Hide()
+  end,
+  timeout = 0,
+  whileDead = true,
+  hideOnEscape = true,
+  preferredIndex = 3,
+}
 
 local ALIASES = { help = "others", yours = "mine", self = "mine" }
 function ns.OpenWindow(which)

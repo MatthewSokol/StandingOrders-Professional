@@ -221,6 +221,23 @@ if SCENARIO == "crafter" then
   CALL("window: drag row 1 onto row 2", function() rows[1]:GetScript("OnDragStart")(rows[1]); rows[1]:GetScript("OnDragStop")(rows[1]) end)
   CHECK("window: dragged back down", StandingOrdersProfessionalDB.list[2].name == "Mooncloth Robe")
   rawset(rows[2], "__mouse", false)
+  -- Manual edits on Your requests: the count, Done, For..., Paid.
+  local robe = StandingOrdersProfessionalDB.list[2]
+  rows[2].count:SetText("5")
+  CALL("window: count box, Enter", rows[2].count:GetScript("OnEnterPressed"), rows[2].count)
+  CHECK("window: count changed", robe.count == 5, robe.count)
+  CALL("window: Done", rows[2].done:GetScript("OnClick"))
+  CHECK("window: Done counts one down without a craft", robe.count == 4 and CHAT_HAS("one marked done, 4 to go"))
+  CHECK("window: Paid only on a waiting direct request", rows[1].paid:IsShown() and not rows[2].paid:IsShown())
+  CALL("window: For...", rows[1].forBtn:GetScript("OnClick"))
+  CHECK("window: For... asks who", POPUPS[#POPUPS].which == "SOP_SET_FOR" and POPUPS[#POPUPS].data == d)
+  CALL("window: For..., a name", StaticPopupDialogs.SOP_SET_FOR.OnAccept, { editBox = { GetText = function() return "Evan Brook" end } }, d)
+  CHECK("window: now for that player", d.forName == "Evan Brook")
+  CALL("window: Paid", rows[1].paid:GetScript("OnClick"))
+  CHECK("window: Paid makes it ready, marked paid", d.readyAt ~= nil and CHAT_HAS("completed by you %(marked paid%), for Evan Brook"))
+  CHECK("journal: acc-done and acc-paid", journaled("acc-done") and journaled("acc-paid"))
+  CALL("/sop done 2", SLASH, "done 2")
+  CHECK("/sop done counts down too", robe.count == 3, robe.count)
   return
 end
 
