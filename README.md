@@ -42,6 +42,23 @@ their materials the crafter still lacks and mail exactly that, one click per let
   are never mailed. With **Standing Orders: Mail**, once it shows the crafting-materials buttons,
   Professional's own mail buttons step aside; `/sop mail`, `/sop fill` and the keybindings keep working.
 
+## Screenshots
+
+![The Crafting list button and its count box in the profession window](docs/screenshots/profession-window.png)
+*Add any recipe to your crafting list, any count, even with none of the materials yet.*
+
+![The tooltip line on an alt: needed by the crafter, for the recipe, how many](docs/screenshots/tooltip.png)
+*Your other characters see what's needed, by whom and for what, on the item's tooltip.*
+
+![The requests window, Requests you make](docs/screenshots/window-requests-you-make.png)
+*Your requests in priority order: reorder them, and craft when the materials are in.*
+
+![The requests window, Requests you help with](docs/screenshots/window-requests-you-help-with.png)
+*The requests you help with, as a checklist in the order you'd send.*
+
+![The Options page](docs/screenshots/options.png)
+*Simple options up front, the rest behind Show advanced options.*
+
 ## Direct requests
 
 Crafting something for someone who brings the materials? Target them and **Shift-click** Crafting list (or
