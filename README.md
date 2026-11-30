@@ -50,14 +50,14 @@ their materials the crafter still lacks and mail exactly that, one click per let
 ![The tooltip line on an alt: needed by the crafter, for the recipe, how many](docs/screenshots/tooltip.png)
 *Your other characters see what's needed, by whom and for what, on the item's tooltip.*
 
-![The requests window, Requests you make](docs/screenshots/window-requests-you-make.png)
-*Your requests in priority order: reorder them, and craft when the materials are in.*
-
-![The requests window, Requests you help with](docs/screenshots/window-requests-you-help-with.png)
-*The requests you help with, as a checklist in the order you'd send.*
+![The requests window, Alts tab](docs/screenshots/window-alts.png)
+*Your alts' requests as a checklist in the order you'd send, with what each still needs.*
 
 ![The Options page](docs/screenshots/options.png)
-*Simple options up front, the rest behind Show advanced options.*
+*Simple options up front.*
+
+![The Options page, advanced](docs/screenshots/options-advanced.png)
+*The rest behind Show advanced options: who you help first, guild leader ranks, vendor materials.*
 
 ## Direct requests
 
