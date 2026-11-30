@@ -238,6 +238,29 @@ if SCENARIO == "crafter" then
   CHECK("journal: acc-done and acc-paid", journaled("acc-done") and journaled("acc-paid"))
   CALL("/sop done 2", SLASH, "done 2")
   CHECK("/sop done counts down too", robe.count == 3, robe.count)
+
+  -- Vendor materials: learned at a merchant; left out of open requests; a direct request asks for gold instead.
+  local THREAD = 2320
+  MERCHANT = { { THREAD, 10, 1, -1 }, { FELCLOTH, 5000, 1, 3 } }
+  FIRE("MERCHANT_SHOW")
+  CHECK("vendor: price learned for an unlimited trade good", StandingOrdersProfessionalDB.vendor[THREAD] == 10)
+  CHECK("vendor: limited stock isn't a vendor material", StandingOrdersProfessionalDB.vendor[FELCLOTH] == nil)
+  StandingOrdersProfessionalDB.list = {
+    { realm = "PvP", faction = "Horde", recipeID = 18401, name = "Mooncloth", count = 1, crafter = CRAFTER, forName = "Dana Brook", added = 5,
+      reagents = { { id = FELCLOTH, n = 2 }, { id = THREAD, n = 3 } } },
+    { realm = "PvP", faction = "Horde", recipeID = 18560, name = "Mooncloth Robe", count = 1, crafter = CRAFTER, added = 6,
+      reagents = { { id = MOONCLOTH, n = 5 }, { id = THREAD, n = 2 } } },
+  }
+  NS.Invalidate()
+  local shared = NS.MyShareLists()[CRAFTER] or {}
+  local function has(id, f) for _, it in ipairs(shared) do if it.id == id and it.f == f then return it end end end
+  CHECK("vendor: open request leaves the thread out", has(MOONCLOTH, nil) and not has(THREAD, nil))
+  CHECK("vendor: direct request asks for its gold value instead", has(FELCLOTH, "Dana Brook") and not has(THREAD, "Dana Brook") and has(0, "Dana Brook") and has(0, "Dana Brook").n == 30)
+  StandingOrdersProfessionalDB.vendorAsk = { direct = true }
+  NS.Invalidate()
+  shared = NS.MyShareLists()[CRAFTER] or {}
+  CHECK("vendor: ticked, the direct request asks for the thread", has(THREAD, "Dana Brook") and not has(0, "Dana Brook"))
+  StandingOrdersProfessionalDB.vendorAsk = nil
   return
 end
 
@@ -466,6 +489,15 @@ if SCENARIO == "alt" then
   CHECK("window: unticked is rejected", NS.HelpList().list[1].cover == "rejected")
   table.insert(StandingOrdersProfessionalDB.list, { realm = "PvP", faction = "Horde", recipeID = 18401, name = "Mooncloth", count = 50, crafter = CRAFTER,
     reagents = { { id = FELCLOTH, n = 2 } } })
+  NS.Invalidate()
+  StandingOrdersProfessionalDB.list[#StandingOrdersProfessionalDB.list].reagents[2] = { id = 2320, n = 1 }
+  NS.Invalidate()
+  local function ownHas(id) for _, r in ipairs(NS.HelpList().list) do if r.own and r.items[id] then return true end end end
+  CHECK("vendor: your alts are asked for vendor items by default", ownHas(2320))
+  StandingOrdersProfessionalDB.vendorAsk = { self = false }
+  NS.Invalidate()
+  CHECK("vendor: switched off, your alts aren't", not ownHas(2320) and #TOOLTIP(2320) == 0)
+  StandingOrdersProfessionalDB.vendorAsk = nil
   NS.Invalidate()
   CALL("/sop window alts", SLASH, "window alts")
   CHECK("window: Alts tab shows your other characters' requests, with the Alt badge", rows[1]:IsShown() and rows[1].title:GetText():find("Alt", 1, true) ~= nil and rows[1].title:GetText():find(CRAFTER, 1, true) ~= nil, rows[1].title:GetText())

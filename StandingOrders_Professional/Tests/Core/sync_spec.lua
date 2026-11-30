@@ -143,3 +143,16 @@ describe("Sync.Requests", function()
     assert.equals(10, Sync.Needs(cache, "Horde", "PvP", "me", 150, 3600)["Aldren Brightwater"][FELCLOTH].n)
   end)
 end)
+
+describe("Sync gold for vendor items", function()
+  it("carries a direct request's gold instead of its vendor items", function()
+    local msgs = Sync.Encode("abc1", 500, "Horde", "PvP", { ["Aldren Brightwater"] = {
+      { id = FELCLOTH, n = 2, r = ROBE, a = 5, f = "Bank Keeper" }, { id = 0, n = 12005, r = ROBE, a = 5, f = "Bank Keeper" } } })
+    local cache = {}
+    Sync.Store(cache, assemble(msgs, 100))
+    local req = Sync.Requests(cache, "Horde", "PvP", "me", 150, 3600)[1]
+    assert.equals(12005, req.gold)
+    assert.is_nil(req.items[0])
+    assert.equals(2, req.items[FELCLOTH])
+  end)
+end)

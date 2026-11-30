@@ -13,7 +13,7 @@ local function Lines(id, othersOnly)
   if not (id and ns.db) then return out end
   for crafter, items in pairs(ns.AllNeeds()) do
     local item = items[id]
-    if item and not (othersOnly and crafter == me) then
+    if item and not (othersOnly and crafter == me) and not (crafter ~= me and ns.VendorExcluded and ns.VendorExcluded(id, "self")) then
       for _, r in ipairs(item.rows) do
         out[#out + 1] = { crafter = crafter, recipe = r.entry.name, remaining = r.remaining, need = r.need, mine = crafter == me }
       end

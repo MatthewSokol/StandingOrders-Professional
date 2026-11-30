@@ -84,17 +84,25 @@ end
 -- Our crafters' missing materials, per request (recipe and customer) and material:
 -- { [crafter] = { { id, n, r, a, f } } } (this ruleset and faction).
 local function MyLists()
-  local out = {}
+  local out, gold = {}, {}
   for crafter, items in pairs(ns.AllNeeds()) do
     for id, item in pairs(items) do
       for _, row in ipairs(item.rows) do
-        if row.remaining > 0 then
-          local e = row.entry
+        local e = row.entry
+        if row.remaining > 0 and ns.VendorExcluded(id, e.forName and "direct" or "open") then
+          -- Left out: a direct request asks for its gold value instead, when the price is known.
+          local price = e.forName and ns.VendorPrice(id)
+          if price then gold[e] = (gold[e] or 0) + price * row.remaining end
+        elseif row.remaining > 0 then
           out[crafter] = out[crafter] or {}
           table.insert(out[crafter], { id = id, n = row.remaining, r = e.recipeID, a = e.added, f = e.forName })
         end
       end
     end
+  end
+  for e, copper in pairs(gold) do
+    out[e.crafter] = out[e.crafter] or {}
+    table.insert(out[e.crafter], { id = 0, n = copper, r = e.recipeID, a = e.added, f = e.forName })
   end
   return out
 end

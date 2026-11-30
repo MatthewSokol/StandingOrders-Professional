@@ -70,7 +70,8 @@ local function Item(entry)
   local f = {}
   for field in (entry .. ":"):gmatch("([^:]*):") do f[#f + 1] = field end
   if #f < 3 or #f > 5 then return nil end
-  local id, n, r = Int(f[1], 1, 9999999), Int(f[2], 1, 9999), Int(f[3], 0, 9999999)
+  local id = Int(f[1], 0, 9999999) -- 0: gold, in copper, for vendor items left out of a direct request
+  local n, r = Int(f[2], 1, id == 0 and 99999999 or 9999), Int(f[3], 0, 9999999)
   local added = f[4] and f[4] ~= "" and Int(f[4], 0, 2 ^ 31) or nil
   local who = f[5] and Sync.CleanName(f[5]) or nil
   if not (id and n and r) or (f[4] and f[4] ~= "" and not added) or (f[5] and not who) then return nil end
@@ -173,7 +174,8 @@ function Sync.Requests(cache, faction, ruleset, myOwner, now, maxAge)
           req = { key = key, owner = l.owner, crafter = crafter, recipeID = it.r, added = it.a or l.stamp, ["for"] = it.f, items = {} }
           byKey[key], out[#out + 1] = req, req
         end
-        req.items[it.id] = (req.items[it.id] or 0) + it.n
+        if it.id == 0 then req.gold = (req.gold or 0) + it.n
+        else req.items[it.id] = (req.items[it.id] or 0) + it.n end
       end
     end
   end

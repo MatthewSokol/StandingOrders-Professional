@@ -15,7 +15,7 @@ local function log(s) LOG[#LOG + 1] = s end
 KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true, MAIL_SHOW = true, MAIL_CLOSED = true, MAIL_FAILED = true,
   MAIL_SEND_SUCCESS = true, MAIL_INBOX_UPDATE = true, BAG_UPDATE_DELAYED = true, BANKFRAME_OPENED = true,
   PLAYERBANKSLOTS_CHANGED = true, TRADE_SKILL_SHOW = true, UNIT_SPELLCAST_SUCCEEDED = true, CHAT_MSG_ADDON = true,
-  GUILD_RANKS_UPDATE = true, TRADE_SHOW = true, TRADE_CLOSED = true, TRADE_ACCEPT_UPDATE = true, TRADE_PLAYER_ITEM_CHANGED = true, UI_INFO_MESSAGE = true }
+  GUILD_RANKS_UPDATE = true, MERCHANT_SHOW = true, TRADE_SHOW = true, TRADE_CLOSED = true, TRADE_ACCEPT_UPDATE = true, TRADE_PLAYER_ITEM_CHANGED = true, UI_INFO_MESSAGE = true }
 
 local frames = {}
 local function stub(name)
@@ -255,7 +255,14 @@ end
 C_Item = {
   GetItemCount = function(id, bank) return bagCount(id) + (bank and (BANK[id] or 0) or 0) end,
   GetItemNameByID = function(id) return ITEMS[id] end,
+  GetItemInfoInstant = function(id) if TRADE_GOODS[id] then return id, nil, nil, nil, nil, 7, 0 end end,
 }
+-- Trade goods (item class 7) and a merchant: MERCHANT = { { id, price, quantity, available } } (-1 = unlimited).
+TRADE_GOODS = { [2320] = true, [14256] = true, [14047] = true, [14342] = true, [99999] = true }
+MERCHANT = {}
+function GetMerchantNumItems() return #MERCHANT end
+function GetMerchantItemLink(i) local m = MERCHANT[i]; return m and ("|Hitem:" .. m[1] .. "::|h[x]|h") end
+function GetMerchantItemInfo(i) local m = MERCHANT[i]; if m then return "Item", nil, m[2], m[3], m[4] end end
 
 -- The profession window. RECIPES[id] = { name, output, yield, learned, reagents = { { id, n } } }.
 -- Mooncloth Robe (18560) needs 4 Mooncloth + 6 Runecloth; Mooncloth (18401) is made from 2 Felcloth.

@@ -67,6 +67,13 @@ Only materials from other players pay for it: your own stock and your alts' lett
 send is set aside for it. When their materials reach you (by mail or trade) it moves to **Ready to craft**
 in `/sop list`, with who it's for and who sent the materials ("completed by *their alt*, for *them*").
 
+## Vendor materials
+
+Materials merchants sell (threads, dyes, vials, flux, and whatever you've seen a merchant sell in unlimited
+supply) are marked "(vendor)". In the advanced options you choose who's asked for them: your own alts (on by
+default), direct requests and guild and friends (both off: you buy them). A direct request that leaves them out
+shows the person it's for their gold value instead, once you've seen the price at a merchant.
+
 ## Who gets your materials first
 
 Everything you could send (your other characters' lists, and guild members' and friends' if you use them)

@@ -34,7 +34,8 @@ local function Materials(list)
   table.sort(list, function(a, b) return a.id < b.id end)
   for _, m in ipairs(list) do
     local color = m.a >= m.b and GREEN or (m.a > 0 and YELLOW or GREY)
-    parts[#parts + 1] = ("%s |c%s%d/%d|r %s"):format(Icon(ItemIcon(m.id), 16), color, m.a, m.b, ns.ItemName(m.id))
+    local vendor = ns.IsVendorItem and ns.IsVendorItem(m.id) and " |cff9d9d9d(vendor)|r" or ""
+    parts[#parts + 1] = ("%s |c%s%d/%d|r %s%s"):format(Icon(ItemIcon(m.id), 16), color, m.a, m.b, ns.ItemName(m.id), vendor)
   end
   return table.concat(parts, "   ")
 end
@@ -108,7 +109,8 @@ local function HelpData(which)
       out[#out + 1] = {
         title = ("%s%s: %s%s"):format(badges ~= "" and (badges .. "  ") or "", r.crafter, r.name or "?",
           r["for"] and ("  |cffffd200for " .. r["for"] .. "|r") or ""),
-        status = cover[2], statusColor = cover[1], icon = RecipeIcon(nil, r.recipeID), mats = Materials(mats),
+        status = cover[2], statusColor = cover[1], icon = RecipeIcon(nil, r.recipeID),
+        mats = Materials(mats) .. (r.gold and ("   |cffffd200+ %s for vendor items|r"):format(ns.Vendor.Money(r.gold)) or ""),
         checked = ns.Accepted(r), check = function(on) ns.SetAccepted(r, on) end, index = i,
       }
     end

@@ -28,7 +28,7 @@ local function OwnRequests(myGuild)
       for id, item in pairs(items) do
         for _, row in ipairs(item.rows) do
           local e = row.entry
-          if not e.forName and row.remaining > 0 then
+          if not e.forName and row.remaining > 0 and not ns.VendorExcluded(id, "self") then
             local r = byEntry[e]
             if not r then
               local rec = ns.FindChar(crafter)
