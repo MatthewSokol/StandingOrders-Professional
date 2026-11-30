@@ -423,7 +423,8 @@ BINDING_NAME_STANDINGORDERSPROFESSIONAL_FILL = "Fill a letter for a guild member
 
 local function Help()
   Print("commands (/sop settings opens the settings):")
-  print("  /sop - the crafting list and what each recipe still needs (/sop help: this list)")
+  print("  /sop - the requests window (also /sop window)")
+  print("  /sop list - the crafting list and what each recipe still needs, in chat")
   print("  /sop settings - chat logging, tooltip lines and bag marks (also /sop options)")
   print("  /sop add [count] [recipe name] - add the recipe shown in the profession window (or by name)")
   print("  /sop mail - at a mailbox, send the next letter of crafting materials (one letter each time)")
@@ -462,7 +463,10 @@ SLASH_SOP1 = "/sop"
 SlashCmdList.SOP = function(msg)
   local cmd, rest = Names.Trim(msg):match("^(%S*)%s*(.-)$")
   cmd = cmd:lower()
-  if cmd == "" or cmd == "list" then List()
+  if cmd == "" then
+    -- The main thing: the requests window (wow-mod-dev ui.md 6). The chat list is /sop list.
+    if ns.OpenWindow then ns.OpenWindow() else List() end
+  elseif cmd == "list" then List()
   elseif cmd == "settings" or cmd == "options" or cmd == "config" then ns.OpenSettings()
   elseif cmd == "add" then
     local count, name = rest:match("^(%d+)%s*(.-)$")

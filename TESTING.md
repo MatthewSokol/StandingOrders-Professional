@@ -7,13 +7,13 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 - 1.1 Install: full game restart (new addon folder); Standing Orders: Professional is enabled in the AddOn List.
 - 1.2 `/sop test` on any character: 5/5 passed (auto validated: `smoke-selftest`).
 - 1.3 Crafter: open Tailoring on a recipe with a craftable reagent (Mooncloth Robe), type 2 in the small box left of **Crafting list** (it takes any number, even with no materials), click **Crafting list**: chat says "Added 2 x ..." (auto validated: `acc-add`).
-- 1.4 Crafter: `/sop` lists the entry with Felcloth (not Mooncloth) and Runecloth, minus what the crafter holds.
+- 1.4 Crafter: `/sop list` lists the entry with Felcloth (not Mooncloth) and Runecloth, minus what the crafter holds.
 - 1.5 Crafter: hover Runecloth: "Crafting list: ... (n still to come)".
 - 1.6 Alt (same realm and faction): hover Felcloth in the bags: "Needed by <crafter> for Mooncloth Robe: n of n"; its Blizzard bag slot has a small mailbox mark.
 - 1.7 Alt with a bag addon: the tooltip line still shows.
 - 1.8 Alt at a mailbox: a **Mail n to <crafter>** button beside the mail window; its tooltip lists the exact counts.
 - 1.9 Alt: one click sends one letter with exactly those counts (a stack split if needed); chat says "Mailed ..." (auto validated: `acc-mail-sent`).
-- 1.10 Alt: the tooltip line and mark are gone for what was covered; `/sop` shows the needs counted down.
+- 1.10 Alt: the tooltip line and mark are gone for what was covered; `/sop list` shows the needs counted down.
 - 1.11 Crafter: open the mailbox: the letter is in the inbox, and `/sop` doesn't count it twice.
 - 1.12 Crafter: craft one robe: chat says "crafted one, 1 to go" (chat logging basic) (auto validated: `acc-crafted`).
 - 1.13 With Standing Orders: Custodian: a Locked stack of a needed material isn't attached.
@@ -35,7 +35,7 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 - 2.12 Show the list by keybinding: "Show the crafting list" prints the same as `/sop`.
 - 2.13 Icon: the AddOn List shows the Professional logo next to the addon; the settings window shows it bottom right; the Crafting list and mailbox button tooltips start with it.
 - 2.14 README "What makes this crafting list different": each bullet is still true in game (tooltip line names crafter, recipe and count; letters carry exact counts; a second alt does not resend what is on the way; Mooncloth asked for as Felcloth; Custodian-protected items stay). Re-check at every release.
-- 2.15 Bare command and help (sm-help): `/sop` shows the crafting list (its main job); `/sop help` and `/sop ?` list every command and say `/sop settings` opens the settings; `/sop frobnicate` prints one line pointing to `/sop help`.
+- 2.15 Bare command and help (sm-help): `/sop` opens the requests window (its main job) and `/sop list` prints the crafting list; `/sop help` and `/sop ?` list every command and say `/sop settings` opens the settings; `/sop frobnicate` prints one line pointing to `/sop help`.
 
 ## 3. Unit 0.1.0, rulesets, options page, guild and friends
 
@@ -55,9 +55,9 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 
 ## 4. Unit 0.2.0, direct requests and request priority
 
-- 4.1 Direct request, crafter side: target a friend or guild member, open your profession on a recipe, **Shift-click** Crafting list: "Added 1 x <recipe>, crafted by <you>, as a direct request for <them>". `/sop` lists it under "Waiting for materials" with "a direct request for <them>". Shift-click with no player targeted says to target one.
+- 4.1 Direct request, crafter side: target a friend or guild member, open your profession on a recipe, **Shift-click** Crafting list: "Added 1 x <recipe>, crafted by <you>, as a direct request for <them>". `/sop list` shows it under "Waiting for materials" with "a direct request for <them>". Shift-click with no player targeted says to target one.
 - 4.2 Your own stock never pays for a direct request: with the materials already in your bags it still waits; a letter from one of your own alts doesn't count for it either.
-- 4.3 Ready to craft: when their materials reach you (you take their letter, or they trade them), chat says "<recipe> is ready to craft (for <them>, materials from them)" and `/sop` lists it under "Ready to craft". If one of their alts sent the materials: "(completed by <alt>, for <them>)" (auto validated: `acc-ready`, `acc-earmark`).
+- 4.3 Ready to craft: when their materials reach you (you take their letter, or they trade them), chat says "<recipe> is ready to craft (for <them>, materials from them)" and `/sop list` shows it under "Ready to craft". If one of their alts sent the materials: "(completed by <alt>, for <them>)" (auto validated: `acc-ready`, `acc-earmark`).
 - 4.4 `/sop request <n> <player>` makes entry n a direct request; `/sop request <n> none` undoes it. Crafting it counts it down and uses its materials.
 - 4.5 Your own list's order is its priority: `/sop move <n> <position>` reorders `/sop`; materials that aren't earmarked fill the first entries first.
 - 4.6 Requests you help with: `/sop requests` lists them in order (direct requests to you, your characters in this guild, your other characters, friends in your guild, friends outside it, guild leaders, others in your guild, others), newest first in each group, each with what it needs and "your bags cover it", "partly", "nothing in your bags" or "not accepted". It says it's what you'd send, not what you have.
@@ -65,8 +65,8 @@ Every row has an outline id. **Auto validated** rows are proven by the test jour
 - 4.8 `/sop requests accept <n> off` skips one request (the next one gets your bags); `/sop requests move <n> 1` puts one first; `/sop requests reset`.
 - 4.9 The mailbox and trade buttons follow the order: with too few materials for everyone, the higher request gets them first; the Fill letter button offers crafters in that order.
 - 4.10 Simple and advanced options: the Options page shows Chat logging, Tooltip lines, Share my list with my guild and Use lists guild members and friends share; **Show advanced options** adds the rest (bag marks, friends, how often, Share now, the request order and groups). Change two advanced options: the note under the switch names them. **Back to simple** (or `/sop simple`) asks first, then puts them back; your list and single-request choices stay. The page scrolls when the advanced part is long.
-- 4.11 Requests window: `/sop window`, the keybinding "Open or close the requests window" and the Options page's **Open requests window** open it; Esc closes it; it moves by dragging its title.
-- 4.12 **Requests you make** tab: your list in order, each "Ready to craft (...)" in green or "waiting for <materials>", with "for <player>" on direct requests. Drag a row onto another, or use its arrows, and `/sop` shows the new order. The X takes one off.
+- 4.11 Requests window: `/sop`, `/sop window`, the keybinding "Open or close the requests window" and the Options page's **Open requests window** open it; Esc closes it; it moves by dragging its title.
+- 4.12 **Requests you make** tab: your list in order, each "Ready to craft (...)" in green or "waiting for <materials>", with "for <player>" on direct requests. Drag a row onto another, or use its arrows, and `/sop list` shows the new order. The X takes one off.
 - 4.13 Craft buttons: with your profession window open and the materials in your bags, **Craft** makes one and **Craft N** makes as many as you can (like Create All); without them the buttons are greyed, and with the profession closed a click says to open it.
 - 4.14 **Requests you help with** tab: a checklist in the order you'd send, labelled as what you'd send, not what you have. Ticked means accepted; untick one and the next one gets your bags. Colours: green = your bags cover it, yellow = part, grey = nothing yet, red = not accepted. Drag or arrows reorder it (`/sop requests` agrees).
 - 4.15 Guild leaders: `/sop ranks` lists your guild's ranks with Guild Master and Officer ticked; `/sop ranks 3 on` (or the advanced options' "Ranks that count" dropdown) opts another rank in, and that rank's members' requests move to the Guild leaders group in `/sop requests`.

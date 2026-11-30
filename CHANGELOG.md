@@ -9,7 +9,7 @@
 - One-click mailbox button that sends one letter with exactly the materials still needed.
 - `/sop` list, status, self-tests (`/sop test`), debug, and optional Mechanic support.
 - Chat logging levels: `/sop log off|basic|verbose` (off by default on every build; a level you pick is kept); `/sop debug` switches verbose on, then back to the level you had before.
-- `/sop help` (or `/sop ?`) lists the commands; an unknown word gets one line pointing to it.
+- Bare `/sop` opens the requests window; `/sop list` prints the crafting list in chat. `/sop help` (or `/sop ?`) lists the commands; an unknown word gets one line pointing to it.
 - Project logo and in-game icon (AddOn List, settings window, button tooltips).
 - The list, characters and mail are kept per Forever ruleset (PvP, RP-PvE, ...) and faction, not per server name; saved data moves over at login.
 - Guild and friends (optional, off until you switch it on): share what your crafters still need with your guild and online friends, refreshed every few minutes, and see what theirs need on your tooltips and bag slots. Lists from guild members and friends arrive silently; only your faction and ruleset count.

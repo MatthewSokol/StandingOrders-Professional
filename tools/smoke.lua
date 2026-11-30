@@ -52,7 +52,7 @@ if SCENARIO == "crafter" then
   CHECK("mail: no button for the crafter's own needs", not StandingOrdersProfessionalMailButton:IsShown())
   FIRE("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 18560)
   CHECK("craft: counts down", e.count == 2, e.count)
-  CALL("/sop", SLASH, "")
+  CALL("/sop list", SLASH, "list")
   CHECK("list: shows the entry", CHAT_HAS("2 x Mooncloth Robe for " .. CRAFTER))
   -- The bare command shows the list (its main job), help lists the commands, an unknown word gets one line.
   local n = #CHAT
@@ -173,7 +173,7 @@ if SCENARIO == "crafter" then
   local pushed
   for _, s in ipairs(ADDON_SENT) do if s.target == "Dana Brook" and s.msg:find(":Dana Brook", 1, true) then pushed = true end end
   CHECK("direct: pushed to them at once, saying who it's for", pushed)
-  CALL("/sop", SLASH, "")
+  CALL("/sop list", SLASH, "list")
   CHECK("direct: listed as waiting, for the friend", CHAT_HAS("Waiting for materials") and CHAT_HAS("a direct request for Dana Brook"))
   INBOX = { { subject = "mats", sender = "Bank Keeper", items = { [FELCLOTH] = 2 } } }
   CALL("direct: take our alt's letter", TakeInboxItem, 1, 1)
@@ -182,7 +182,7 @@ if SCENARIO == "crafter" then
   CALL("direct: take the friend's alt's letter", TakeInboxItem, 1, 1)
   CHECK("direct: earmarked for the request", d.funded and d.funded[FELCLOTH] == 2, d.funded and d.funded[FELCLOTH])
   CHECK("direct: ready, completed by the alt, for the friend", d.readyAt ~= nil and CHAT_HAS("Mooncloth is ready to craft %(completed by Evan Brook, for Dana Brook%)"))
-  CALL("/sop", SLASH, "")
+  CALL("/sop list", SLASH, "list")
   CHECK("direct: listed under Ready to craft", CHAT_HAS("Ready to craft"))
   CHECK("journal: acc-ready and acc-earmark", journaled("acc-ready") and journaled("acc-earmark"))
   FIRE("UNIT_SPELLCAST_SUCCEEDED", "player", "guid", 18401)
@@ -205,8 +205,8 @@ if SCENARIO == "crafter" then
     reagents = { { id = MOONCLOTH, n = 4 }, { id = RUNECLOTH, n = 6 } } }
   RECIPES[18560].available = 2
   NS.Invalidate()
-  CALL("/sop window", SLASH, "window")
-  CHECK("window: open on Requests you make", StandingOrdersProfessionalWindow:IsShown())
+  CALL("/sop", SLASH, "")
+  CHECK("window: bare /sop opens the requests window", StandingOrdersProfessionalWindow:IsShown())
   local rows = NS.WindowRows()
   CHECK("window: the direct request says who it's for", rows[1].text:GetText():find("for Dana Brook", 1, true) ~= nil, rows[1].text:GetText())
   CHECK("window: Craft all offers what the bags allow", rows[2].craftAll:IsShown() and rows[2].craftAll:GetText() == "Craft 2", rows[2].craftAll:GetText())

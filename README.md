@@ -65,7 +65,7 @@ Crafting something for someone who brings the materials? Target them and **Shift
 `/sop request <n> <player>` for an entry already on the list). It's shared with them as a request to them.
 Only materials from other players pay for it: your own stock and your alts' letters never do, and what they
 send is set aside for it. When their materials reach you (by mail or trade) it moves to **Ready to craft**
-in `/sop`, with who it's for and who sent the materials ("completed by *their alt*, for *them*").
+in `/sop list`, with who it's for and who sent the materials ("completed by *their alt*, for *them*").
 
 ## Who gets your materials first
 
@@ -84,7 +84,7 @@ arrive without being earmarked fill the first entries first.
 
 ## The requests window
 
-`/sop window` (or a keybinding, or **Open requests window** in the Options page) has two tabs:
+`/sop` (or `/sop window`, a keybinding, or **Open requests window** in the Options page) has two tabs:
 
 - **Requests you make:** your list in priority order. Drag a row or use its arrows to reorder. Each says
   whether it's ready to craft (and for whom) or what it's still waiting for. When you can craft one, **Craft**
@@ -119,7 +119,8 @@ Nothing is ever traded or mailed to anyone without your click.
 
 | Command | What it does |
 | --- | --- |
-| `/sop` | the crafting list and what each recipe still needs |
+| `/sop` | the requests window (also `/sop window`) |
+| `/sop list` | the crafting list and what each recipe still needs, in chat |
 | `/sop settings` (or `options`) | the Options page (also Esc > Options > AddOns, and the Standing Orders hub): chat logging, tooltip lines, bag-slot marks, guild and friends |
 | `/sop add [count] [recipe name]` | add the recipe shown in the profession window, or one by name |
 | `/sop count <n> <count>` | change how many of entry n to craft |
