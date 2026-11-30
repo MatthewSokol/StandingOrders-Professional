@@ -17,7 +17,7 @@ Feature ideas aren't test rows: they're in [BACKLOG.md](BACKLOG.md).
 ## 1. Unit 0.1.0: crafting list, needs, marks, one-click mail
 
 - 1.1 [beta] Install: full game restart (new addon folder); Standing Orders: Professional is enabled in the AddOn List.
-- 1.2 [beta] `/sop test` on any character: 5/5 passed (auto validated: `smoke-selftest`).
+- 1.2 [beta] `/sop test` on any character: 8/8 passed (auto validated: `smoke-selftest`).
 - 1.3 [beta] Crafter: open Tailoring on a recipe with a craftable reagent (Mooncloth Robe), type 2 in the small box left of **Crafting list** (it takes any number, even with no materials), click **Crafting list**: chat says "Added 2 x ..." (auto validated: `acc-add`).
 - 1.4 [backlog] Crafter: `/sop list` lists the entry with Felcloth (not Mooncloth) and Runecloth, minus what the crafter holds.
 - 1.5 [backlog] Crafter: hover Runecloth: "Crafting list: ... (n still to come)".
