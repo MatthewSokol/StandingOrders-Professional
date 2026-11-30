@@ -8,7 +8,7 @@
 - Tooltip lines and bag-slot marks on the materials another of your characters needs.
 - One-click mailbox button that sends one letter with exactly the materials still needed.
 - `/sop` list, status, self-tests (`/sop test`), debug, and optional Mechanic support.
-- Chat logging levels: `/sop log off|basic|verbose` (off by default on every build; a level you pick is kept); `/sop debug` switches verbose on and off.
+- Chat logging levels: `/sop log off|basic|verbose` (off by default on every build; a level you pick is kept); `/sop debug` switches verbose on, then back to the level you had before.
 - `/sop help` (or `/sop ?`) lists the commands; an unknown word gets one line pointing to it.
 - Project logo and in-game icon (AddOn List, settings window, button tooltips).
 - The list, characters and mail are kept per Forever ruleset (PvP, RP-PvE, ...) and faction, not per server name; saved data moves over at login.

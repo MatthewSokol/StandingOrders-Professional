@@ -513,8 +513,14 @@ SlashCmdList.SOP = function(msg)
     if not ns.SetChatLevel(rest) then return ns.Err("Chat logging is off, basic or verbose.") end
     Print("chat logging: %s.", rest)
   elseif cmd == "debug" then
-    -- The old debug switch: verbose on, or back to basic.
-    ns.SetChatLevel(ns.ChatLevel() == "verbose" and "basic" or "verbose")
+    -- Verbose on, or back to the level you had before (basic if that isn't known).
+    if ns.ChatLevel() == "verbose" then
+      ns.SetChatLevel(db.chatLogBeforeDebug or "basic")
+      db.chatLogBeforeDebug = nil
+    else
+      db.chatLogBeforeDebug = ns.ChatLevel()
+      ns.SetChatLevel("verbose")
+    end
     Print("chat logging: %s.", ns.ChatLevel())
   elseif cmd == "help" or cmd == "?" then Help()
   elseif ns.COMMANDS[cmd] then ns.COMMANDS[cmd](rest)

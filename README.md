@@ -120,7 +120,7 @@ Nothing is ever traded or mailed to anyone without your click.
 | `/sop request <n> <player>` | make entry n a direct request for that player (`none` to undo) |
 | `/sop window` | the requests window (Requests you make, Requests you help with) |
 | `/sop help` (or `?`) | every command, one line each |
-| `/sop status`, `/sop test`, `/sop debug` | status, self-tests, verbose logging on/off |
+| `/sop status`, `/sop test`, `/sop debug` | status, self-tests, verbose logging on (and back to your level) |
 
 ### Every action, more than one way
 

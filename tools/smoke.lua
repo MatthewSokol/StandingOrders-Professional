@@ -80,6 +80,13 @@ if SCENARIO == "crafter" then
   CHECK("log: debug switches verbose on", NS.ChatLevel() == "verbose")
   CALL("/sop log nonsense", SLASH, "log nonsense")
   CHECK("log: bad level refused", NS.ChatLevel() == "verbose" and CHAT_HAS("off, basic or verbose"))
+  CALL("/sop debug again", SLASH, "debug")
+  CHECK("log: debug returns to the level before (basic)", NS.ChatLevel() == "basic", NS.ChatLevel())
+  CALL("/sop log off", SLASH, "log off")
+  CALL("/sop debug", SLASH, "debug")
+  CALL("/sop debug again", SLASH, "debug")
+  CHECK("log: debug returns to the level before (off), not to basic", NS.ChatLevel() == "off", NS.ChatLevel())
+  CALL("/sop debug", SLASH, "debug") -- verbose again for the settings checks below
   -- Settings: both words open the window; the dropdown ticks the level and sets it.
   CALL("/sop settings", SLASH, "settings")
   CHECK("settings: an Options page named for the hub", #CATEGORIES == 1 and CATEGORIES[1].name == "Standing Orders: Professional" and CATEGORIES[1].frame == StandingOrdersProfessionalOptions)
