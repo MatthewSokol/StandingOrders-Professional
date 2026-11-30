@@ -14,14 +14,10 @@ local function PartnerNeeds()
   if not partner then return nil end
   local n = ns.NormName(partner)
   for crafter, items in pairs(ns.AllNeeds()) do
-    if ns.NormName(crafter) == n then return Needs.Wanted(items, true), nil end
+    if ns.NormName(crafter) == n then return ns.AllocFor(crafter) or {}, nil end
   end
   for crafter, items in pairs(ns.RemoteNeeds()) do
-    if ns.NormName(crafter) == n then
-      local want = {}
-      for id, it in pairs(items) do want[id] = it.n end
-      return want, crafter
-    end
+    if ns.NormName(crafter) == n then return ns.AllocFor(crafter) or {}, crafter end
   end
 end
 

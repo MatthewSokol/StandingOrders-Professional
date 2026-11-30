@@ -61,6 +61,17 @@ function check() {
     if (!new RegExp("function [\\w.]+:" + m[2] + "\\(").test(lua)) { ok = false; console.log("FAIL  Bindings.xml calls missing method " + m[2]); }
   }
   console.log("check: Bindings.xml " + ((xml.match(/<Binding /g) || []).length) + " bindings");
+  // A bare | in chat text is a WoW escape (|c, |r, |T, |H, |n...): a literal bar must be written ||.
+  // Chat lines (print, Print, Err, Log, AddLine, HELP) are checked; end a line with "-- pipes:ok" to skip it.
+  for (const f of walk(ADDON, (p) => p.endsWith(".lua") && !p.includes("Tests"))) {
+    fs.readFileSync(f, "utf8").split(/\r?\n/).forEach((line, i) => {
+      if (!/(print|Print|Err|Log|AddLine|HELP)/.test(line) || /pipes:ok/.test(line)) return;
+      for (const str of line.match(/"(?:[^"\\]|\\.)*"/g) || []) {
+        const bare = str.replace(/\|\|/g, "").replace(/\|c[0-9a-fA-F]{8}|\|c%s|\|r|\|T[^|]*\|t|\|H[^|]*\|h|\|h|\|n/g, "");
+        if (bare.includes("|")) { ok = false; console.log("FAIL  bare | in chat text: " + path.relative(ROOT, f) + ":" + (i + 1)); }
+      }
+    });
+  }
   return ok;
 }
 

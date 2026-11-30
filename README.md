@@ -50,6 +50,20 @@ Only materials from other players pay for it: your own stock and your alts' lett
 send is set aside for it. When their materials reach you (by mail or trade) it moves to **Ready to craft**
 in `/sop`, with who it's for and who sent the materials ("completed by *their alt*, for *them*").
 
+## Who gets your materials first
+
+Everything you could send (your other characters' lists, and guild members' and friends' if you use them)
+is one list in this order: **direct requests to you** > your characters in this guild > your other
+characters > friends in your guild > friends outside it > guild leader and guild crafters > others in your
+guild > others. Within each group the newest request goes first (or the oldest: your choice). Each group is
+accepted or not by default (Options page), and you can accept, skip or move any one request
+(`/sop requests`). Your bags are shared out down the list, and the mailbox and trade buttons send exactly
+that, so with too few materials the request you care about most gets them. `/sop requests` shows what
+you'd send, not what you have.
+
+Your own list works the same way: its order is its priority (`/sop move <n> <position>`), so materials that
+arrive without being earmarked fill the first entries first.
+
 ## Guild and friends (optional)
 
 Switch it on in the Options page (Guild and friends) or with `/sop sharing`:
@@ -88,6 +102,9 @@ Nothing is ever traded or mailed to anyone without your click.
 | `/sop trade` | in a trade: put in what that crafter still needs (you click Trade) |
 | `/sop fill` | at a mailbox: fill a letter for a guild member's or friend's crafter (you click Send) |
 | `/sop share` (or `sync`), `/sop push <name>` | send your list now (and ask for theirs); send it to one player |
+| `/sop requests`, `accept <n> on\|off\|default`, `move <n> <position>`, `order newest\|oldest`, `reset` | the requests you help with, in order, and what your bags cover |
+| `/sop move <n> <position>` | reorder your own list (its order is its priority) |
+| `/sop request <n> <player>` | make entry n a direct request for that player (`none` to undo) |
 | `/sop help` (or `?`) | every command, one line each |
 | `/sop status`, `/sop test`, `/sop debug` | status, self-tests, verbose logging on/off |
 

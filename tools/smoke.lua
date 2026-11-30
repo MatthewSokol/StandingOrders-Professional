@@ -168,6 +168,12 @@ if SCENARIO == "crafter" then
   CHECK("direct: crafting it uses its materials and finishes it", #StandingOrdersProfessionalDB.list == 0)
   StandingOrdersProfessionalDB.list = { d }
   d.count, d.funded, d.readyAt = 1, nil, nil
+  -- Your own list's order is its priority.
+  StandingOrdersProfessionalDB.list[2] = { realm = "PvP", faction = "Horde", recipeID = 18560, name = "Mooncloth Robe", count = 1, crafter = CRAFTER,
+    reagents = { { id = MOONCLOTH, n = 4 }, { id = RUNECLOTH, n = 6 } } }
+  CALL("/sop move 2 1", SLASH, "move 2 1")
+  CHECK("move: the robe is first now", StandingOrdersProfessionalDB.list[1].name == "Mooncloth Robe" and StandingOrdersProfessionalDB.list[2] == d)
+  table.remove(StandingOrdersProfessionalDB.list, 1)
   CALL("/sop request 1 none", SLASH, "request 1 none")
   CHECK("direct: /sop request <n> none undoes it", d.forName == nil)
   CALL("/sop request 1 Dana Brook", SLASH, "request 1 Dana Brook")
@@ -289,14 +295,15 @@ if SCENARIO == "alt" then
   FIRE("TRADE_SHOW")
   CHECK("trade: Fill trade shown for a crafter who needs something", StandingOrdersProfessionalTradeButton and StandingOrdersProfessionalTradeButton:IsShown())
   CALL("trade: click Fill trade", StandingOrdersProfessionalTradeButton:GetScript("OnClick"))
-  CHECK("trade: exactly 5 Felcloth in slot 1", TRADE_SLOTS[1] and TRADE_SLOTS[1].id == FELCLOTH and TRADE_SLOTS[1].count == 5, TRADE_SLOTS[1] and TRADE_SLOTS[1].count)
+  -- 6 Felcloth in the bags: the friend (a higher group) has 5 set aside, so the guild member gets the last 1.
+  CHECK("trade: what's left after higher priorities, 1 Felcloth", TRADE_SLOTS[1] and TRADE_SLOTS[1].id == FELCLOTH and TRADE_SLOTS[1].count == 1, TRADE_SLOTS[1] and TRADE_SLOTS[1].count)
   CHECK("trade: never accepted for you", ACCEPTED == 0)
   FIRE("TRADE_PLAYER_ITEM_CHANGED")
   CHECK("trade: button hides once filled", not StandingOrdersProfessionalTradeButton:IsShown())
   FIRE("TRADE_ACCEPT_UPDATE", 1, 1)
   FIRE("TRADE_CLOSED")
   FIRE("UI_INFO_MESSAGE", 0, ERR_TRADE_COMPLETE)
-  CHECK("trade: their shared list counts down", not (NS.RemoteNeeds()[GUILDIE] and NS.RemoteNeeds()[GUILDIE][FELCLOTH]))
+  CHECK("trade: their shared list counts down", NS.RemoteNeeds()[GUILDIE] and NS.RemoteNeeds()[GUILDIE][FELCLOTH].n == 4)
   CHECK("journal: acc-trade-fill", journaled("acc-trade-fill"))
   TRADE_PARTNER, TRADE_SLOTS = { "Some", "Stranger" }, {}
   FIRE("TRADE_SHOW")
@@ -316,6 +323,10 @@ if SCENARIO == "alt" then
   CALL("fill: you click Send", SendMail, FRIEND, SendMailSubjectEditBox:GetText(), "")
   RUNTIMERS()
   CHECK("fill: their list counts down once sent", not (NS.RemoteNeeds()[FRIEND] and NS.RemoteNeeds()[FRIEND][FELCLOTH]))
+  CHECK("fill: then the guild member, next in priority", StandingOrdersProfessionalFillButton:IsShown() and StandingOrdersProfessionalFillButton:GetText():find("to Cara", 1, true))
+  CALL("fill: click again", StandingOrdersProfessionalFillButton:GetScript("OnClick"))
+  CALL("fill: you click Send", SendMail, GUILDIE, SendMailSubjectEditBox:GetText(), "")
+  RUNTIMERS()
   CHECK("fill: button hides with nothing left", not StandingOrdersProfessionalFillButton:IsShown())
   CHECK("journal: acc-mail-fill", journaled("acc-mail-fill"))
   CALL("fill: /sop fill with nothing to fill", SLASH, "fill")
@@ -336,4 +347,33 @@ if SCENARIO == "alt" then
   RUNTIMERS()
   CHECK("handoff: its letter counts as on the way", remaining(RUNECLOTH) == 0, remaining(RUNECLOTH))
   CHECK("journal: acc-mail-external", journaled("acc-mail-external"))
+
+  -- Priority: a direct request to us beats a guild member's, which beats an 'other'; our bags go in that order.
+  GUILD = { GUILDIE, { "Gwen Leader", "Guild Master", 0 } }
+  FIRE("MAIL_CLOSED")
+  bag(8, FELCLOTH, 6)
+  for k in pairs(StandingOrdersProfessionalDB.remote) do StandingOrdersProfessionalDB.remote[k] = nil end
+  local function list(owner, crafter, n, a, f)
+    for _, m in ipairs(Sync.Encode(owner, 950 + a, "Horde", "PvP", { [crafter] = { { id = FELCLOTH, n = n, r = 18560, a = a, f = f } } })) do
+      FIRE("CHAT_MSG_ADDON", "SOProf", m, "GUILD", GUILDIE)
+    end
+  end
+  list("g1", GUILDIE, 4, 10)
+  list("g2", "Gwen Leader", 4, 20)
+  list("g3", "Ivy Guildie", 4, 30, "Bank Keeper")
+  local h = NS.HelpList()
+  local order = {}
+  for i, r in ipairs(h.list) do order[i] = r.group end
+  CHECK("priority: direct, then guild leader, then guild", order[1] == "direct" and order[2] == "guild_crafter" and order[3] == "guild", table.concat(order, " "))
+  CHECK("priority: bags go down the list", h.list[1].cover == "full" and h.list[2].cover == "part" and h.list[3].cover == "none",
+    (h.list[1].cover or "?") .. " " .. (h.list[2].cover or "?") .. " " .. (h.list[3].cover or "?"))
+  CALL("/sop requests", SLASH, "requests")
+  CHECK("priority: /sop requests lists them in order", CHAT_HAS("1%. %[Direct requests to you%] Ivy Guildie"))
+  CALL("/sop requests accept 1 off", SLASH, "requests accept 1 off")
+  h = NS.HelpList()
+  CHECK("priority: a rejected request gets nothing", h.list[1].cover == "rejected" and h.list[2].cover == "full")
+  CALL("/sop requests move 3 1", SLASH, "requests move 3 1")
+  CHECK("priority: moved to the top", NS.HelpList().list[1].crafter == GUILDIE)
+  CALL("/sop requests reset", SLASH, "requests reset")
+  CHECK("priority: reset puts the groups back", NS.HelpList().list[1].group == "direct")
 end

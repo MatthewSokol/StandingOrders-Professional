@@ -52,15 +52,18 @@ local function IsFriend(sender)
   return false
 end
 
-local function IsGuildMate(sender)
-  if not (IsInGuild and IsInGuild() and GetGuildRosterInfo) then return false end
+-- The guild roster entry for a name: rankIndex (0 = guild leader) and rankName, or nil.
+local function RosterEntry(sender)
+  if not (IsInGuild and IsInGuild() and GetGuildRosterInfo) then return nil end
   local n = Norm(sender)
   for i = 1, math.min(GetNumGuildMembers() or 0, 1000) do
-    local name = GetGuildRosterInfo(i)
-    if name and (Norm(name) == n or Norm((name:gsub("%-", " "))) == n) then return true end
+    local name, rankName, rankIndex = GetGuildRosterInfo(i)
+    if name and (Norm(name) == n or Norm((name:gsub("%-", " "))) == n) then return rankIndex or 99, rankName end
   end
-  return false
 end
+local function IsGuildMate(sender) return RosterEntry(sender) ~= nil end
+ns.IsFriend = function(name) return IsFriend(name) end
+ns.IsGuildMate, ns.GuildRankOf = IsGuildMate, RosterEntry
 
 ---------------------------------------------------------------------------------------------------
 -- Sending: a small queue, a few messages a second, so the server never drops them.
@@ -149,19 +152,39 @@ ns.RestartSharing = Restart
 ---------------------------------------------------------------------------------------------------
 -- Receiving: silently, from guild members and friends only, this faction and ruleset only.
 
-local remoteCache
-function ns.RemoteNeeds()
-  if not (ns.db and S().use) then return {} end
-  if remoteCache then return remoteCache end
+-- Requests in the lists guild members and friends share (Sync.Requests), our own characters left out.
+-- With "use shared lists" off, only direct requests to one of your characters count.
+local requestCache, remoteCache
+function ns.SharedRequests()
+  if not ns.db then return {} end
+  if requestCache then return requestCache end
   local me, ruleset, faction = ns.Me()
-  remoteCache = Sync.Needs(ns.db.remote, faction, ruleset, ns.db.owner, time(), MAX_AGE)
-  for crafter in pairs(remoteCache) do
-    if ns.FindChar(crafter) or crafter == me then remoteCache[crafter] = nil end -- our own: the local list has them
+  requestCache = {}
+  for _, r in ipairs(Sync.Requests(ns.db.remote, faction, ruleset, ns.db.owner, time(), MAX_AGE)) do
+    if not (ns.FindChar(r.crafter) or Norm(r.crafter) == Norm(me)) then
+      r.forMe = r["for"] ~= nil and (ns.FindChar(r["for"]) ~= nil or Norm(r["for"]) == Norm(me)) or nil
+      if S().use or r.forMe then requestCache[#requestCache + 1] = r end
+    end
+  end
+  return requestCache
+end
+
+-- The same, added up per crafter and material: { [crafter] = { [itemID] = { n, r, owner } } }.
+function ns.RemoteNeeds()
+  if remoteCache then return remoteCache end
+  remoteCache = {}
+  for _, req in ipairs(ns.SharedRequests()) do
+    remoteCache[req.crafter] = remoteCache[req.crafter] or {}
+    for id, n in pairs(req.items) do
+      local it = remoteCache[req.crafter][id] or { n = 0, r = req.recipeID, owner = req.owner }
+      it.n = it.n + n
+      remoteCache[req.crafter][id] = it
+    end
   end
   return remoteCache
 end
 local invalidate = ns.Invalidate
-function ns.Invalidate() remoteCache = nil; invalidate() end
+function ns.Invalidate() requestCache, remoteCache = nil, nil; invalidate() end
 
 -- The recipe's name from its ID (a recipe's ID is its spell's).
 function ns.RecipeName(r)
@@ -186,7 +209,6 @@ function ns.OnAddonMessage(prefix, text, channel, sender)
     end
     return
   end
-  if not S().use then return end
   local list = assembler:Add(m, time())
   if not list then return end
   local _, ruleset, faction = ns.Me()
@@ -246,10 +268,10 @@ local function ShowSharing()
   print("  \226\128\162 Use lists guild members and friends share: " .. Value(S().use))
   print("  \226\128\162 Share again every: " .. Value(true, S().every .. " MINUTES"))
   print(("  \226\128\162 Lists from |cffffffff%d|r players; |cffffffff%d|r crafters need something you can see."):format(players, crafters))
-  print("  Change: /sop sharing guild|friends|use on|off, /sop sharing every <minutes>. Send now: /sop share.") -- pipes:ok
+  print("  Change: /sop sharing guild||friends||use on||off, /sop sharing every <minutes>. Send now: /sop share.")
 end
 
--- /sop sharing [guild|friends|use on|off] [every <minutes>]: change a setting, then show them all.
+-- /sop sharing [guild||friends||use on||off] [every <minutes>]: change a setting, then show them all.
 ns.COMMANDS.sharing = function(rest)
   local what, word = rest:lower():match("^(%S*)%s*(%S*)$")
   local on = OnOff(word)
@@ -259,7 +281,7 @@ ns.COMMANDS.sharing = function(rest)
   elseif what == "every" and tonumber(word) then
     S().every = math.max(1, math.min(120, math.floor(tonumber(word)))); Restart()
   elseif what ~= "" then
-    return ns.Err("/sop sharing guild|friends|use on|off, or /sop sharing every <minutes>.") -- pipes:ok
+    return ns.Err("/sop sharing guild||friends||use on||off, or /sop sharing every <minutes>.")
   end
   ShowSharing()
 end
@@ -274,7 +296,7 @@ end
 ns.COMMANDS.share, ns.COMMANDS.sync = ShareCommand, ShareCommand
 ns.COMMANDS.push = function(rest) ns.PushTo(rest) end
 ns.HELP[#ns.HELP + 1] = "/sop share - send your list to your guild and friends now (/sop sync too); /sop push <name> - to one player"
-ns.HELP[#ns.HELP + 1] = "/sop sharing - the sharing settings; /sop sharing guild|friends|use on|off, /sop sharing every <minutes>" -- pipes:ok
+ns.HELP[#ns.HELP + 1] = "/sop sharing - the sharing settings; /sop sharing guild||friends||use on||off, /sop sharing every <minutes>"
 
 ---------------------------------------------------------------------------------------------------
 

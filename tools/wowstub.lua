@@ -190,7 +190,13 @@ function wipe(t) for k in pairs(t) do t[k] = nil end return t end
 IN_GUILD, GUILD, FRIENDS = false, {}, {}
 function IsInGuild() return IN_GUILD end
 function GetNumGuildMembers() return #GUILD end
-function GetGuildRosterInfo(i) return GUILD[i] end
+-- GUILD[i] is a name, or { name, rankName, rankIndex }.
+function GetGuildRosterInfo(i)
+  local g = GUILD[i]
+  if type(g) == "table" then return g[1], g[2], g[3] end
+  return g, "Member", 5
+end
+function GetGuildInfo(u) if u == "player" and IN_GUILD then return "Testguild", "Member", 5 end end
 C_FriendList = {
   GetNumFriends = function() return #FRIENDS end,
   GetFriendInfoByIndex = function(i) local f = FRIENDS[i]; return f and { name = f[1], connected = f[2] } end,

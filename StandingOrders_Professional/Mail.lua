@@ -38,16 +38,20 @@ end
 ns.Stacks = Stacks
 
 -- The next letter: crafter, plan, { [itemID] = count }. Crafters in name order.
-function ns.NextLetter()
-  local me, crafters, needs = ns.Me(), {}, ns.AllNeeds()
-  for crafter in pairs(needs) do if crafter ~= me then crafters[#crafters + 1] = crafter end end
-  table.sort(crafters)
-  for _, crafter in ipairs(crafters) do
-    local want = Needs.Wanted(needs[crafter], true) -- our own characters never pay for direct requests
-    local plan, sent = Needs.Plan(want, Stacks(want), ATTACH_MAX)
-    if #plan > 0 then return crafter, plan, sent end
+-- The first crafter in priority order (Priority.lua) whose share of our bags is non-empty: crafter, plan, counts.
+-- own: our own characters (true) or guild members' and friends' (false).
+local function NextFor(own)
+  local me, seen = ns.Me(), {}
+  for _, r in ipairs(ns.HelpList().list) do
+    if (r.own or false) == own and r.crafter ~= me and not seen[r.crafter] then
+      seen[r.crafter] = true
+      local want = ns.AllocFor(r.crafter) or {}
+      local plan, sent = Needs.Plan(want, Stacks(want), ATTACH_MAX)
+      if #plan > 0 then return r.crafter, plan, sent end
+    end
   end
 end
+function ns.NextLetter() return NextFor(true) end
 
 local function Token() return ("%x%x"):format(time() % 1048576, math.random(0, 4095)) end
 
@@ -121,17 +125,7 @@ function ns.SendNext()
 end
 
 -- Guild members' and friends' crafters with needs we hold: the next one, its plan and counts.
-function ns.NextSharedLetter()
-  local crafters, needs = {}, ns.RemoteNeeds()
-  for crafter in pairs(needs) do crafters[#crafters + 1] = crafter end
-  table.sort(crafters)
-  for _, crafter in ipairs(crafters) do
-    local want = {}
-    for id, it in pairs(needs[crafter]) do want[id] = it.n end
-    local plan, sent = Needs.Plan(want, Stacks(want), ATTACH_MAX)
-    if #plan > 0 then return crafter, plan, sent end
-  end
-end
+function ns.NextSharedLetter() return NextFor(false) end
 
 -- The fill button: attaches what a guild member's or friend's crafter needs and fills in the letter.
 -- It never sends: you check the letter and click Send.
@@ -308,8 +302,8 @@ end
 function ns.SOP:GetSharedMailNeeds()
   local out = {}
   if not ns.db then return out end
-  for crafter, items in pairs(ns.RemoteNeeds()) do
-    for id, it in pairs(items) do out[#out + 1] = { to = crafter, id = id, count = it.n, shared = true } end
+  for crafter in pairs(ns.RemoteNeeds()) do
+    for id, n in pairs(ns.AllocFor(crafter) or {}) do out[#out + 1] = { to = crafter, id = id, count = n, shared = true } end
   end
   return out
 end

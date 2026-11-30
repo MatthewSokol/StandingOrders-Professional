@@ -299,7 +299,7 @@ function SOP:GetMailNeeds()
   if not db then return out end
   for crafter, items in pairs(ns.AllNeeds()) do
     if crafter ~= me then
-      for id, n in pairs(Needs.Wanted(items, true)) do out[#out + 1] = { to = crafter, id = id, count = n } end
+      for id, n in pairs(ns.AllocFor and ns.AllocFor(crafter) or Needs.Wanted(items, true)) do out[#out + 1] = { to = crafter, id = id, count = n } end
     end
   end
   return out
@@ -399,6 +399,18 @@ local function Remove(e)
 end
 ns.RemoveEntry = Remove
 
+-- Puts entry e at position `to` among this ruleset's and faction's entries.
+function ns.MoveEntry(e, to)
+  Remove(e)
+  local entries = ns.Entries()
+  to = math.max(1, math.min(to or 1, #entries + 1))
+  local before = entries[to]
+  local at = #db.list + 1
+  for i, x in ipairs(db.list) do if x == before then at = i; break end end
+  table.insert(db.list, at, e)
+  ns.Invalidate()
+end
+
 -- Every action has two or three ways (wow-mod-dev ui.md 4): keybindings (Bindings.xml) call these.
 function SOP:ShowList() List() end
 BINDING_HEADER_STANDINGORDERSPROFESSIONAL = NAME
@@ -416,12 +428,13 @@ local function Help()
   print("  /sop mail - at a mailbox, send the next letter of crafting materials (one letter each time)")
   print("  /sop count <n> <count> - change how many of entry n to craft")
   print("  /sop for <n> <character> - entry n is crafted by another of your characters")
+  print("  /sop move <n> <position> - your list's order is its priority: what isn't earmarked fills the first entries first")
   print("  /sop request <n> <player> - entry n is a direct request: you craft it for that player, who sends the materials (none to undo)")
-  print("  /sop remove <n> | /sop clear - take entries off the list (or right-click Crafting list)")
+  print("  /sop remove <n> || /sop clear - take entries off the list (or right-click Crafting list)")
   print("  Keybindings: Options > Keybindings > AddOns. Macro: /click StandingOrdersProfessionalMailButton")
-  print("  /sop log off|basic|verbose - how much the addon logs to chat (now: " .. ns.ChatLevel() .. ")")
+  print("  /sop log off||basic||verbose - how much the addon logs to chat (now: " .. ns.ChatLevel() .. ")")
   for _, line in ipairs(ns.HELP) do print("  " .. line) end
-  print("  /sop status | /sop test | /sop debug (verbose on/off)")
+  print("  /sop status || /sop test || /sop debug (verbose on/off)")
 end
 
 local function Status()
@@ -464,6 +477,13 @@ SlashCmdList.SOP = function(msg)
     local rec, full = ns.FindChar(who)
     if e and not rec then return ns.Err("%s isn't one of your characters here (log in on them once with %s enabled).", tostring(who), NAME) end
     if e then e.crafter, e.subs = full, full == me and e.subs or nil; ns.Invalidate(); Print("%s is now crafted by %s.", e.name, full) end
+  elseif cmd == "move" then
+    -- Your list's order is its priority: materials that aren't earmarked go to the first entries first.
+    local n, to = rest:match("^(%d+)%s+(%d+)$")
+    local e = Pick(n)
+    if not e then return end
+    ns.MoveEntry(e, tonumber(to))
+    List()
   elseif cmd == "request" then
     local n, who = rest:match("^(%d+)%s+(.+)$")
     local e = Pick(n)
@@ -540,6 +560,7 @@ f:SetScript("OnEvent", function(_, event, arg1, _, arg3)
     local rec = db.chars[realm][me] or {}
     db.chars[realm][me] = rec
     rec.faction, rec.class, rec.seen = faction, select(2, UnitClass("player")), time()
+    rec.guild = GetGuildInfo and GetGuildInfo("player") or nil
     ns.Snapshot()
     ns.Debug("this character: %q (surnames %s)", me, SURNAMES and "on" or "off")
     for _, fn in ipairs(ns.LOGIN) do fn() end

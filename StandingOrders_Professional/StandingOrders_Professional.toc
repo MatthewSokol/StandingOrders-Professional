@@ -21,5 +21,6 @@ Mail.lua
 Settings.lua
 Share.lua
 Trade.lua
+Priority.lua
 SelfTest.lua
 Mechanic.lua
