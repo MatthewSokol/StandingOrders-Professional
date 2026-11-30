@@ -240,6 +240,34 @@ if SCENARIO == "crafter" then
   CHECK("journal: acc-done and acc-paid", journaled("acc-done") and journaled("acc-paid"))
   CALL("/sop done 2", SLASH, "done 2")
   CHECK("/sop done counts down too", robe.count == 3, robe.count)
+  -- Second ways for the slash-only actions: right-click a row (crafted by, for, done, remove), Send list to..., Clear list...
+  CALL("window: right-click a row", rows[2]:GetScript("OnClick"), rows[2], "RightButton")
+  CHECK("window: the row menu opens for that entry", MENU_OPENED == "StandingOrdersProfessionalRowMenu" and NS.RowMenuEntry() == robe)
+  local items = DROPDOWN_ITEMS("StandingOrdersProfessionalRowMenu")
+  local labels = {}
+  for _, it in ipairs(items) do labels[#labels + 1] = it.text end
+  CHECK("window: menu has Crafted by, For a player, Done, Remove", table.concat(labels, "|"):find("Crafted by|For a player...|Done (one)|Remove", 1, true) ~= nil, table.concat(labels, "|"))
+  StandingOrdersProfessionalDB.chars.PvP["Bank Keeper"] = StandingOrdersProfessionalDB.chars.PvP["Bank Keeper"] or { faction = "Horde" }
+  local crafters = DROPDOWN_ITEMS("StandingOrdersProfessionalRowMenu", 2, "crafters")
+  local bk
+  for _, it in ipairs(crafters) do if it.arg1 == "Bank Keeper" then bk = it end end
+  CHECK("window: Crafted by lists your characters here", bk ~= nil and crafters[1].arg1 == CRAFTER)
+  CALL("window: crafted by Bank Keeper", bk and bk.func, nil, "Bank Keeper")
+  CHECK("window: the entry is crafted by Bank Keeper now", robe.crafter == "Bank Keeper")
+  robe.crafter = CRAFTER
+  CALL("window: Send list to...", StandingOrdersProfessionalWindow.push:GetScript("OnClick"))
+  CHECK("window: Send list to... asks who", POPUPS[#POPUPS].which == "SOP_PUSH_TO")
+  local sentBefore = SENT_TO("WHISPER", "Cara Moonfield")
+  CALL("window: send to a name", StaticPopupDialogs.SOP_PUSH_TO.OnAccept, { editBox = { GetText = function() return "Cara Moonfield" end } })
+  RUNTIMERS()
+  CHECK("window: list sent to that player", SENT_TO("WHISPER", "Cara Moonfield") > sentBefore)
+  CALL("window: Clear list...", StandingOrdersProfessionalWindow.clear:GetScript("OnClick"))
+  CHECK("window: Clear list... asks first, nothing gone yet", POPUPS[#POPUPS].which == "SOP_CLEAR_LIST" and #NS.Entries() > 0)
+  local keep = {}
+  for i, e in ipairs(StandingOrdersProfessionalDB.list) do keep[i] = e end
+  CALL("window: Yes", StaticPopupDialogs.SOP_CLEAR_LIST.OnAccept)
+  CHECK("window: list cleared", #NS.Entries() == 0)
+  StandingOrdersProfessionalDB.list = keep
 
   -- Vendor materials: learned at a merchant; left out of open requests; a direct request asks for gold instead.
   local THREAD = 2320

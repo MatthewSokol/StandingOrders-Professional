@@ -108,7 +108,9 @@ bottom:
   material as its icon with have/need counts. When you can craft one, **Craft** makes one and **Craft N** makes
   all you can, like the profession window's Create All. Each row also has a count box, **For...** (make it a
   direct request, or not), **Done** (one is done without crafting it here) and, on a direct request still waiting,
-  **Paid** (they paid another way, so your own materials count for it).
+  **Paid** (they paid another way, so your own materials count for it). Right-click a row for **Crafted by**
+  (another of your characters), **For a player...**, **Done** and **Remove**; **Send list to...** and **Clear list...**
+  (asks first) sit at the bottom of the tab.
 - **Alts** and **Others** (or **Guild** and **Friends**, an advanced option): checklists in the order you'd
   send. Ticked is accepted. Badges say whether a request is **Direct** to you, from a **Friend**, the **Guild** or
   an **Alt**. The counts are what you'd send of what's still needed, not what you have.

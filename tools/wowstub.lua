@@ -364,13 +364,14 @@ end
 DROPDOWNS = {}
 local function ddName(dd) return rawget(dd, "__name") end
 function UIDropDownMenu_SetWidth() end
-function UIDropDownMenu_Initialize(dd, fn) DROPDOWNS[ddName(dd)] = { init = fn } end
+function UIDropDownMenu_Initialize(dd, fn) DROPDOWNS[ddName(dd)] = { init = fn } end -- a display mode (MENU) is ignored
 function UIDropDownMenu_SetText(dd, t) DROPDOWNS[ddName(dd)].text = t end
 function UIDropDownMenu_CreateInfo() return {} end
 local menu
 function UIDropDownMenu_AddButton(info) menu[#menu + 1] = info end
 function CloseDropDownMenus() end
-function DROPDOWN_ITEMS(name) menu = {}; DROPDOWNS[name].init(nil, 1); return menu end
+function DROPDOWN_ITEMS(name, level, menuList) menu = {}; DROPDOWNS[name].init(nil, level or 1, menuList); return menu end
+function ToggleDropDownMenu(level, value, dd) MENU_OPENED = rawget(dd, "__name") end
 
 -- Forever's game rules: this character is on the PvP ruleset. GetRealmName gives "Forever", which earlier
 -- versions keyed by, so the saved data moves to "PvP" at login (Names.Regroup).

@@ -442,6 +442,21 @@ local function Remove(e)
 end
 ns.RemoveEntry = Remove
 
+-- Entry e is crafted by another of your characters (same ruleset and faction).
+function ns.SetCrafter(e, who)
+  local rec, full = ns.FindChar(who)
+  if not rec then return ns.Err("%s isn't one of your characters here (log in on them once with %s enabled).", tostring(who), NAME) end
+  e.crafter, e.subs = full, full == me and e.subs or nil
+  ns.Invalidate()
+  Print("%s is now crafted by %s.", e.name, full)
+end
+
+-- Takes every entry of this ruleset and faction off the list.
+function ns.ClearList()
+  for _, e in ipairs(ns.Entries()) do Remove(e) end
+  Print("Crafting list cleared on %s.", realm)
+end
+
 -- Puts entry e at position `to` among this ruleset's and faction's entries.
 function ns.MoveEntry(e, to)
   Remove(e)
@@ -523,9 +538,7 @@ SlashCmdList.SOP = function(msg)
   elseif cmd == "for" then
     local n, who = rest:match("^(%d+)%s+(.+)$")
     local e = Pick(n)
-    local rec, full = ns.FindChar(who)
-    if e and not rec then return ns.Err("%s isn't one of your characters here (log in on them once with %s enabled).", tostring(who), NAME) end
-    if e then e.crafter, e.subs = full, full == me and e.subs or nil; ns.Invalidate(); Print("%s is now crafted by %s.", e.name, full) end
+    if e then ns.SetCrafter(e, who) end
   elseif cmd == "move" then
     -- Your list's order is its priority: materials that aren't earmarked go to the first entries first.
     local n, to = rest:match("^(%d+)%s+(%d+)$")
@@ -546,9 +559,7 @@ SlashCmdList.SOP = function(msg)
   elseif cmd == "remove" then
     local e = Pick(rest)
     if e then Remove(e); Print("%s taken off the crafting list.", e.name) end
-  elseif cmd == "clear" then
-    for _, e in ipairs(ns.Entries()) do Remove(e) end
-    Print("Crafting list cleared on %s.", realm)
+  elseif cmd == "clear" then ns.ClearList()
   elseif cmd == "status" then Status()
   elseif cmd == "test" or cmd == "selftest" then RunTests()
   elseif cmd == "log" then

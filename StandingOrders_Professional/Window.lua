@@ -173,6 +173,8 @@ local function Refresh()
     end
   end
   frame.empty:SetShown(#data == 0)
+  frame.clear:SetShown(tab == "mine")
+  frame.push:SetShown(tab == "mine")
   frame.note:SetText(tab == "mine"
     and "This character's requests. The order is their priority: materials that aren't earmarked fill the top rows first. Drag a row by its grip, or use its arrows."
     or "What you'd send, in this order: ticked is accepted. The counts are what you'd send of what's still needed, not what you have.")
@@ -241,6 +243,11 @@ local function MakeRow(i)
   row:SetSize(WIDTH - 28, ROW_H)
   row:SetPoint("TOPLEFT", 14, -32 - (i - 1) * ROW_H)
   row:RegisterForDrag("LeftButton")
+  row:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  row:SetScript("OnClick", function(self, button)
+    local d = data[self.index]
+    if button == "RightButton" and tab == "mine" and d and d.entry then ns.OpenRowMenu(d.entry) end
+  end)
   local hl = row:CreateTexture(nil, "BACKGROUND")
   hl:SetAllPoints()
   hl:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.03 or 0)
@@ -395,7 +402,24 @@ local function Make()
   frame.empty:SetText("Nothing here yet.")
   frame.note = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
   frame.note:SetPoint("BOTTOMLEFT", 14, 12)
-  frame.note:SetWidth(WIDTH - 28)
+  frame.note:SetWidth(WIDTH - 330)
+  -- Your requests: send your list to one player, or clear it (asks first).
+  local function Foot(label, x, onClick, tip)
+    local b = CreateFrame("Button", nil, frame, "UIPanelButtonTemplate")
+    b:SetSize(130, 22)
+    b:SetPoint("BOTTOMRIGHT", x, 10)
+    b:SetText(label)
+    b:SetScript("OnClick", onClick)
+    b:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine(label); GameTooltip:AddLine(tip, 1, 1, 1, true); GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    return b
+  end
+  frame.clear = Foot("Clear list...", -14, function() StaticPopup_Show("SOP_CLEAR_LIST") end,
+    "Take every request on this list off (asks first). Also /sop clear.")
+  frame.push = Foot("Send list to...", -150, function() StaticPopup_Show("SOP_PUSH_TO") end,
+    "Send your crafting list to one guild member or friend now. Also /sop push <name>.")
   frame.note:SetJustifyH("LEFT")
   frame:EnableMouseWheel(true)
   frame:SetScript("OnMouseWheel", function(_, delta) offset = offset - delta; Refresh() end)
@@ -419,6 +443,83 @@ StaticPopupDialogs.SOP_SET_FOR = {
   EditBoxOnEnterPressed = function(self)
     local parent = self:GetParent()
     StaticPopupDialogs.SOP_SET_FOR.OnAccept(parent, parent.data)
+    parent:Hide()
+  end,
+  timeout = 0,
+  whileDead = true,
+  hideOnEscape = true,
+  preferredIndex = 3,
+}
+
+-- Right-click a row on Your requests: crafted by (your characters here), for a player, done, remove.
+local rowMenu, menuEntry
+function ns.OpenRowMenu(e)
+  menuEntry = e
+  if not rowMenu then
+    rowMenu = CreateFrame("Frame", "StandingOrdersProfessionalRowMenu", UIParent, "UIDropDownMenuTemplate")
+    UIDropDownMenu_Initialize(rowMenu, function(_, level, menuList)
+      local entry = menuEntry
+      if not entry then return end
+      local function add(info) UIDropDownMenu_AddButton(info, level) end
+      if level == 2 and menuList == "crafters" then
+        local me = ns.Me()
+        local names = { me }
+        for _, n in ipairs(ns.Alts()) do names[#names + 1] = n end
+        for _, n in ipairs(names) do
+          local info = UIDropDownMenu_CreateInfo()
+          info.text, info.checked, info.arg1 = n, entry.crafter == n, n
+          info.func = function(_, who) ns.SetCrafter(entry, who); CloseDropDownMenus(); Refresh() end
+          add(info)
+        end
+        return
+      end
+      local title = UIDropDownMenu_CreateInfo()
+      title.text, title.isTitle, title.notCheckable = entry.name, true, true
+      add(title)
+      local crafted = UIDropDownMenu_CreateInfo()
+      crafted.text, crafted.hasArrow, crafted.menuList, crafted.notCheckable = "Crafted by", true, "crafters", true
+      add(crafted)
+      local items = {
+        { "For a player...", function() StaticPopup_Show("SOP_SET_FOR", entry.name, nil, entry) end },
+        { "Done (one)", function() ns.CountDown(entry, true) end },
+        { "Remove", function() ns.RemoveEntry(entry); ns.Print("%s taken off the crafting list.", entry.name) end },
+      }
+      for _, it in ipairs(items) do
+        local info = UIDropDownMenu_CreateInfo()
+        info.text, info.notCheckable = it[1], true
+        info.func = function() it[2](); CloseDropDownMenus(); Refresh() end
+        add(info)
+      end
+    end, "MENU")
+  end
+  ToggleDropDownMenu(1, nil, rowMenu, "cursor", 0, 0)
+end
+ns.RowMenuEntry = function() return menuEntry end
+
+StaticPopupDialogs.SOP_CLEAR_LIST = {
+  text = "Take every request off your crafting list here? This can't be undone.",
+  button1 = YES or "Yes",
+  button2 = NO or "No",
+  OnAccept = function() ns.ClearList(); Refresh() end,
+  timeout = 0,
+  whileDead = true,
+  hideOnEscape = true,
+  showAlert = true,
+  preferredIndex = 3,
+}
+
+StaticPopupDialogs.SOP_PUSH_TO = {
+  text = "Send your crafting list to which guild member or friend?",
+  button1 = OKAY or "OK",
+  button2 = CANCEL or "Cancel",
+  hasEditBox = 1,
+  OnAccept = function(self)
+    local box = self.editBox or self.EditBox
+    if box and ns.PushTo then ns.PushTo(box:GetText()) end
+  end,
+  EditBoxOnEnterPressed = function(self)
+    local parent = self:GetParent()
+    StaticPopupDialogs.SOP_PUSH_TO.OnAccept(parent)
     parent:Hide()
   end,
   timeout = 0,
