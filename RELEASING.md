@@ -9,7 +9,7 @@ Beta, then promote it). Old tags like `v0.1.0-beta1` stay as they are and are sk
 `X-Curse-Project-ID`) with `tools/cf-upload.js`. A branch push that touches those files, or a manual run, is a dry
 run. Repository variables: `CF_GAME_VERSION=1.60.1` (WoW Forever) and `CF_RELEASE_TYPE=beta`; the `CF_API_KEY`
 secret is yours to add. CurseForge's GitHub packaging webhook must stay disconnected (one uploader only). The run
-summary says when to paste the description (`README.md`) or upload images by hand, since the API can't.
+summary says when to paste the description (`docs/curseforge-description.md`, made from the README by `tools/cf-description.js`) or upload images by hand, since the API can't.
 
 **Beta, then promote:** every candidate ships as a **Beta** (`CF_RELEASE_TYPE` stays `beta`), pushed by Claude once
 its `[beta]` rows in `TESTING.md` pass (your standing OK, unless the check shows a blocking bug). A Beta reaches only

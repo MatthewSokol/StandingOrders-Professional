@@ -17,3 +17,5 @@ jobs:
           node-version: 20
       - run: npm --prefix tools ci --no-audit --no-fund
       - run: node tools/run.js
+      - name: The CurseForge description is up to date with the README
+        run: node tools/cf-description.js --check

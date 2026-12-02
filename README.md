@@ -73,7 +73,7 @@ in `/sop list`, with who it's for and who sent the materials ("completed by *the
 ## Bars or ore
 
 A crafter with Mining takes ore for the bars a recipe needs (copper, tin, silver, iron, gold, mithril,
-truesilver, thorium; dark iron at 8 ore a bar). Ore they already have counts, rows say "or <ore>", and your
+truesilver, thorium; dark iron at 8 ore a bar). Ore they already have counts, rows say "or Copper Ore" (or whichever ore it takes), and your
 other characters send bars first, then ore for the rest. A crafter without Mining is only sent bars.
 
 ## Vendor materials
@@ -150,16 +150,15 @@ Nothing is ever traded or mailed to anyone without your click.
 | `/sop mail` | at a mailbox, send the next letter of crafting materials (one letter per use) |
 | `/sop remove <n>`, `/sop clear` | take entries off the list (or right-click **Crafting list** in the profession window) |
 | `/sop log off`, `basic`, `verbose` | how much the addon logs to chat: off (the default), basic (routine lines) or verbose (debugging detail). Results, warnings and replies always show. Your choice is saved and kept. |
-| `/sop sharing`, `/sop sharing guild\|friends\|use on\|off`, `/sop sharing every <minutes>` | the guild and friends settings, one per line |
+| `/sop sharing`; `/sop sharing guild on` (or `friends`, `use`; `off` to stop); `/sop sharing every <minutes>` | the guild and friends settings, one per line |
 | `/sop trade` | in a trade: put in what that crafter still needs (you click Trade) |
 | `/sop fill` | at a mailbox: fill a letter for a guild member's or friend's crafter (you click Send) |
 | `/sop share` (or `sync`), `/sop push <name>` | send your list now (and ask for theirs); send it to one player |
-| `/sop requests`, `accept <n> on\|off\|default`, `move <n> <position>`, `order newest\|oldest`, `reset` | the requests you help with, in order, and what your bags cover |
-| `/sop ranks`, `/sop ranks <n> on\|off`, `/sop ranks follow` | which guild ranks count as guild leaders |
+| `/sop requests`, `accept <n> on` (or `off`, `default`), `move <n> <position>`, `order newest` (or `oldest`), `reset` | the requests you help with, in order, and what your bags cover |
+| `/sop ranks`, `/sop ranks <n> on` (or `off`), `/sop ranks follow` | which guild ranks count as guild leaders |
 | `/sop move <n> <position>` | reorder your own list (its order is its priority) |
 | `/sop done <n>`, `/sop paid <n>` | one of entry n is done without a craft; a direct request was paid another way (both also buttons on the window's rows) |
 | `/sop request <n> <player>` | make entry n a direct request for that player (`none` to undo) |
-| `/sop window` | the requests window (Requests you make, Requests you help with) |
 | `/sop help` (or `?`) | every command, one line each |
 | `/sop status`, `/sop test`, `/sop debug` | status, self-tests, verbose logging on (and back to your level) |
 
@@ -176,4 +175,4 @@ Nothing is ever traded or mailed to anyone without your click.
 Keybindings are under Options > Keybindings > AddOns > Standing Orders: Professional.
 
 Characters are known once they've logged in with the addon enabled. Mail can't cross realms or
-factions, so the list is kept per realm and faction.
+factions, so the list is kept per Forever ruleset and faction.

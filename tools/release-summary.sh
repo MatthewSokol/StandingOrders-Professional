@@ -11,8 +11,8 @@ changed() { [ -z "$prev" ] || ! git diff --quiet "$prev" "$TAG" -- "$@"; }
   echo
   echo "CurseForge lists it as **${CF_RELEASE_TYPE:-release}** and shows it Under Review until it's approved."
   echo
-  if changed README.md docs/listing.md; then
-    echo "- **The description changed since $since:** paste \`README.md\` into CurseForge, the project, Description,"
+  if changed docs/curseforge-description.md docs/listing.md; then
+    echo "- **The description changed since $since:** paste \`docs/curseforge-description.md\` (below its comment line) into CurseForge, Description,"
     echo "  Markdown, then Save (and check the summary against \`docs/listing.md\`)."
   else
     echo "- The description is the same as at $since: nothing to paste."
