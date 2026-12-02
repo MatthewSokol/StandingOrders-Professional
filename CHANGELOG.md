@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Added
 - Crafting list: add a recipe from the profession window (or `/sop add`), with one level of sub-crafts expanded.
 - Needs per crafter, counting bags, bank, mailbox and mail on the way; they count down as you mail and craft.
@@ -29,3 +31,4 @@
 - Guild leaders are the guild ranks you pick (guild master and officers by default), per guild (`/sop ranks`, or the advanced options). If the guild's ranks move under a pick, you're warned and can follow the names.
 - Options page (Esc > Options > AddOns, and the Standing Orders hub's tab; `/sop settings` or `/sop options`): a chat-logging dropdown, and switches for tooltip lines and bag-slot marks.
 - More ways to do each thing: keybindings to add the shown recipe, mail the next letter and show the list; `/sop mail`; a `/click StandingOrdersProfessionalMailButton` macro; right-click Crafting list to take a recipe off.
+
