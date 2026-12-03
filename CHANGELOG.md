@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added
+- Skillet: the Crafting list button (right-click to take off, Shift-click for a direct request) on Skillet's window, beside Queue, for the recipe Skillet has selected and the count in its box.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added
