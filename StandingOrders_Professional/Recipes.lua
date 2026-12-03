@@ -1,6 +1,6 @@
 -- The profession window (Forever has the modern ProfessionsFrame and C_TradeSkillUI): a "Crafting list"
 -- button next to Create adds the recipe shown, with the count in the craft-count box. /sop add does
--- the same, or finds a recipe by name, for windows another addon replaced (Skillet).
+-- the same, or finds a recipe by name. Skillet.lua puts the same button on Skillet's window.
 
 local _, ns = ...
 local TS = C_TradeSkillUI
@@ -79,6 +79,9 @@ end
 local function ShownRecipe()
   if TS and TS.IsTradeSkillLinked and TS.IsTradeSkillLinked() then return nil, "That's someone else's profession: open your own." end
   if TS and TS.IsNPCCrafting and TS.IsNPCCrafting() then return nil, "That's a crafting order window: open your own profession." end
+  local other, why -- Skillet's window, when it replaces Blizzard's
+  if ns.SkilletRecipe then other, why = ns.SkilletRecipe() end
+  if other or why then return other, why end
   local form = Page() and Page().SchematicForm
   local info = form and form.GetRecipeInfo and form:GetRecipeInfo()
   return info and info.recipeID
@@ -155,8 +158,14 @@ local function MakeButton()
     GameTooltip:Show()
   end)
   countBox:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  button:RegisterForClicks("LeftButtonUp", "RightButtonUp")
-  button:SetScript("OnClick", function(_, mouse)
+  ns.CraftingListScripts(button, CraftCount, "Set how many in the box to the left. /sop shows the list.")
+  ns.Debug("profession window button added")
+end
+
+-- What a Crafting list button does, on Blizzard's window or another (Skillet): `count()` is how many to add.
+function ns.CraftingListScripts(b, count, hint)
+  b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+  b:SetScript("OnClick", function(_, mouse)
     if mouse == "RightButton" then return ns.RemoveShown() end
     -- Shift-click with a player targeted: a direct request for them.
     if IsShiftKeyDown and IsShiftKeyDown() then
@@ -164,21 +173,20 @@ local function MakeButton()
         return ns.Err("Shift-click makes a direct request: target the player you'll craft it for first.")
       end
       local name, second = UnitName("target")
-      return ns.AddFromWindow(CraftCount(), nil, ns.Names.Full(name, second, ns.Surnames()))
+      return ns.AddFromWindow(count(), nil, ns.Names.Full(name, second, ns.Surnames()))
     end
-    ns.AddFromWindow(CraftCount())
+    ns.AddFromWindow(count())
   end)
-  button:SetScript("OnEnter", function(self)
+  b:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_TOP")
     GameTooltip:AddLine(ns.ICON_TEXT .. ns.NAME)
-    GameTooltip:AddLine(("Adds %d of this recipe to the crafting list, crafted by this character. Your other characters then mail the materials still missing."):format(CraftCount()), 1, 1, 1, true)
+    GameTooltip:AddLine(("Adds %d of this recipe to the crafting list, crafted by this character. Your other characters then mail the materials still missing."):format(count()), 1, 1, 1, true)
     GameTooltip:AddLine("Shift-click with a player targeted: a direct request (you craft it for them, they send the materials).", 1, 0.82, 0, true)
     GameTooltip:AddLine("Right-click: take this recipe off the list.", 1, 0.82, 0, true)
-    GameTooltip:AddLine("Set how many in the box to the left. /sop shows the list.", 0.6, 0.6, 0.6, true)
+    GameTooltip:AddLine(hint, 0.6, 0.6, 0.6, true)
     GameTooltip:Show()
   end)
-  button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-  ns.Debug("profession window button added")
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
 end
 ns.HasAddButton = function() return button ~= nil end
 

@@ -153,6 +153,29 @@ if SCENARIO == "crafter" then
   CALL("keybinding: list", StandingOrdersProfessional.ShowList, StandingOrdersProfessional)
   CHECK("keybinding: binding names set", BINDING_NAME_STANDINGORDERSPROFESSIONAL_MAIL ~= nil and BINDING_HEADER_STANDINGORDERSPROFESSIONAL ~= nil)
 
+  -- Skillet replaces Blizzard's window: the same button on Skillet's frame adds Skillet's selected recipe
+  -- (Mooncloth, while Blizzard's hidden form still says the robe), with Skillet's count box.
+  CHECK("skillet: no Skillet, no recipe from it", NS.SkilletRecipe() == nil)
+  Skillet = { selectedSkill = 7, currentPlayer = UnitName("player"), currentTrade = 197,
+    GetSkill = function(_, player, trade, index) if index == 7 then return { id = 18401 } end end }
+  CreateFrame("Frame", "SkilletFrame"); CreateFrame("Button", "SkilletQueueButton", SkilletFrame)
+  CreateFrame("EditBox", "SkilletItemCountInputBox", SkilletFrame)
+  rawset(SkilletItemCountInputBox, "GetNumber", function() return 3 end)
+  SkilletFrame:Show()
+  FIRE("ADDON_LOADED", "Skillet")
+  CHECK("skillet: Crafting list button on Skillet's window", StandingOrdersProfessionalSkilletButton ~= nil and NS.HasSkilletButton())
+  CALL("skillet: click the button", StandingOrdersProfessionalSkilletButton:GetScript("OnClick"), StandingOrdersProfessionalSkilletButton, "LeftButton")
+  local sk = StandingOrdersProfessionalDB.list[1]
+  CHECK("skillet: Skillet's recipe and count", sk and sk.name == "Mooncloth" and sk.count == 3, sk and (sk.name .. " x" .. sk.count))
+  CALL("skillet: right-click takes it off", StandingOrdersProfessionalSkilletButton:GetScript("OnClick"), StandingOrdersProfessionalSkilletButton, "RightButton")
+  CHECK("skillet: taken off", #StandingOrdersProfessionalDB.list == 0)
+  Skillet.currentPlayer = "Someone Else"
+  CHECK("skillet: another character's profession isn't used", NS.SkilletRecipe() == nil)
+  CALL("skillet: click on another character's profession", StandingOrdersProfessionalSkilletButton:GetScript("OnClick"), StandingOrdersProfessionalSkilletButton, "LeftButton")
+  CHECK("skillet: says to switch to this character", #StandingOrdersProfessionalDB.list == 0 and CHAT_HAS("another character's profession"))
+  SkilletFrame:Hide(); Skillet.currentPlayer = UnitName("player")
+  CHECK("skillet: closed, Blizzard's window again", NS.SkilletRecipe() == nil)
+
   -- A direct request: Shift-click with a friend targeted. Our own Felcloth and our alt's letter don't pay
   -- for it; the friend's alt's letter does.
   StandingOrdersProfessionalDB.list = {}
