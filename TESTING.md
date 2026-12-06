@@ -2,7 +2,7 @@
 
 Every row has an outline id and a tier. **Auto validated** rows are proven by the test journal or `/sop test`.
 
-Tiers (for the next release, after v0.1.0-beta1):
+Tiers (each row keeps the tier it got for the release that added it; groups numbered `2.2.<PR>` are newer):
 - **[beta]**: the bar for a Beta: clean install, upgrade from the last release, one quick test of the core feature and one of the new feature, and screenshots when the change shows in them.
 - **[release]**: the bar for promoting that Beta to Release: the new features' main rows. With no open problem and a few days in Beta without a new bug, that's it.
 - **[backlog]**: everything else (edge cases, two-account guild and friends rows, rank changes). It never blocks; a failure becomes a fix and the next Beta.
@@ -11,8 +11,8 @@ Feature ideas aren't test rows: they're in [BACKLOG.md](BACKLOG.md).
 
 ## 0. Standing rows
 
-- 0.1 [beta] Upgrade from v0.1.0-beta1: install the new build over it; your crafting list, its order, your settings and your chat-logging level are all still there, and `/sop test` passes.
-- 0.2 [beta] Screenshots: when a change shows in a listing screenshot, retake it (names hidden). For this release: the Your requests tab now has **Send list to...** and **Clear list...** at the bottom, so `window-your-requests.png` needs retaking.
+- 0.1 [beta] Upgrade from the last release (now 0.2.0): install the new build over it; your crafting list, its order, your settings and your chat-logging level are all still there, and `/sop test` passes.
+- 0.2 [beta] Screenshots: when a change shows in a listing screenshot, retake it (names hidden). For 0.3.0: none of the listing screenshots show Skillet, so nothing to retake.
 
 ## 1. Unit 0.1.0: crafting list, needs, marks, one-click mail
 
@@ -99,3 +99,12 @@ Feature ideas aren't test rows: they're in [BACKLOG.md](BACKLOG.md).
 - 5.11 [beta] Clear the list, second way: **Clear list...** at the bottom of Your requests asks "Take every request off...?"; No keeps them, Yes clears them (first way: `/sop clear`).
 - 5.12 [release] Send your list to one player, second way: **Send list to...** asks for a name and sends it (first way: `/sop push <name>`).
 - 5.13 [backlog] The row menu's **Done (one)** and **Remove** do what the row's Done and X do.
+
+## 2.2.43 Skillet (#43)
+
+With Skillet enabled (it replaces the profession window), on a crafter:
+
+- 2.2.43.1 [beta] Open Tailoring: Skillet's window shows a **Crafting list** button beside its Queue button, not covering anything. Select Mooncloth Robe (or any recipe), type 2 in Skillet's count box and click **Crafting list**: chat says "Added 2 x ..." and `/sop list` shows it.
+- 2.2.43.2 [release] Right-click **Crafting list** on that recipe: it's taken off. Shift-click with a player targeted: a direct request for them. Hovering it shows the tooltip (Skillet's count box sets how many).
+- 2.2.43.3 [release] Switch Skillet to another of your characters' professions and click **Crafting list**: chat says Skillet is showing another character's profession, and nothing is added.
+- 2.2.43.4 [backlog] Turn Skillet off (or use its option to show Blizzard's window): Blizzard's profession window has its own **Crafting list** button and count box as before.

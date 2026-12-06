@@ -28,6 +28,7 @@ their materials the crafter still lacks and mail exactly that, one click per let
 
 - **Crafting list** (account-wide): a **Crafting list** button next to Create in the profession window adds
   the recipe shown, with the count from the small box beside it (any number, even with none of the materials yet). `/sop add [count] [recipe name]` does the same.
+  With **Skillet**, the same button sits beside Skillet's Queue button and adds Skillet's selected recipe, with the count in Skillet's box.
 - **One level of sub-crafts:** a reagent the crafter can make (Mooncloth from Felcloth) is expanded, so
   alts are asked for Felcloth. Mooncloth the crafter already has is used first.
 - **Needs** = needed − what the crafter has (bags, the bank once it's been opened, the mailbox) − what's
