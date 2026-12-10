@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Changed
+- First full release: the same addon as the 0.2.0 Beta (crafting list, needs and marks, one-click mail, direct requests, request priority, the requests window and its second ways).
+
+### Known issues
+- Not yet checked in game: the row menu's **Crafted by** and **For a player...**, and **Send list to...** at the bottom of Your requests. Their slash commands (`/sop for`, `/sop request`, `/sop push`) do the same.
+
 ## [0.2.0] - 2026-12-02
 
 ### Added
