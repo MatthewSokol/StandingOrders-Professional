@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
 ### Changed
 - First full release: the same addon as the 0.2.0 Beta (crafting list, needs and marks, one-click mail, direct requests, request priority, the requests window and its second ways).
 
