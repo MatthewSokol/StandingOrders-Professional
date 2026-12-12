@@ -29,5 +29,6 @@ Priority.lua
 Ranks.lua
 Vendor.lua
 Window.lua
+Demo.lua
 SelfTest.lua
 Mechanic.lua

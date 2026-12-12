@@ -573,3 +573,53 @@ if SCENARIO == "alt" then
   CALL("/sop window", SLASH, "window")
   CHECK("window: unsplit again, back to Others", NS.WindowTab() == "others")
 end
+
+-- The demo tour (on the alt, which runs to the end): made-up lists in the real frames, every step, and the real saved data untouched.
+if SCENARIO == "alt" then
+  local function dump(t, seen)
+    if type(t) ~= "table" then return tostring(t) end
+    local keys = {}
+    for k in pairs(t) do if k ~= "journal" then keys[#keys + 1] = tostring(k) end end
+    table.sort(keys)
+    local out = {}
+    for _, k in ipairs(keys) do
+      local v = t[k]; if v == nil then v = t[tonumber(k)] end
+      out[#out + 1] = k .. "=" .. dump(v)
+    end
+    return "{" .. table.concat(out, ",") .. "}"
+  end
+  local realDB = StandingOrdersProfessionalDB
+  local before = dump(realDB)
+  CALL("/sop demo", SLASH, "demo")
+  CHECK("demo: on, with made-up data in place of the saved data", NS.demo and NS.db ~= realDB)
+  CHECK("demo: the window says DEMO", StandingOrdersProfessionalWindow.TitleText:GetText():find("DEMO", 1, true) ~= nil)
+  CHECK("demo: the tour panel shows step 1", StandingOrdersProfessionalTour:IsShown() and NS.Demo.Step() == 1)
+  CHECK("demo: Your requests shows the made-up list", NS.WindowRows()[1].title:GetText():find("Runecloth Bag", 1, true) ~= nil, NS.WindowRows()[1].title:GetText())
+  CHECK("demo: the direct request is ready to craft", NS.WindowRows()[2].title:GetText():find("Ready to craft", 1, true) ~= nil, NS.WindowRows()[2].title:GetText())
+  CHECK("demo: a needed material's tooltip says DEMO", has(TOOLTIP(14256), "DEMO") and has(TOOLTIP(14256), "Demo Tailor"), table.concat(TOOLTIP(14256), " / "))
+  CHECK("demo: no mail needs for Standing Orders: Mail", #StandingOrdersProfessional:GetMailNeeds() == 0)
+  local alloc = NS.AllocFor("Sample Smith") or {}
+  CHECK("demo: your made-up bags cover Sample Smith's ore", alloc[10620] == 10, tostring(alloc[10620]))
+  CHECK("demo: guild and friends' lists show", #NS.SharedRequests() == 3, #NS.SharedRequests())
+  for i = 2, #NS.Demo.STEPS do CALL("demo: Next to step " .. i, SLASH, "demo next") end
+  CHECK("demo: reached the last step", NS.Demo.Step() == #NS.Demo.STEPS)
+  CALL("/sop demo back", SLASH, "demo back")
+  CHECK("demo: Back goes one step back", NS.Demo.Step() == #NS.Demo.STEPS - 1)
+  -- Things a player might do in the demo: all in memory.
+  CALL("/sop count 1 7", SLASH, "count 1 7")
+  NS.db.tooltips = false
+  CALL("/sop log verbose", SLASH, "log verbose")
+  CALL("/sop share", SLASH, "share")
+  CHECK("demo: Share now is refused", CHAT_HAS("Not in the demo"))
+  FIRE("BAG_UPDATE_DELAYED")
+  CALL("/sop demo off", SLASH, "demo off")
+  CHECK("demo: off, the saved data is back", not NS.demo and NS.db == realDB and StandingOrdersProfessionalDB == realDB)
+  CHECK("demo: nothing in the saved data changed", dump(realDB) == before)
+  CHECK("demo: the window title is plain again", StandingOrdersProfessionalWindow.TitleText:GetText():find("DEMO", 1, true) == nil)
+  CALL("/sop demo direct", SLASH, "demo direct")
+  CHECK("demo: a scenario's name jumps to its step", NS.demo and NS.Demo.STEPS[NS.Demo.Step()].key == "direct")
+  FIRE("MAIL_SHOW")
+  CHECK("demo: opening a mailbox ends it", not NS.demo and NS.db == realDB)
+  FIRE("MAIL_CLOSED")
+  CHECK("demo: still unchanged after the mailbox", dump(realDB) == before)
+end
