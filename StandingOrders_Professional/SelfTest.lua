@@ -26,7 +26,26 @@ local TESTS = {
     description = "Off by default on every build; dev and release builds are told apart (for Verbose); the level in use is valid." },
   { id = "demoguard", name = "Demo guard", category = "Setup", type = "auto",
     description = "While the demo is on, mailing, filling a letter or trade, crafting and sharing are all refused, and other addons get no mail needs." },
+  { id = "whatsnew", name = "What's new highlights", category = "Setup", type = "auto",
+    description = "The What's new table: versions newest first, each X.Y.Z, no line over 90 characters, none newer than this build." },
 }
+
+local function WhatsNewTable()
+  local details, ok, prev = {}, true, nil
+  local running = ns.RunningVersion()
+  for i, e in ipairs(ns.WhatsNew or {}) do
+    local valid = type(e.v) == "string" and e.v:match("^%d+%.%d+%.%d+$") ~= nil
+    local order = i == 1 or ns.VersionNewer(prev, e.v)
+    local short = true
+    for _, line in ipairs(e) do if #line > 90 then short = false end end
+    local fine = valid and order and short and #e > 0 and (i > 1 or not ns.VersionNewer(e.v, running))
+    ok = ok and fine
+    details[#details + 1] = Detail(tostring(e.v), fine and (#e .. " lines") or "bad entry", fine)
+    prev = e.v
+  end
+  ok = ok and #(ns.WhatsNew or {}) > 0
+  return { passed = ok, message = ok and ("Highlights up to " .. tostring(ns.WhatsNew[1].v)) or "The What's new table has a bad entry", details = details }
+end
 
 -- Each action with the demo on, quietly: the guard must refuse it before it does anything. (With no
 -- mailbox, trade or name, none of them could act anyway, so a broken guard can't send anything here.)
@@ -111,6 +130,7 @@ local function Result(id)
     return { passed = ok, message = "Level " .. level .. (ns.IsDevBuild() and " (dev build)" or " (release build)"), details = details }
   end
   if id == "demoguard" then return DemoGuard() end
+  if id == "whatsnew" then return WhatsNewTable() end
   return { passed = false, message = "Unknown test ID" }
 end
 

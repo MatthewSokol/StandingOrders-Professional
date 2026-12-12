@@ -615,6 +615,7 @@ pcall(f.RegisterEvent, f, "UNIT_SPELLCAST_SUCCEEDED")
 f:SetScript("OnEvent", function(_, event, arg1, _, arg3)
   if event == "ADDON_LOADED" and arg1 == ADDON then
     local existed = StandingOrdersProfessionalDB ~= nil
+    ns.freshInstall = not existed -- the Welcome popup (WhatsNew.lua)
     StandingOrdersProfessionalDB = StandingOrdersProfessionalDB or {}
     db = StandingOrdersProfessionalDB
     db.list = db.list or {}       -- entries (Core/Needs), each with realm and faction

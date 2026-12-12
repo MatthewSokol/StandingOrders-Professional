@@ -7,7 +7,7 @@
 --   upgrade    alt on a dev build with saved data from an earlier version
 LOG = {}
 -- upgrade: an alt on a dev build (a bare commit hash) whose earlier version defaulted to basic.
-ADDON_VERSION = SCENARIO == "upgrade" and "4af8592" or "1.0.0"
+ADDON_VERSION = SCENARIO == "upgrade" and "4af8592" or "1.1.0"
 local function log(s) LOG[#LOG + 1] = s end
 
 -- Events that exist on Forever (checked against other Forever addons). Registering anything else throws,
@@ -15,7 +15,8 @@ local function log(s) LOG[#LOG + 1] = s end
 KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true, MAIL_SHOW = true, MAIL_CLOSED = true, MAIL_FAILED = true,
   MAIL_SEND_SUCCESS = true, MAIL_INBOX_UPDATE = true, BAG_UPDATE_DELAYED = true, BANKFRAME_OPENED = true,
   PLAYERBANKSLOTS_CHANGED = true, TRADE_SKILL_SHOW = true, UNIT_SPELLCAST_SUCCEEDED = true, CHAT_MSG_ADDON = true,
-  GUILD_RANKS_UPDATE = true, MERCHANT_SHOW = true, TRADE_SHOW = true, TRADE_CLOSED = true, TRADE_ACCEPT_UPDATE = true, TRADE_PLAYER_ITEM_CHANGED = true, UI_INFO_MESSAGE = true }
+  GUILD_RANKS_UPDATE = true, MERCHANT_SHOW = true, TRADE_SHOW = true, TRADE_CLOSED = true, TRADE_ACCEPT_UPDATE = true, TRADE_PLAYER_ITEM_CHANGED = true, UI_INFO_MESSAGE = true,
+  PLAYER_ENTERING_WORLD = true, PLAYER_REGEN_ENABLED = true }
 
 local frames = {}
 local function stub(name)

@@ -65,7 +65,7 @@ if SCENARIO == "crafter" then
   CALL("/sop frobnicate", SLASH, "frobnicate")
   CHECK("help: unknown word is one line", #CHAT - n == 1 and CHAT_HAS("Unknown command 'frobnicate': /sop help lists them"))
   CALL("/sop test", SLASH, "test")
-  CHECK("selftest: in chat", CHAT_HAS("self%-tests: %d/%d passed"))
+  CHECK("selftest: in chat", CHAT_HAS("self%-tests: %d+/%d+ passed"))
   -- Chat logging: 1.0.0 is a release build, so off by default; routine lines show only at basic and up.
   CHECK("log: off by default, nothing saved, no upgrade on a fresh install", NS.ChatLevel() == "off" and StandingOrdersProfessionalDB.chatLog == nil and StandingOrdersProfessionalDB.chatLogUpgraded)
   CHECK("log: the routine craft line stayed out of chat at off", not CHAT_HAS("crafted one"))
@@ -384,7 +384,7 @@ end
 CHECK("api: GetMailNeeds", type(StandingOrdersProfessional:GetMailNeeds()) == "table")
 if SCENARIO == "mechanic" then
   CHECK("mechanic: registered", MECH.registered.StandingOrders_Professional ~= nil)
-  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 9)
+  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 10)
   local guard = NS.SelfTest.Run("demoguard")
   CHECK("demo: the guard refuses every action", guard.passed, guard.message)
   CHECK("demo: off again after the self-test", not NS.demo)
@@ -632,4 +632,30 @@ if SCENARIO == "alt" then
   CHECK("demo shots: tour panel hidden", not StandingOrdersProfessionalTour:IsShown())
   CALL("/sop demo off", SLASH, "demo off")
   CHECK("demo shots: off with the demo", not NS.demoShots)
+end
+
+-- Welcome and What's new popups (once per version; the tour button starts the demo).
+if SCENARIO == "alt" then
+  local db = StandingOrdersProfessionalDB
+  db.lastSeenVersion = "1.0.0"
+  NS.freshInstall = false
+  CALL("whatsnew: login check", NS.MaybeWhatsNew)
+  CHECK("whatsnew: shown after the upgrade", StandingOrdersProfessionalWhatsNew:IsShown() and StandingOrdersProfessionalWhatsNew.heading:GetText() == "What's new")
+  CHECK("whatsnew: lists 1.1.0", StandingOrdersProfessionalWhatsNew.body:GetText():find("1.1.0", 1, true) ~= nil)
+  CALL("whatsnew: Take the tour", StandingOrdersProfessionalWhatsNew.tour:GetScript("OnClick"))
+  CHECK("whatsnew: the tour starts at step 1, popup closed", NS.demo and NS.Demo.Step() == 1 and not StandingOrdersProfessionalWhatsNew:IsShown())
+  CHECK("whatsnew: closing saved lastSeenVersion in the real data", db.lastSeenVersion == NS.RunningVersion())
+  CALL("/sop demo off", SLASH, "demo off")
+  CALL("whatsnew: next login", NS.MaybeWhatsNew)
+  CHECK("whatsnew: once per version", not StandingOrdersProfessionalWhatsNew:IsShown())
+  NS.freshInstall, db.lastSeenVersion = true, nil
+  CALL("whatsnew: fresh install", NS.MaybeWhatsNew)
+  CHECK("whatsnew: Welcome on a fresh install", StandingOrdersProfessionalWhatsNew.heading:GetText():find("Welcome", 1, true) ~= nil)
+  CALL("whatsnew: Close", StandingOrdersProfessionalWhatsNew.close:GetScript("OnClick"))
+  CHECK("whatsnew: closed, seen", not StandingOrdersProfessionalWhatsNew:IsShown() and db.lastSeenVersion == NS.RunningVersion())
+  NS.freshInstall = false
+  CALL("/sop whatsnew", SLASH, "whatsnew")
+  CHECK("whatsnew: /sop whatsnew shows it again", StandingOrdersProfessionalWhatsNew:IsShown())
+  local t = NS.SelfTest.Run("whatsnew")
+  CHECK("whatsnew: self-test", t.passed, t.message)
 end
