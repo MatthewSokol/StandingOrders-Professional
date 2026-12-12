@@ -623,3 +623,13 @@ if SCENARIO == "alt" then
   FIRE("MAIL_CLOSED")
   CHECK("demo: still unchanged after the mailbox", dump(realDB) == before)
 end
+
+-- Screenshot mode (dev builds only): hides the DEMO marker and the tour panel.
+if SCENARIO == "alt" then
+  CALL("/sop demo", SLASH, "demo")
+  CALL("/sop demo shots", SLASH, "demo shots")
+  CHECK("demo shots: no DEMO marker in the title", NS.demo and StandingOrdersProfessionalWindow.TitleText:GetText():find("DEMO", 1, true) == nil)
+  CHECK("demo shots: tour panel hidden", not StandingOrdersProfessionalTour:IsShown())
+  CALL("/sop demo off", SLASH, "demo off")
+  CHECK("demo shots: off with the demo", not NS.demoShots)
+end

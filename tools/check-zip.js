@@ -36,6 +36,9 @@ try {
   walk(addon, "");
   const dev = all.filter((f) => /^(Tests|tools|docs|dist|\.devroutine)\//.test(f) || /\.(ps1|md|js|json)$/i.test(f) || /^\./.test(f));
   if (dev.length) problems.push("dev files: " + dev.join(", "));
+  // The demo's screenshot mode hides the DEMO marker: dev builds only, never in a zip.
+  if (all.includes("DemoShots.lua")) problems.push("DemoShots.lua shipped (the demo's dev-only screenshot mode)");
+  if (/do-not-package/.test(toc)) problems.push("the .toc still has its #@do-not-package@ block");
   console.log(`${zip}: ${all.length} files, version ${version}`);
 } catch (e) {
   problems.push(e.message);

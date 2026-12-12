@@ -49,8 +49,9 @@ $zipPath = Join-Path $dist "StandingOrders_Professional-$version.zip"
 if (Test-Path $zipPath) { Remove-Item $zipPath -Force }
 
 # Tests\ holds the offline specs (Mechanic's sandbox.test): players don't need them. LICENSE.txt is
-# already in the addon folder.
-$files = @(Get-ChildItem $src -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/]Tests[\\/]' } | ForEach-Object {
+# already in the addon folder. DemoShots.lua is the demo's dev-only screenshot mode: never shipped (its
+# #@do-not-package@ block comes out of the .toc below, as the packager does).
+$files = @(Get-ChildItem $src -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/]Tests[\\/]' -and $_.Name -ne 'DemoShots.lua' } | ForEach-Object {
     @{ Path = $_.FullName; Entry = "StandingOrders_Professional/" + $_.FullName.Substring($src.Length + 1).Replace('\', '/') }
 })
 
@@ -64,7 +65,8 @@ try {
         $in = [System.IO.File]::OpenRead($f.Path)
         try {
             if ($f.Path -like '*.toc') {
-                $bytes = [Text.Encoding]::UTF8.GetBytes([IO.File]::ReadAllText($f.Path).Replace('@project-version@', $tocVersion))
+                $toc = [regex]::Replace([IO.File]::ReadAllText($f.Path), '(?ms)^#@do-not-package@.*?^#@end-do-not-package@\r?\n', '')
+                $bytes = [Text.Encoding]::UTF8.GetBytes($toc.Replace('@project-version@', $tocVersion))
                 $out.Write($bytes, 0, $bytes.Length)
             } else { $in.CopyTo($out) }
         } finally { $in.Dispose(); $out.Dispose() }
