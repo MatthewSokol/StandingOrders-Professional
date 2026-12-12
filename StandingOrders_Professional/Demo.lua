@@ -184,7 +184,7 @@ end
 local function MakePanel()
   panel = CreateFrame("Frame", "StandingOrdersProfessionalTour", UIParent, "BasicFrameTemplateWithInset")
   panel:SetSize(340, 86)
-  panel:SetPoint("TOP", 0, -90)
+  panel:SetPoint("BOTTOM", 0, 150) -- above the action bars, like the other mods' tour panels
   panel:SetFrameStrata("DIALOG")
   panel:SetMovable(true)
   panel:EnableMouse(true)
