@@ -1,5 +1,5 @@
 -- The demo tour (/sop demo): made-up crafting lists in the real frames, one step per feature, with a
--- small tour panel (Back, Next, End tour). Started only by the player. While it runs:
+-- tour panel beside the frame each step shows (its lines, Back, Next, End tour). Started only by the player. While it runs:
 --   * the saved data is swapped for an in-memory copy with made-up lists (ns.UseDB), so nothing is saved;
 --   * ns.DemoBlocked refuses every action (mail, trade, craft, sharing), and frames say DEMO;
 --   * opening a mailbox or a trade ends it, so what you can act on is always real.
@@ -167,46 +167,70 @@ local STEPS = {
 }
 Demo.STEPS = STEPS
 
+-- The frame a step shows: the tour panel sits beside its right edge and moves with it.
+local function StepFrame(s)
+  local list = s.key == "options" and { SettingsPanel, InterfaceOptionsFrame, StandingOrdersProfessionalOptions }
+    or { StandingOrdersProfessionalWindow }
+  for _, f in ipairs(list) do if f and f:IsShown() then return f end end
+end
+
+local function Place(s)
+  local f = StepFrame(s)
+  panel:ClearAllPoints()
+  if f then panel:SetPoint("TOPLEFT", f, "TOPRIGHT", 8, 0) else panel:SetPoint("TOP", UIParent, "TOP", 0, -120) end
+end
+
 local function Show(i)
   step = i
   local s = STEPS[i]
+  s.run()
   if panel then
-    panel.step:SetText(("Step %d/%d: %s"):format(i, #STEPS, s.title))
+    panel.count:SetText(("%d/%d"):format(i, #STEPS))
+    panel.step:SetText(s.title)
+    panel.body:SetText(table.concat(s.lines, "\n\n"))
+    panel:SetHeight(math.max(140, (panel.body:GetStringHeight() or 0) + 104))
     panel.back:SetEnabled(i > 1)
     panel.next:SetText(i == #STEPS and "Finish" or "Next")
+    Place(s)
     if ns.demoShots then panel:Hide() else panel:Show() end
   end
-  s.run()
   ns.Print("|cffffd200Tour %d/%d: %s|r", i, #STEPS, s.title)
   for _, line in ipairs(s.lines) do print("  " .. line) end
 end
 
 local function MakePanel()
   panel = CreateFrame("Frame", "StandingOrdersProfessionalTour", UIParent, "BasicFrameTemplateWithInset")
-  panel:SetSize(340, 86)
-  panel:SetPoint("BOTTOM", 0, 150) -- above the action bars, like the other mods' tour panels
+  panel:SetSize(330, 160)
+  panel:SetPoint("TOP", UIParent, "TOP", 0, -120)
   panel:SetFrameStrata("DIALOG")
+  panel:SetClampedToScreen(true)
   panel:SetMovable(true)
   panel:EnableMouse(true)
-  panel:RegisterForDrag("LeftButton")
+  panel:RegisterForDrag("LeftButton") -- drag it anywhere; the next step puts it beside its frame again
   panel:SetScript("OnDragStart", panel.StartMoving)
   panel:SetScript("OnDragStop", panel.StopMovingOrSizing)
-  panel.TitleText:SetText("Standing Orders: Professional  |cffff4040DEMO|r")
+  panel.TitleText:SetText("Professional tour  |cffff4040DEMO|r")
   local close = rawget(panel, "CloseButton") -- the template's X ends the tour too
   if type(close) == "table" then close:SetScript("OnClick", function() Demo.Stop() end) end
-  panel.step = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-  panel.step:SetPoint("TOP", 0, -32)
+  panel.step = panel:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+  panel.step:SetPoint("TOPLEFT", 14, -32)
+  panel.count = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  panel.count:SetPoint("TOPRIGHT", -14, -33)
+  panel.body = panel:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+  panel.body:SetPoint("TOPLEFT", 14, -52)
+  panel.body:SetWidth(302)
+  panel.body:SetJustifyH("LEFT")
   local function B(label, x, fn)
     local b = CreateFrame("Button", nil, panel, "UIPanelButtonTemplate")
     b:SetSize(96, 22)
-    b:SetPoint("BOTTOM", x, 10)
+    b:SetPoint("BOTTOM", x, 12)
     b:SetText(label)
     b:SetScript("OnClick", fn)
     return b
   end
-  panel.back = B("Back", -104, function() Demo.Back() end)
+  panel.back = B("Back", -102, function() Demo.Back() end)
   panel.next = B("Next", 0, function() Demo.Next() end)
-  panel["end"] = B("End tour", 104, function() Demo.Stop() end)
+  panel["end"] = B("End tour", 102, function() Demo.Stop() end)
 end
 
 function Demo.Tour(key)

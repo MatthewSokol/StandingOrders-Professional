@@ -594,6 +594,7 @@ if SCENARIO == "alt" then
   CHECK("demo: on, with made-up data in place of the saved data", NS.demo and NS.db ~= realDB)
   CHECK("demo: the window says DEMO", StandingOrdersProfessionalWindow.TitleText:GetText():find("DEMO", 1, true) ~= nil)
   CHECK("demo: the tour panel shows step 1", StandingOrdersProfessionalTour:IsShown() and NS.Demo.Step() == 1)
+  CHECK("demo: the panel holds the step's lines and count", StandingOrdersProfessionalTour.body:GetText():find("requests window", 1, true) ~= nil and StandingOrdersProfessionalTour.count:GetText() == "1/9")
   CHECK("demo: Your requests shows the made-up list", NS.WindowRows()[1].title:GetText():find("Runecloth Bag", 1, true) ~= nil, NS.WindowRows()[1].title:GetText())
   CHECK("demo: the direct request is ready to craft", NS.WindowRows()[2].title:GetText():find("Ready to craft", 1, true) ~= nil, NS.WindowRows()[2].title:GetText())
   CHECK("demo: a needed material's tooltip says DEMO", has(TOOLTIP(14256), "DEMO") and has(TOOLTIP(14256), "Demo Tailor"), table.concat(TOOLTIP(14256), " / "))
