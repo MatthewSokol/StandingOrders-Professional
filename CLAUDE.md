@@ -19,6 +19,23 @@ Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill (`pipeline
 - `Marks.lua`: tooltip line (`TooltipDataProcessor`) and Blizzard bag-slot marks (kept in a weak table, no fields on Blizzard frames).
 - `Mail.lua`: the one-click letter and the crafter's inbox scan. `SelfTest.lua` and `Mechanic.lua` follow the siblings.
 
+## Demo
+
+`/sop demo` (`Demo.lua`): made-up lists in the real frames, an in-memory copy of the saved data (`ns.UseDB`), and `ns.DemoBlocked()` as the first line of every action (mail, fill letter, fill trade, Craft, sharing). Opening a mailbox or a trade ends it. `DemoShots.lua` (`/sop demo shots`) is dev-only: a `#@do-not-package@` TOC block, left out by `release.ps1` and `.pkgmeta`, refused by `check-zip.js`. Welcome / What's new: `WhatsNew.lua` (add a version's highlights when its candidate is made).
+
+| Step | What it shows | Screenshot |
+| --- | --- | --- |
+| `list` | Your requests: three recipes, Runecloth Bag asking for Runecloth (sub-craft) | window-your-requests.png |
+| `direct` | Mooncloth for Sample Customer, Ready to craft | |
+| `ore` | Transmute: Arcanite with "or Thorium Ore", Rune Thread (vendor) | |
+| `alts` | Alts tab: Demo Tailor (part covered), Sample Smith (covered) | window-alts.png |
+| `tooltip` | Felcloth tooltip: crafting list line, Demo Tailor, Sample Crafter (shared) | tooltip.png |
+| `mail` | explained only (a mailbox ends the demo) | |
+| `others` | Others tab: Direct, Guild and Friend badges | |
+| `options` | the Options page (demo copy) | options.png |
+| `start` | how to start for real | |
+| `empty`, `long` | extra: an empty list; a very long name and count 999 | |
+
 ## Public API (used by Standing Orders: Mail; don't change without updating it)
 
 - `StandingOrdersProfessional:GetMailNeeds()`: `{ { to, id, count } }` this character should mail to your own crafters (this ruleset and faction).

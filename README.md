@@ -11,6 +11,8 @@ their materials the crafter still lacks and mail exactly that, one click per let
 > on their Felcloth, and at a mailbox one click sends exactly the next 8 Felcloth and 6 Runecloth to
 > the tailor.
 
+New here? Type `/sop demo` for a two-minute tour of every feature, with made-up crafting lists (nothing is mailed or saved).
+
 ## What makes this crafting list different
 
 - **Your alts know what's wanted, and by whom.** Every needed material gets a tooltip line naming the crafter,
@@ -159,6 +161,8 @@ Nothing is ever traded or mailed to anyone without your click.
 | `/sop move <n> <position>` | reorder your own list (its order is its priority) |
 | `/sop done <n>`, `/sop paid <n>` | one of entry n is done without a craft; a direct request was paid another way (both also buttons on the window's rows) |
 | `/sop request <n> <player>` | make entry n a direct request for that player (`none` to undo) |
+| `/sop demo` (`next`, `back`, `off`, `list`, or a step's name) | a two-minute tour of every feature with made-up lists; the windows say DEMO, and nothing is mailed, traded, crafted, shared or saved |
+| `/sop whatsnew` | what's new in this version, with a button for the tour |
 | `/sop help` (or `?`) | every command, one line each |
 | `/sop status`, `/sop test`, `/sop debug` | status, self-tests, verbose logging on (and back to your level) |
 
