@@ -77,6 +77,26 @@ end
 function ns.Debug(msg, ...) ns.Log("verbose", msg, ...) end
 
 ---------------------------------------------------------------------------------------------------
+-- Demo mode (Demo.lua): made-up data in the real frames. ns.UseDB swaps the saved data for an in-memory
+-- copy, so nothing done in the demo is saved. ns.DemoBlocked is the one guard where every action starts
+-- (mail, trade, craft, sharing): while the demo is on it refuses, so no button, key or macro gets past it.
+
+function ns.DemoBlocked(quiet)
+  if not ns.demo then return false end
+  ns.demoRefused = (ns.demoRefused or 0) + 1
+  if not (quiet or ns.demoQuiet) then Print("Not in the demo: nothing is mailed, traded, crafted or shared. /sop demo off ends it.") end
+  return true
+end
+-- The DEMO marker for titles and tooltips (screenshot mode, a dev-only file, hides it).
+function ns.DemoTag() return (ns.demo and not ns.demoShots) and "  |cffff4040DEMO|r" or "" end
+function ns.UseDB(t)
+  local old = db
+  db, ns.db = t, t
+  if ns.Invalidate then ns.Invalidate() end
+  return old
+end
+
+---------------------------------------------------------------------------------------------------
 -- Characters. Forever names have a surname ("Bob Smith"), and mail needs the full name.
 
 local SURNAMES = (function()
@@ -298,7 +318,7 @@ end
 -- should mail, as { { to = crafter, id = itemID, count = n } }. Read-only.
 function SOP:GetMailNeeds()
   local out = {}
-  if not db then return out end
+  if not db or ns.demo then return out end -- the demo's crafters are made up: nothing to mail them
   for crafter, items in pairs(ns.AllNeeds()) do
     if crafter ~= me then
       for id, n in pairs(ns.AllocFor and ns.AllocFor(crafter) or Needs.Wanted(items, true)) do out[#out + 1] = { to = crafter, id = id, count = n } end

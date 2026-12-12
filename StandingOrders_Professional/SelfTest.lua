@@ -24,7 +24,31 @@ local TESTS = {
     description = "The dropdown API the settings window uses exists on this client." },
   { id = "chatlog", name = "Chat logging", category = "Setup", type = "auto",
     description = "Off by default on every build; dev and release builds are told apart (for Verbose); the level in use is valid." },
+  { id = "demoguard", name = "Demo guard", category = "Setup", type = "auto",
+    description = "While the demo is on, mailing, filling a letter or trade, crafting and sharing are all refused, and other addons get no mail needs." },
 }
+
+-- Each action with the demo on, quietly: the guard must refuse it before it does anything. (With no
+-- mailbox, trade or name, none of them could act anyway, so a broken guard can't send anything here.)
+local function DemoGuard()
+  local was, wasQuiet, before = ns.demo, ns.demoQuiet, ns.demoRefused or 0
+  ns.demo, ns.demoQuiet = true, true
+  local actions = { { "mail", ns.SendNext }, { "fill letter", ns.FillSharedLetter }, { "fill trade", ns.FillTrade },
+    { "craft", function() ns.CraftRow({ index = 0 }) end }, { "push", function() ns.PushTo("") end } }
+  local details, ok = {}, true
+  for _, a in ipairs(actions) do
+    local n = ns.demoRefused or 0
+    pcall(a[2])
+    local refused = (ns.demoRefused or 0) == n + 1
+    ok = ok and refused
+    details[#details + 1] = Detail(a[1], refused and "refused" or "NOT refused", refused)
+  end
+  local api = #ns.SOP:GetMailNeeds() == 0 and #ns.SOP:GetSharedMailNeeds() == 0
+  ok = ok and api
+  details[#details + 1] = Detail("mail needs for other addons", api and "none" or "some", api)
+  ns.demo, ns.demoQuiet, ns.demoRefused = was, wasQuiet, before
+  return { passed = ok, message = ok and "Every action refused in the demo" or "An action got past the demo guard", details = details }
+end
 
 local function Check(names, where)
   local details, ok = {}, true
@@ -86,6 +110,7 @@ local function Result(id)
     details[#details + 1] = Detail("level in use", level, ns.LOG_LEVELS[level] ~= nil)
     return { passed = ok, message = "Level " .. level .. (ns.IsDevBuild() and " (dev build)" or " (release build)"), details = details }
   end
+  if id == "demoguard" then return DemoGuard() end
   return { passed = false, message = "Unknown test ID" }
 end
 

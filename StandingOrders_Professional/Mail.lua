@@ -106,6 +106,7 @@ end
 
 -- The click: attach and send one letter, all inside this one press.
 function ns.SendNext()
+  if ns.DemoBlocked() then return end
   local problem = NotReady()
   if problem then return ns.Err(problem) end
   local crafter, plan, sent = ns.NextLetter()
@@ -130,6 +131,7 @@ function ns.NextSharedLetter() return NextFor(false) end
 -- The fill button: attaches what a guild member's or friend's crafter needs and fills in the letter.
 -- It never sends: you check the letter and click Send.
 function ns.FillSharedLetter()
+  if ns.DemoBlocked() then return end
   local problem = NotReady()
   if problem then return ns.Err(problem) end
   local crafter, plan = ns.NextSharedLetter()
@@ -301,7 +303,7 @@ function ns.SOP:LetterSubject()
 end
 function ns.SOP:GetSharedMailNeeds()
   local out = {}
-  if not ns.db then return out end
+  if not ns.db or ns.demo then return out end
   for crafter in pairs(ns.RemoteNeeds()) do
     for id, n in pairs(ns.AllocFor(crafter) or {}) do out[#out + 1] = { to = crafter, id = id, count = n, shared = true } end
   end

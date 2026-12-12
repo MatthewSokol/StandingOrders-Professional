@@ -132,6 +132,7 @@ local function Data() if tab == "mine" then return MineData() end return HelpDat
 
 local function Refresh()
   if not (frame and frame:IsShown()) then return end
+  frame.TitleText:SetText(ns.NAME .. ns.DemoTag())
   local list = Tabs()
   local known = false
   for _, t in ipairs(list) do if t[1] == tab then known = true end end
@@ -212,6 +213,7 @@ local function Move(from, to)
 end
 
 local function Craft(row, all)
+  if ns.DemoBlocked() then return end
   local d = data[row.index]
   local c = d and d.craft
   if not c then return end
@@ -220,6 +222,7 @@ local function Craft(row, all)
   C_TradeSkillUI.CraftRecipe(c.recipeID, all and c.count or 1) -- one click, like the profession window's Create / Create All
   ns.Journal("acc-craft-button", true, all and "all" or "one")
 end
+ns.CraftRow = Craft -- for the demo guard's self-test
 
 ---------------------------------------------------------------------------------------------------
 -- Building it

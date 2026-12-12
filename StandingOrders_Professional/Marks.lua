@@ -49,6 +49,7 @@ end
 
 local function AddLines(tip, id)
   if ns.db and ns.db.tooltips == false then return end
+  if ns.DemoTag() ~= "" and #Lines(id) > 0 then tip:AddLine(ns.NAME .. ": DEMO, made-up lists", 1, 0.25, 0.25) end
   for _, l in ipairs(Lines(id)) do
     if l.mine then
       tip:AddLine(("Crafting list: %d for %s (%d still to come)"):format(l.need, l.recipe, l.remaining), 0.6, 0.8, 1)

@@ -53,6 +53,7 @@ end
 
 -- The click: fill the free trade slots. Never accepts the trade.
 function ns.FillTrade()
+  if ns.DemoBlocked() then return end
   if not partner then return ns.Err("Open a trade with the crafter first.") end
   local plan, sent = Plan()
   if not plan or #plan == 0 then return ns.Print("Nothing in your bags that %s still needs (or no free trade slots).", partner) end

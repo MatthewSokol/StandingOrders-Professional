@@ -384,7 +384,10 @@ end
 CHECK("api: GetMailNeeds", type(StandingOrdersProfessional:GetMailNeeds()) == "table")
 if SCENARIO == "mechanic" then
   CHECK("mechanic: registered", MECH.registered.StandingOrders_Professional ~= nil)
-  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 8)
+  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 9)
+  local guard = NS.SelfTest.Run("demoguard")
+  CHECK("demo: the guard refuses every action", guard.passed, guard.message)
+  CHECK("demo: off again after the self-test", not NS.demo)
 end
 
 -- Lists shared by guild members and friends (the alt scenario).

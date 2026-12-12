@@ -77,6 +77,7 @@ local function Pump()
 end
 
 local function Queue(msgs, channel, target)
+  if ns.DemoBlocked(true) then return end -- nothing other players can see while the demo is on
   for _, msg in ipairs(msgs) do queue[#queue + 1] = { msg = msg, channel = channel, target = target } end
   if not pumping and #queue > 0 then pumping = true; C_Timer.After(0, Pump) end
 end
@@ -133,6 +134,7 @@ end
 
 -- Pushes our list to one player now (they keep it if we're their guild member or friend).
 function ns.PushTo(name)
+  if ns.DemoBlocked() then return end
   name = Names.Clean(name)
   if not name then return ns.Err("/sop push <character> sends your list to one guild member or friend.") end
   Queue(Encoded(), "WHISPER", name)
@@ -298,6 +300,7 @@ end
 -- /sop share (and /sop sync): send our list now and ask for theirs.
 local function ShareCommand(rest)
   if rest ~= "" then return ns.COMMANDS.sharing(rest) end -- "/sop share guild on" still changes the setting
+  if ns.DemoBlocked() then return end
   local n = ns.ShareNow(); AskForLists()
   ns.Print(n > 0 and "Sent your crafting list to your guild and friends, and asked for theirs."
     or "Sharing is off, so nothing was sent: /sop sharing guild on, or /sop sharing friends on.")

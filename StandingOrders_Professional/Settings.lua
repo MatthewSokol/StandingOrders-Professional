@@ -203,6 +203,7 @@ end
 
 function ns.RefreshSettings()
   if not panel then return end
+  panel.title:SetText(ns.NAME .. ns.DemoTag())
   for _, r in ipairs(rows) do r.refresh() end
   panel.count:SetText(("%d recipes on the crafting list here. /sop lists them."):format(#ns.Entries()))
   advCheck:SetChecked(ns.db.advanced and true or false)
@@ -215,13 +216,13 @@ end
 
 local function Run(which)
   pass, pendingHeader = which, nil
-  local db = ns.db
   B.Header("General")
   B.Choice("StandingOrdersProfessionalLogDropDown", "Chat logging", 120, LogChoices, ns.ChatLevel, ns.SetChatLevel)
+  -- ns.db at call time: during the demo it's the demo's in-memory copy.
   B.Check("Tooltip lines", "Show what the crafting list needs on item tooltips (works in every bag addon).",
-    function() return db.tooltips ~= false end, function(on) db.tooltips = on end)
+    function() return ns.db.tooltips ~= false end, function(on) ns.db.tooltips = on end)
   B.Check("Mark bag slots", "Show a small mailbox mark on Blizzard's bag slots that hold materials another character needs.",
-    function() return db.bagMarks ~= false end, function(on) db.bagMarks = on end, { advanced = true, default = true })
+    function() return ns.db.bagMarks ~= false end, function(on) ns.db.bagMarks = on end, { advanced = true, default = true })
   for _, build in ipairs(extra) do build(B) end
 end
 
@@ -243,6 +244,7 @@ local function Build()
   local title = content:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
   title:SetPoint("LEFT", logo, "RIGHT", 10, 0)
   title:SetText(ns.NAME)
+  panel.title = title
   y = y - 52
   panel.count = B.Note("")
   Run("simple")
