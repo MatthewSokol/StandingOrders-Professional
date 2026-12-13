@@ -6,6 +6,9 @@
 - **Demo tour:** `/sop demo` walks you through every feature with made-up crafting lists in the real windows, step by step (Back, Next, End tour). Nothing is mailed, traded, crafted, shared or saved while it runs, and the windows say DEMO.
 - **Welcome and What's new:** a small popup once after a fresh install or an update, with the highlights since the version you last saw and a Take the tour button. `/sop whatsnew` shows it again.
 
+### Fixed
+- The requests window showed "item 14047" instead of a material's name when the game hadn't loaded that item yet; it now asks for the name and redraws when it arrives.
+
 ## [1.0.0] - 2026-12-10
 
 ### Changed

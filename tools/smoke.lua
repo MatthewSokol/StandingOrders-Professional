@@ -660,3 +660,15 @@ if SCENARIO == "alt" then
   local t = NS.SelfTest.Run("whatsnew")
   CHECK("whatsnew: self-test", t.passed, t.message)
 end
+
+-- An item the client hasn't cached: its id until the name arrives, then a redraw with the name.
+if SCENARIO == "crafter" then
+  local before = ITEM_REQUESTS or 0
+  CHECK("item names: an uncached item falls back to its id", NS.ItemName(77777) == "item 77777", NS.ItemName(77777))
+  CHECK("item names: its data is requested once", (ITEM_REQUESTS or 0) == before + 1, tostring(ITEM_REQUESTS))
+  ITEMS[77777] = "Test Cloth"
+  FIRE("GET_ITEM_INFO_RECEIVED", 77777, true)
+  CHECK("item names: the arrival clears the wait", NS.itemWait[77777] == nil)
+  RUNTIMERS()
+  CHECK("item names: the name shows once it arrives", NS.ItemName(77777) == "Test Cloth")
+end

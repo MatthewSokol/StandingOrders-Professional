@@ -12,7 +12,7 @@ local function log(s) LOG[#LOG + 1] = s end
 
 -- Events that exist on Forever (checked against other Forever addons). Registering anything else throws,
 -- like the real client, which stops the rest of the file loading.
-KNOWN_EVENTS = { ADDON_LOADED = true, PLAYER_LOGIN = true, MAIL_SHOW = true, MAIL_CLOSED = true, MAIL_FAILED = true,
+KNOWN_EVENTS = { ADDON_LOADED = true, GET_ITEM_INFO_RECEIVED = true, PLAYER_LOGIN = true, MAIL_SHOW = true, MAIL_CLOSED = true, MAIL_FAILED = true,
   MAIL_SEND_SUCCESS = true, MAIL_INBOX_UPDATE = true, BAG_UPDATE_DELAYED = true, BANKFRAME_OPENED = true,
   PLAYERBANKSLOTS_CHANGED = true, TRADE_SKILL_SHOW = true, UNIT_SPELLCAST_SUCCEEDED = true, CHAT_MSG_ADDON = true,
   GUILD_RANKS_UPDATE = true, MERCHANT_SHOW = true, TRADE_SHOW = true, TRADE_CLOSED = true, TRADE_ACCEPT_UPDATE = true, TRADE_PLAYER_ITEM_CHANGED = true, UI_INFO_MESSAGE = true,
@@ -256,6 +256,7 @@ end
 C_Item = {
   GetItemCount = function(id, bank) return bagCount(id) + (bank and (BANK[id] or 0) or 0) end,
   GetItemNameByID = function(id) return ITEMS[id] end,
+  RequestLoadItemDataByID = function(id) ITEM_REQUESTS = (ITEM_REQUESTS or 0) + 1 end,
   GetItemInfoInstant = function(id) if TRADE_GOODS[id] then return id, nil, nil, nil, nil, 7, 0 end end,
 }
 -- Trade goods (item class 7) and a merchant: MERCHANT = { { id, price, quantity, available } } (-1 = unlimited).

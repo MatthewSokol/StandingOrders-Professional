@@ -412,8 +412,17 @@ end
 ---------------------------------------------------------------------------------------------------
 -- Slash commands: /sop
 
+-- An item the client hasn't cached yet has no name: ask for it, and redraw the window once it arrives
+-- (GET_ITEM_INFO_RECEIVED, Window.lua), so "item 14047" turns into Runecloth.
+ns.itemWait = {}
 local function ItemName(id, fallback)
-  return (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)) or (GetItemInfo and GetItemInfo(id)) or fallback or ("item " .. id)
+  local n = (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(id)) or (GetItemInfo and GetItemInfo(id))
+  if n then return n end
+  if id and not ns.itemWait[id] and C_Item and C_Item.RequestLoadItemDataByID then
+    ns.itemWait[id] = true
+    pcall(C_Item.RequestLoadItemDataByID, id)
+  end
+  return fallback or ("item " .. tostring(id))
 end
 ns.ItemName = ItemName
 

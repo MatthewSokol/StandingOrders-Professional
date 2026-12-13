@@ -559,7 +559,16 @@ end)
 
 local f = CreateFrame("Frame")
 f:RegisterEvent("BAG_UPDATE_DELAYED")
-f:SetScript("OnEvent", function() Refresh() end)
+pcall(f.RegisterEvent, f, "GET_ITEM_INFO_RECEIVED")
+local redraw = false
+f:SetScript("OnEvent", function(_, event, id)
+  if event ~= "GET_ITEM_INFO_RECEIVED" then return Refresh() end
+  if not (id and ns.itemWait[id]) then return end
+  ns.itemWait[id] = nil
+  if redraw then return end -- one redraw for a burst of names
+  redraw = true
+  C_Timer.After(0.2, function() redraw = false; Refresh() end)
+end)
 
 function ns.WindowRows() return rows end -- for the smoke test
 function ns.WindowTab() return tab end
