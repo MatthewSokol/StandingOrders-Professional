@@ -672,3 +672,12 @@ if SCENARIO == "crafter" then
   RUNTIMERS()
   CHECK("item names: the name shows once it arrives", NS.ItemName(77777) == "Test Cloth")
 end
+
+-- A material in the reagent bag (bag 5) can be mailed too.
+if SCENARIO == "crafter" then
+  BAGS[5] = { [1] = { itemID = 77778, stackCount = 3 } }
+  local found = 0
+  for _, s in ipairs(NS.Stacks({ [77778] = true })) do if s.bag == 5 then found = found + s.count end end
+  CHECK("reagent bag: its stacks can be sent", found == 3, tostring(found))
+  BAGS[5] = nil
+end

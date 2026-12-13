@@ -172,6 +172,7 @@ end
 function GetMoney() return 100000 end
 ATTACHMENTS_MAX_SEND = 12
 NUM_BAG_SLOTS = 4
+NUM_TOTAL_EQUIPPED_BAG_SLOTS = 5 -- the reagent bag
 
 -- Character: Forever names have surnames.
 function UnitName(u)

@@ -8,6 +8,7 @@
 
 ### Fixed
 - The requests window showed "item 14047" instead of a material's name when the game hadn't loaded that item yet; it now asks for the name and redraws when it arrives.
+- Materials in the reagent bag weren't offered for mailing (the mail and fill buttons, and Standing Orders: Mail's list) though they were counted; the reagent bag is now read too.
 
 ## [1.0.0] - 2026-12-10
 

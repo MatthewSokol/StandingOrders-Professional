@@ -22,10 +22,11 @@ local function Protected(id)
   return ok and level and level >= (CUS.LEVELS.CONFIRM or 3)
 end
 
--- Stacks in the bags that could go: not soulbound, not locked, not protected by Custodian.
+-- Stacks in the bags that could go: not soulbound, not locked, not protected by Custodian. The reagent bag
+-- (bag 5, where the client has one) counts too: C_Item.GetItemCount sees it, so what we send must as well.
 local function Stacks(want)
   local out = {}
-  for bag = 0, NUM_BAG_SLOTS or 4 do
+  for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or 4 do
     for slot = 1, (C.GetContainerNumSlots(bag) or 0) do
       local info = C.GetContainerItemInfo(bag, slot)
       if info and want[info.itemID] and not info.isBound and not info.isLocked and not Protected(info.itemID) then
