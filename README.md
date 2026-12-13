@@ -64,6 +64,9 @@ New here? Type `/sop demo` for a two-minute tour of every feature, with made-up 
 ![The Options page, advanced](docs/screenshots/options-advanced.png)
 *The rest behind Show advanced options: who you help first, guild leader ranks, vendor materials.*
 
+![The What's new popup with its Take the tour button](docs/screenshots/whats-new.png)
+*After an update, what's new since the version you last played, and a button for the two-minute tour.*
+
 ## Direct requests
 
 Crafting something for someone who brings the materials? Target them and **Shift-click** Crafting list (or
