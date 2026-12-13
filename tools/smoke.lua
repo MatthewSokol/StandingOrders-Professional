@@ -384,7 +384,7 @@ end
 CHECK("api: GetMailNeeds", type(StandingOrdersProfessional:GetMailNeeds()) == "table")
 if SCENARIO == "mechanic" then
   CHECK("mechanic: registered", MECH.registered.StandingOrders_Professional ~= nil)
-  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 10)
+  CHECK("mechanic: tests", MECH.registered.StandingOrders_Professional and #MECH.registered.StandingOrders_Professional.tests.getAll() == 11)
   local guard = NS.SelfTest.Run("demoguard")
   CHECK("demo: the guard refuses every action", guard.passed, guard.message)
   CHECK("demo: off again after the self-test", not NS.demo)
@@ -590,6 +590,8 @@ if SCENARIO == "alt" then
   end
   local realDB = StandingOrdersProfessionalDB
   local before = dump(realDB)
+  local itemTip = false -- the demo never puts a real item in a tooltip: other addons would add real data
+  for _, k in ipairs({ "SetItemByID", "SetHyperlink", "SetBagItem" }) do rawset(GameTooltip, k, function() itemTip = true end) end
   CALL("/sop demo", SLASH, "demo")
   CHECK("demo: on, with made-up data in place of the saved data", NS.demo and NS.db ~= realDB)
   CHECK("demo: the window says DEMO", StandingOrdersProfessionalWindow.TitleText:GetText():find("DEMO", 1, true) ~= nil)
@@ -604,6 +606,7 @@ if SCENARIO == "alt" then
   CHECK("demo: guild and friends' lists show", #NS.SharedRequests() == 3, #NS.SharedRequests())
   for i = 2, #NS.Demo.STEPS do CALL("demo: Next to step " .. i, SLASH, "demo next") end
   CHECK("demo: reached the last step", NS.Demo.Step() == #NS.Demo.STEPS)
+  CHECK("demo: no step put a real item in a tooltip", not itemTip)
   CALL("/sop demo back", SLASH, "demo back")
   CHECK("demo: Back goes one step back", NS.Demo.Step() == #NS.Demo.STEPS - 1)
   -- Things a player might do in the demo: all in memory.
@@ -619,6 +622,8 @@ if SCENARIO == "alt" then
   CHECK("demo: the window title is plain again", StandingOrdersProfessionalWindow.TitleText:GetText():find("DEMO", 1, true) == nil)
   CALL("/sop demo direct", SLASH, "demo direct")
   CHECK("demo: a scenario's name jumps to its step", NS.demo and NS.Demo.STEPS[NS.Demo.Step()].key == "direct")
+  CALL("/sop demo advanced", SLASH, "demo advanced")
+  CHECK("demo: the advanced scenario shows advanced options in the demo copy", NS.demo and NS.db.advanced == true and not realDB.advanced)
   FIRE("MAIL_SHOW")
   CHECK("demo: opening a mailbox ends it", not NS.demo and NS.db == realDB)
   FIRE("MAIL_CLOSED")

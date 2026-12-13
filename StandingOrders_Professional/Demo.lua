@@ -127,11 +127,21 @@ ns.DemoStop = Demo.Stop
 ---------------------------------------------------------------------------------------------------
 -- The tour: one step per feature, in the README's order.
 
+-- The tooltip step's tooltip, built line by line: an item tooltip (SetItemByID and the like) would let
+-- other addons add the player's real data to it. The item is real game data (name, icon, quality); the
+-- lines are this addon's, from the made-up lists. tip: GameTooltip, or the self-test's own tooltip.
+function Demo.BuildTip(tip, id, owner)
+  tip:SetOwner(owner or UIParent, owner and "ANCHOR_BOTTOM" or "ANCHOR_NONE")
+  local q = (C_Item and C_Item.GetItemQualityByID and C_Item.GetItemQualityByID(id)) or 1
+  local c = ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q] or { r = 1, g = 1, b = 1 }
+  local icon = (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(id)) or 134400
+  tip:SetText(("|T%s:16:16|t %s"):format(tostring(icon), ns.ItemName(id, "Felcloth")), c.r, c.g, c.b)
+  if ns.AddMarkLines then ns.AddMarkLines(tip, id) end
+  tip:Show()
+end
+
 local function Tip(id)
-  if not panel then return end
-  GameTooltip:SetOwner(panel, "ANCHOR_BOTTOM")
-  GameTooltip:SetItemByID(id)
-  GameTooltip:Show()
+  if panel then Demo.BuildTip(GameTooltip, id, panel) end
 end
 
 local STEPS = {
@@ -267,6 +277,11 @@ ns.COMMANDS.demo = function(rest)
     if ns.DemoShots then return ns.DemoShots() end
     return ns.Print("Screenshot mode is only in development builds.")
   end
+  if word == "advanced" then -- the Options page with Show advanced options on (in the demo copy)
+    Demo.Tour("options")
+    if ns.demo then ns.db.advanced = true; if ns.RefreshSettings then ns.RefreshSettings() end end
+    return
+  end
   if word == "empty" or word == "long" then
     Demo.Start(word)
     if ns.demo then ns.OpenWindow("mine"); ns.Print("Demo scenario '%s' (not part of the tour). /sop demo off ends it.", word) end
@@ -275,7 +290,7 @@ ns.COMMANDS.demo = function(rest)
   if word == "list" then
     local keys = {}
     for _, s in ipairs(STEPS) do keys[#keys + 1] = s.key end
-    ns.Print("demo scenarios: %s; extra: empty, long. /sop demo <name> jumps to one.", table.concat(keys, ", "))
+    ns.Print("demo scenarios: %s; extra: advanced, empty, long. /sop demo <name> jumps to one.", table.concat(keys, ", "))
     return
   end
   for _, s in ipairs(STEPS) do if s.key == word then return Demo.Tour(word) end end

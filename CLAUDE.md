@@ -29,11 +29,13 @@ Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill (`pipeline
 | `direct` | Mooncloth for Sample Customer, Ready to craft | |
 | `ore` | Transmute: Arcanite with "or Thorium Ore", Rune Thread (vendor) | |
 | `alts` | Alts tab: Demo Tailor (part covered), Sample Smith (covered) | window-alts.png |
-| `tooltip` | Felcloth tooltip: crafting list line, Demo Tailor, Sample Crafter (shared) | tooltip.png |
+| `tooltip` | Felcloth tooltip, built line by line (never `SetItemByID`: other addons would add real data): crafting list line, Demo Tailor, Sample Crafter (shared) | tooltip.png |
 | `mail` | explained only (a mailbox ends the demo) | |
 | `others` | Others tab: Direct, Guild and Friend badges | |
 | `options` | the Options page (demo copy) | options.png |
 | `start` | how to start for real | |
+| (none) | profession-window.png can't be staged: the Crafting list button lives in Blizzard's profession window, which an addon can't open. Take it on a character with any profession (`/sop demo shots` isn't needed: no demo data shows there). | profession-window.png |
+| `advanced` | extra: the Options page with Show advanced options on (demo copy) | options-advanced.png |
 | `empty`, `long` | extra: an empty list; a very long name and count 999 | |
 
 ## Public API (used by Standing Orders: Mail; don't change without updating it)

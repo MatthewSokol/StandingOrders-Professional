@@ -28,7 +28,22 @@ local TESTS = {
     description = "While the demo is on, mailing, filling a letter or trade, crafting and sharing are all refused, and other addons get no mail needs." },
   { id = "whatsnew", name = "What's new highlights", category = "Setup", type = "auto",
     description = "The What's new table: versions newest first, each X.Y.Z, no line over 90 characters, none newer than this build." },
+  { id = "demotip", name = "Demo tooltip", category = "Setup", type = "auto",
+    description = "The demo builds its tooltip line by line: it never holds a real item, so other addons can't add your real data to it." },
 }
+
+-- Builds the demo's tooltip on a hidden tooltip of our own and checks it holds no item.
+local tester
+local function DemoTip()
+  tester = tester or CreateFrame("GameTooltip", "StandingOrdersProfessionalTipTest", UIParent, "GameTooltipTemplate")
+  ns.Demo.BuildTip(tester, 14256)
+  local _, link = tester:GetItem()
+  local lines = tester.NumLines and tester:NumLines() or 1
+  tester:Hide()
+  local ok = link == nil and (lines or 0) >= 1
+  return { passed = ok, message = ok and "Built line by line, no item in it" or "The demo tooltip holds a real item",
+    details = { Detail("item", link and "present" or "none", link == nil), Detail("lines", lines or 0, (lines or 0) >= 1) } }
+end
 
 local function WhatsNewTable()
   local details, ok, prev = {}, true, nil
@@ -131,6 +146,7 @@ local function Result(id)
   end
   if id == "demoguard" then return DemoGuard() end
   if id == "whatsnew" then return WhatsNewTable() end
+  if id == "demotip" then return DemoTip() end
   return { passed = false, message = "Unknown test ID" }
 end
 

@@ -61,6 +61,8 @@ local function AddLines(tip, id)
   end
 end
 
+ns.AddMarkLines = AddLines -- the demo builds its own tooltip with them
+
 local function HookTooltip()
   if TooltipDataProcessor and Enum and Enum.TooltipDataType and Enum.TooltipDataType.Item then
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tip, data)

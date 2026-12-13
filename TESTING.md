@@ -16,7 +16,7 @@ Feature ideas aren't test rows: they're in [BACKLOG.md](BACKLOG.md).
 
 ## 2.2.47 Unit 1.1.0: demo tour and What's new (#47-#51)
 
-- 2.2.47.1 [beta] Take the whole tour: `/sop demo`, then **Next** through all 9 steps (the tour panel sits beside the requests window (beside the Options page on step 8), shows the step's lines and count, can be dragged, and says DEMO; the requests window's title says DEMO, a Felcloth tooltip says DEMO). Try **Craft** on a ready row and `/sop share`: both say "Not in the demo". **End tour**: your own list is back as it was (auto validated: `acc-whatsnew` or `acc-welcome` for the popup, `selftest-demoguard`).
+- 2.2.47.1 [beta] Take the whole tour: `/sop demo`, then **Next** through all 9 steps (the tour panel sits beside the requests window (beside the Options page on step 8), shows the step's lines and count, can be dragged, and says DEMO; the requests window's title says DEMO, a Felcloth tooltip says DEMO). Type `/sop mail` and `/sop share` (any character): both say "Not in the demo". Step 5's Felcloth tooltip shows the made-up lines and DEMO, nothing about your own character. **End tour**: your own list is back as it was (auto validated: `acc-whatsnew` or `acc-welcome` for the popup, `selftest-demoguard`).
 - 2.2.47.2 [beta] What's new: after installing this build over 1.0.0, a few seconds after login a What's new popup lists 1.1.0; **Take the tour** starts the tour at step 1. `/reload`: it doesn't show again; `/sop whatsnew` does (auto validated: `acc-whatsnew`).
 - 2.2.47.3 [release] During the tour, open a mailbox: chat says the demo ended, and the mail button (if any) is for your real crafters.
 - 2.2.47.4 [backlog] `/sop demo list`, `/sop demo direct` (jumps to that step), `/sop demo empty` and `/sop demo long`; Back on step 1 does nothing; `/sop demo off` when no demo runs says so.
@@ -24,7 +24,7 @@ Feature ideas aren't test rows: they're in [BACKLOG.md](BACKLOG.md).
 ## 1. Unit 0.1.0: crafting list, needs, marks, one-click mail
 
 - 1.1 [beta] Install: full game restart (new addon folder); Standing Orders: Professional is enabled in the AddOn List.
-- 1.2 [beta] `/sop test` on any character: 10/10 passed (auto validated: `smoke-selftest`).
+- 1.2 [beta] `/sop test` on any character: 11/11 passed (auto validated: `smoke-selftest`).
 - 1.3 [beta] Crafter: open Tailoring on a recipe with a craftable reagent (Mooncloth Robe), type 2 in the small box left of **Crafting list** (it takes any number, even with no materials), click **Crafting list**: chat says "Added 2 x ..." (auto validated: `acc-add`).
 - 1.4 [backlog] Crafter: `/sop list` lists the entry with Felcloth (not Mooncloth) and Runecloth, minus what the crafter holds.
 - 1.5 [backlog] Crafter: hover Runecloth: "Crafting list: ... (n still to come)".
