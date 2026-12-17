@@ -55,9 +55,6 @@ New here? Type `/sop demo` for a two-minute tour of every feature, with made-up 
 ![The tooltip line on an alt: needed by the crafter, for the recipe, how many](docs/screenshots/tooltip.png)
 *Your other characters see what's needed, by whom and for what, on the item's tooltip.*
 
-![The requests window, Your requests tab](docs/screenshots/window-your-requests.png)
-*Your requests in priority order: each material's counts, bars or ore, vendor items marked, and Craft when you can.*
-
 ![The requests window, Alts tab](docs/screenshots/window-alts.png)
 *Your alts' requests as a checklist in the order you'd send, with what each still needs.*
 

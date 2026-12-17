@@ -25,7 +25,7 @@ Pipeline: `.devroutine/pipeline.json`, run with the dev-routine skill (`pipeline
 
 | Step | What it shows | Screenshot |
 | --- | --- | --- |
-| `list` | Your requests: three recipes, Runecloth Bag asking for Runecloth (sub-craft) | window-your-requests.png |
+| `list` | Your requests: three recipes, Runecloth Bag asking for Runecloth (sub-craft) | requests-tour.png (tour panel kept, markers painted out) |
 | `direct` | Mooncloth for Sample Customer, Ready to craft | |
 | `ore` | Transmute: Arcanite with "or Thorium Ore", Rune Thread (vendor) | |
 | `alts` | Alts tab: Demo Tailor (part covered), Sample Smith (covered) | window-alts.png |
