@@ -1,13 +1,13 @@
 ## Interface: 16001
 ## Title: Standing Orders: Professional
 ## Notes: Crafting lists across your characters: alts see which of their materials a crafter needs and mail exactly that in one click. Part of Standing Orders.
-## Author: MatthewSokol
+## Author: ViperXpyro
 ## Version: @project-version@
 ## OptionalDeps: StandingOrders_Custodian, StandingOrders_Mail, !Mechanic
 ## SavedVariables: StandingOrdersProfessionalDB
 ## IconTexture: Interface\AddOns\StandingOrders_Professional\Media\Icon
 ## Category: Professions
-## X-Website: https://github.com/MatthewSokol/StandingOrders-Professional
+## X-Website: https://www.curseforge.com/projects/1840688
 ## X-Curse-Project-ID: 1840688
 ## X-License: MIT
 
