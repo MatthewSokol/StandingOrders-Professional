@@ -12,6 +12,10 @@
 - The requests window showed "item 14047" instead of a material's name when the game hadn't loaded that item yet; it now asks for the name and redraws when it arrives.
 - Materials in the reagent bag weren't offered for mailing (the mail and fill buttons, and Standing Orders: Mail's list) though they were counted; the reagent bag is now read too.
 
+### Known issues
+- Released without its in-game test pass: the full demo tour, the What's new popup after upgrading from 1.0.0, a mailbox ending the tour, and a clean install haven't been played on this build yet. Report anything odd on the project page.
+- Still untested from 1.0.0: **Crafted by** in a row's right-click menu, the menu's **For a player...**, and **Send list to...**.
+
 ## [1.0.0] - 2026-12-10
 
 ### Changed
