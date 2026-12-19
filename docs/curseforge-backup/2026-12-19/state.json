@@ -1,0 +1,56 @@
+{
+  "project": 1840688,
+  "readAt": "2026-12-19T19:55:07.584Z",
+  "source": "author pages (read only): description editor, media gallery, relations, general settings",
+  "gallery": [
+    {
+      "title": "Your requests",
+      "caption": "",
+      "featured": true,
+      "file": "gallery/window-your-requests-png.png",
+      "url": "https://media.forgecdn.net/attachments/2320/421/window-your-requests-png.png"
+    },
+    {
+      "title": "Needed by your crafter",
+      "caption": "Your other characters see what’s needed, by whom and for what, on the item’s tooltip.",
+      "featured": false,
+      "file": "gallery/tooltip-png.png",
+      "url": "https://media.forgecdn.net/attachments/2304/119/tooltip-png.png"
+    },
+    {
+      "title": "Add from the profession window",
+      "caption": "Add any recipe to your crafting list, any count, even with none of the materials yet.",
+      "featured": false,
+      "file": "gallery/profession-window-png.png",
+      "url": "https://media.forgecdn.net/attachments/2304/118/profession-window-png.png"
+    },
+    {
+      "title": "Alts tab",
+      "caption": "Your alts’ requests as a checklist in the order you’d send, with what each still needs.",
+      "featured": false,
+      "file": "gallery/window-alts-png.png",
+      "url": "https://media.forgecdn.net/attachments/2304/120/window-alts-png.png"
+    },
+    {
+      "title": "Simple options",
+      "caption": "Simple options up front.",
+      "featured": false,
+      "file": "gallery/options-png.png",
+      "url": "https://media.forgecdn.net/attachments/2304/116/options-png.png"
+    },
+    {
+      "title": "Advanced options",
+      "caption": "The rest behind Show advanced options: who you help first, guild leader ranks, vendor materials.",
+      "featured": false,
+      "file": "gallery/options-advanced-png.png",
+      "url": "https://media.forgecdn.net/attachments/2304/117/options-advanced-png.png"
+    }
+  ],
+  "relations": [],
+  "general": {
+    "name": "Standing Orders: Professional",
+    "slug": "standing-orders-professional",
+    "summary": "Keeps a crafting list across your characters: alts see which materials the crafter still needs and mail exactly that, one click per letter.",
+    "mainCategory": "Professions"
+  }
+}
