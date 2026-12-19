@@ -20,7 +20,7 @@ Every change made to this project's CurseForge pages through the browser: the pl
   - 13.4.2 Relations: add Optional dependency Standing Orders: Custodian
 - **Approved:** 13 of 13 rows ticked on the plan page and "Proceed with UI driven update" clicked 2026-12-19 19:01 UTC (ticked content matched each row's hash). Then every row of sections 3-15 was approved in chat: "Ok all are approved, run them all then give me the validation page".
 - **Backup:** `docs/curseforge-backup/2026-12-19/`: the live description, gallery (images, titles, captions, featured), relations and general settings as read at 19:55 UTC, before any change.
-- **Done (20:45 UTC):** signed in and on project 1840688 checked first; then:
+- **Done (2026-12-19, after the backup above; finished by 20:10 UTC):** signed in and on project 1840688 checked first; then:
   - 13.1.1-13.1.6 deleted 6
   - 13.2.1-13.2.4 uploaded 4; titles, captions, featured read back
   - 13.3.1 description saved; words match after reload
