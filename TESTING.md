@@ -104,7 +104,7 @@ Feature ideas aren't test rows: they're in [BACKLOG.md](BACKLOG.md).
 
 With Skillet enabled (it replaces the profession window), on a crafter:
 
-- 2.2.43.1 [beta] Open Tailoring: Skillet's window shows a **Crafting list** button beside its Queue button, not covering anything. Select Mooncloth Robe (or any recipe), type 2 in Skillet's count box and click **Crafting list**: chat says "Added 2 x ..." and `/sop list` shows it.
-- 2.2.43.2 [release] Right-click **Crafting list** on that recipe: it's taken off. Shift-click with a player targeted: a direct request for them. Hovering it shows the tooltip (Skillet's count box sets how many).
-- 2.2.43.3 [release] Switch Skillet to another of your characters' professions and click **Crafting list**: chat says Skillet is showing another character's profession, and nothing is added.
-- 2.2.43.4 [backlog] Turn Skillet off (or use its option to show Blizzard's window): Blizzard's profession window has its own **Crafting list** button and count box as before.
+- 2.2.43.1 [beta] [P2] Open Tailoring: Skillet's window shows a **Crafting list** button beside its Queue button, not covering anything. Select Mooncloth Robe (or any recipe), type 2 in Skillet's count box and click **Crafting list**: chat says "Added 2 x ..." and `/sop list` shows it.
+- 2.2.43.2 [release] [P2] Right-click **Crafting list** on that recipe: it's taken off. Shift-click with a player targeted: a direct request for them. Hovering it shows the tooltip (Skillet's count box sets how many).
+- 2.2.43.3 [release] [P2] Switch Skillet to another of your characters' professions and click **Crafting list**: chat says Skillet is showing another character's profession, and nothing is added.
+- 2.2.43.4 [backlog] [P3] Turn Skillet off (or use its option to show Blizzard's window): Blizzard's profession window has its own **Crafting list** button and count box as before.
