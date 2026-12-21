@@ -43,6 +43,8 @@ New here? Type `/sop demo` for a two-minute tour of every feature, with made-up 
 - Works on its own. With **Standing Orders: Custodian**, items it protects (Confirm, Locked, Always on me)
   are never mailed. With **Standing Orders: Mail**, once it shows the crafting-materials buttons,
   Professional's own mail buttons step aside; `/sop mail`, `/sop fill` and the keybindings keep working.
+- With **LagLens** installed (optional), what Professional was doing (needs rebuilds, tooltip lines, bag marks,
+  list messages) shows up in LagLens's lag snapshots, for debugging a hitch.
 
 ## Screenshots
 
