@@ -14,6 +14,11 @@ Feature ideas aren't test rows: they're in [BACKLOG.md](BACKLOG.md).
 - 0.1 [beta] [P3] Upgrade from v0.1.0-beta1: install the new build over it; your crafting list, its order, your settings and your chat-logging level are all still there, and `/sop test` passes.
 - 0.2 [beta] [P3] Screenshots: when a change shows in a listing screenshot, retake it (names hidden). For this release: the Your requests tab now has **Send list to...** and **Clear list...** at the bottom, so `window-your-requests.png` needs retaking.
 
+## 2.2.58 Unit 1.1.1: LagLens reports
+
+- 2.2.58.1 [beta] [P1] With LagLens on: `/laglens watch StandingOrders_Professional`, hover a needed material a few times and open `/sop`, then `/laglens api`: StandingOrders_Professional is listed with tooltip_pass, needs_rebuild and window_redraw counts and its numbers (entries, lettersOnTheWay, needsCached...). No Lua errors.
+- 2.2.58.2 [backlog] [P3] With LagLens off (disabled in the AddOn List): tooltips, bag marks, the requests window and mailing work as before, with no Lua errors.
+
 ## 2.2.47 Unit 1.1.0: demo tour and What's new (#47-#51)
 
 - 2.2.47.1 [backlog] [P2] Take the whole tour: `/sop demo`, then **Next** through all 9 steps (the tour panel sits beside the requests window (beside the Options page on step 8), shows the step's lines and count, can be dragged, and says DEMO; the requests window's title says DEMO, a Felcloth tooltip says DEMO). Type `/sop mail` and `/sop share` (any character): both say "Not in the demo". Step 5's Felcloth tooltip shows the made-up lines and DEMO, nothing about your own character. **End tour**: your own list is back as it was (auto validated: `acc-whatsnew` or `acc-welcome` for the popup, `selftest-demoguard`).

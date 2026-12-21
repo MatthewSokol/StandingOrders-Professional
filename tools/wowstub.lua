@@ -433,3 +433,13 @@ function GetProfessions() if MINING then return 1 end end
 function GetProfessionInfo(i) if i == 1 and MINING then return "Mining", nil, 100, 150, 0, 0, 186 end end
 ITEMS[2840], ITEMS[2770] = "Copper Bar", "Copper Ore"
 RECIPES[2738] = { name = "Copper Axe", output = 2047, yield = 1, learned = true, reagents = { { 2840, 4 } } }
+
+-- LagLens (optional): records what Professional reports, so the smoke run checks the guarded calls.
+function GetTimePreciseSec() return os.clock() end
+LAGLENS = { counts = {}, marks = {}, ms = 0 }
+LagLens = {
+  Count = function(addon, key, n) LAGLENS.addon = addon; LAGLENS.counts[key] = (LAGLENS.counts[key] or 0) + (n or 1) end,
+  Mark = function(addon, text) LAGLENS.marks[#LAGLENS.marks + 1] = text end,
+  Time = function(addon, ms) LAGLENS.ms = LAGLENS.ms + ms end,
+  Provide = function(addon, fn) LAGLENS.provider = fn end,
+}

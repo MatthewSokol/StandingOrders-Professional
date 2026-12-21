@@ -306,11 +306,14 @@ end
 -- Needs.Compute for this realm and faction, cached until something changes.
 local cache
 function ns.Invalidate() cache = nil end
+function ns.NeedsCached() return cache ~= nil end
 function ns.AllNeeds()
   if cache then return cache end
+  local t0 = GetTimePreciseSec and GetTimePreciseSec()
   local entries, pools = ns.Entries(), {}
   for _, e in ipairs(entries) do pools[e.crafter] = pools[e.crafter] or Pool(e.crafter) end
   cache = Needs.Compute(entries, pools)
+  if ns.LagNeedsBuilt then ns.LagNeedsBuilt(t0 and (GetTimePreciseSec() - t0) * 1000 or 0) end
   return cache
 end
 

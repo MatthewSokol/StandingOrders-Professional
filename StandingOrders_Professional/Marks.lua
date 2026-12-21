@@ -66,14 +66,22 @@ ns.AddMarkLines = AddLines -- the demo builds its own tooltip with them
 local function HookTooltip()
   if TooltipDataProcessor and Enum and Enum.TooltipDataType and Enum.TooltipDataType.Item then
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tip, data)
-      if data and data.id then AddLines(tip, data.id) end
+      if data and data.id then
+        local t0 = ns.LagStart()
+        AddLines(tip, data.id)
+        ns.LagCount("tooltip_pass", 1); ns.LagStop(t0)
+      end
     end)
     return "TooltipDataProcessor"
   elseif GameTooltip and GameTooltip.HookScript then
     GameTooltip:HookScript("OnTooltipSetItem", function(tip)
       local _, link = tip:GetItem()
       local id = link and tonumber(link:match("item:(%d+)"))
-      if id then AddLines(tip, id) end
+      if id then
+        local t0 = ns.LagStart()
+        AddLines(tip, id)
+        ns.LagCount("tooltip_pass", 1); ns.LagStop(t0)
+      end
     end)
     return "OnTooltipSetItem"
   end
@@ -121,7 +129,9 @@ end
 
 function ns.RefreshMarks()
   ns.Invalidate()
-  for btn in pairs(hooked) do UpdateButton(btn) end
+  local n = 0
+  for btn in pairs(hooked) do UpdateButton(btn); n = n + 1 end
+  ns.LagCount("bag_marks", n)
 end
 
 local tooltipHook, bagFrames = nil, 0

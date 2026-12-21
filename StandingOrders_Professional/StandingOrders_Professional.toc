@@ -3,7 +3,7 @@
 ## Notes: Crafting lists across your characters: alts see which of their materials a crafter needs and mail exactly that in one click. Part of Standing Orders.
 ## Author: ViperXpyro
 ## Version: @project-version@
-## OptionalDeps: StandingOrders_Custodian, StandingOrders_Mail, !Mechanic
+## OptionalDeps: StandingOrders_Custodian, StandingOrders_Mail, !Mechanic, LagLens
 ## SavedVariables: StandingOrdersProfessionalDB
 ## IconTexture: Interface\AddOns\StandingOrders_Professional\Media\Icon
 ## Category: Professions
@@ -19,6 +19,7 @@ Core\Ranks.lua
 Core\Vendor.lua
 Core\Alternates.lua
 Professional.lua
+LagReports.lua
 Recipes.lua
 Marks.lua
 Mail.lua

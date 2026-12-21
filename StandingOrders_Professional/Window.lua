@@ -132,6 +132,7 @@ local function Data() if tab == "mine" then return MineData() end return HelpDat
 
 local function Refresh()
   if not (frame and frame:IsShown()) then return end
+  ns.LagCount("window_redraw", 1)
   frame.TitleText:SetText(ns.NAME .. ns.DemoTag())
   local list = Tabs()
   local known = false

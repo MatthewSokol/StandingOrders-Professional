@@ -72,9 +72,11 @@ local function Pump()
   local m = table.remove(queue, 1)
   if not m then pumping = false; return end
   local send = C_ChatInfo and C_ChatInfo.SendAddonMessage
-  if send then pcall(send, PREFIX, m.msg, m.channel, m.target); stats.sent = stats.sent + 1 end
+  if send then pcall(send, PREFIX, m.msg, m.channel, m.target); stats.sent = stats.sent + 1; ns.LagCount("msg_sent", 1) end
   C_Timer.After(0.25, Pump)
 end
+
+function ns.ShareQueueLength() return #queue end
 
 local function Queue(msgs, channel, target)
   if ns.DemoBlocked(true) then return end -- nothing other players can see while the demo is on
@@ -205,6 +207,7 @@ end
 
 function ns.OnAddonMessage(prefix, text, channel, sender)
   if prefix ~= PREFIX or not ns.db then return end
+  ns.LagCount("msg_received", 1)
   local m = Sync.Parse(text)
   if not m then stats.refused = stats.refused + 1; return end
   if m.owner == ns.db.owner then return end -- our own, echoed back by the guild channel
