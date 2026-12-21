@@ -16,7 +16,7 @@ Feature ideas aren't test rows: they're in [BACKLOG.md](BACKLOG.md).
 
 ## 2.2.58 Unit 1.1.1: LagLens reports
 
-- 2.2.58.1 [beta] [P1] With LagLens on: `/laglens watch StandingOrders_Professional`, hover a needed material a few times and open `/sop`, then `/laglens api`: StandingOrders_Professional is listed with tooltip_pass, needs_rebuild and window_redraw counts and its numbers (entries, lettersOnTheWay, needsCached...). No Lua errors.
+- 2.2.58.1 [beta] With LagLens on: `/laglens watch StandingOrders_Professional`, hover a needed material a few times and open `/sop`, then `/laglens api`: StandingOrders_Professional is listed with tooltip_pass, needs_rebuild and window_redraw counts and its numbers (entries, lettersOnTheWay, needsCached...). No Lua errors. (played 2026-12-21: works, no Lua errors).
 - 2.2.58.2 [backlog] [P3] With LagLens off (disabled in the AddOn List): tooltips, bag marks, the requests window and mailing work as before, with no Lua errors.
 
 ## 2.2.47 Unit 1.1.0: demo tour and What's new (#47-#51)
