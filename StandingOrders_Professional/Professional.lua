@@ -8,6 +8,12 @@
 -- window; Marks.lua and Mail.lua are the alts' side; Mechanic.lua hooks into Mechanic when installed.
 
 local ADDON, ns = ...
+-- LagLens helpers (LagReports.lua) default to doing nothing: after an update and a /reload the game still
+-- runs the old file list, without LagReports.lua, until a restart.
+ns.LagCount = ns.LagCount or function() end
+ns.LagMark = ns.LagMark or function() end
+ns.LagStart = ns.LagStart or function() end
+ns.LagStop = ns.LagStop or function() end
 local Names, Needs = ns.Names, ns.Needs
 local SOP = {}
 _G.StandingOrdersProfessional = SOP

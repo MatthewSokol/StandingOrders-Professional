@@ -11,12 +11,19 @@ function ns.LagMark(text) if LL and LL.Mark then LL.Mark(ADDON, text) end end
 function ns.LagStart() return LL and LL.Time and now and now() end
 function ns.LagStop(t0) if t0 then LL.Time(ADDON, (now() - t0) * 1000) end end
 
--- The slowest needs rebuild in the last minute, kept without resetting on read.
-local worst, worstAt = 0, 0
+-- The slowest needs rebuild of this 30 s bucket and the one before: the worst of the last 30 to 60 s.
+local cur, curAt, prev, prevAt, bucket = 0, 0, 0, 0, 0
+local function Roll(t) -- moves with time only: who reads, or when, changes nothing
+  local b = math.floor(t / 30)
+  if b == bucket then return end
+  if b == bucket + 1 then prev, prevAt = cur, curAt else prev, prevAt = 0, 0 end
+  cur, curAt, bucket = 0, 0, b
+end
 function ns.LagNeedsBuilt(ms)
   ns.LagCount("needs_rebuild", 1)
   local t = GetTime()
-  if ms >= worst or t - worstAt > 60 then worst, worstAt = ms, t end
+  Roll(t)
+  if ms >= cur then cur, curAt = ms, t end
 end
 
 if LL and LL.Provide then
@@ -24,15 +31,17 @@ if LL and LL.Provide then
     local db, letters, shared = ns.db, 0, 0
     for _ in pairs(db and db.remote or {}) do shared = shared + 1 end
     for _, list in pairs(db and db.transit or {}) do letters = letters + #list end
-    local age = GetTime() - worstAt
+    local t = GetTime(); Roll(t)
+    local w, at = cur, curAt
+    if prev > w then w, at = prev, prevAt end
     return {
       entries = #(db and db.list or {}),
       lettersOnTheWay = letters,
       sharedLists = shared,
       sendQueue = ns.ShareQueueLength and ns.ShareQueueLength() or 0,
       needsCached = ns.NeedsCached and ns.NeedsCached() or false,
-      worstNeedsMs = age <= 60 and math.floor(worst * 10 + 0.5) / 10 or 0,
-      worstNeedsAgo = age <= 60 and math.floor(age) or -1,
+      worstNeedsMs = at > 0 and math.floor(w * 10 + 0.5) / 10 or 0,
+      worstNeedsAgo = at > 0 and math.floor(t - at) or -1,
       demo = ns.demo and true or false,
     }
   end)

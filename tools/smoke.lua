@@ -338,10 +338,21 @@ CHECK("journal: self-tests ran", journaled("smoke-selftest"))
 CHECK("needs: Felcloth", remaining(FELCLOTH) == 14, remaining(FELCLOTH))
 CHECK("tooltip: needed by the crafter", has(TOOLTIP(FELCLOTH), "Needed by " .. CRAFTER .. " for Mooncloth Robe: 14 of 14"), TOOLTIP(FELCLOTH)[1])
 CHECK("tooltip: nothing on other items", #TOOLTIP(999) == 0)
+if not OLD_FILES then
 local state = LAGLENS.provider and LAGLENS.provider("api") or {}
 CHECK("laglens: counts under our folder name", LAGLENS.addon == "StandingOrders_Professional" and (LAGLENS.counts.tooltip_pass or 0) > 0 and (LAGLENS.counts.needs_rebuild or 0) > 0, LAGLENS.addon)
 CHECK("laglens: tooltip time reported", LAGLENS.ms >= 0 and LAGLENS.counts.tooltip_pass ~= nil)
 CHECK("laglens: state is a small plain table", type(state.entries) == "number" and type(state.needsCached) == "boolean" and type(state.lettersOnTheWay) == "number", tostring(state.entries))
+local was = CLOCK
+CLOCK = 3000; NS.LagNeedsBuilt(40); CLOCK = 3050; NS.LagNeedsBuilt(30); CLOCK = 3070
+local s70 = LAGLENS.provider("api")
+CLOCK = 3071; NS.LagNeedsBuilt(1)
+local s71 = LAGLENS.provider("api")
+CLOCK = was
+CHECK("laglens: slowest rebuild of the last 30 to 60 s", s70.worstNeedsMs == 30 and s70.worstNeedsAgo == 20 and s71.worstNeedsMs == 30 and s71.worstNeedsAgo == 21, tostring(s70.worstNeedsMs) .. " " .. tostring(s70.worstNeedsAgo))
+else
+CHECK("reload without the new file: no LagLens reports, no errors", LAGLENS.provider == nil and next(LAGLENS.counts) == nil)
+end
 ContainerFrame1:UpdateItems()
 CHECK("marks: Felcloth slot marked", MARKED(1))
 CHECK("marks: unneeded and soulbound slots not", not MARKED(4) and not MARKED(5))
