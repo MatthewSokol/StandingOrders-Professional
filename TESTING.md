@@ -28,9 +28,9 @@ Feature ideas aren't test rows: they're in [BACKLOG.md](BACKLOG.md).
 
 ## 1. Unit 0.1.0: crafting list, needs, marks, one-click mail
 
-- 1.1 [beta] [P3] Install: full game restart (new addon folder); Standing Orders: Professional is enabled in the AddOn List.
-- 1.2 [beta] `/sop test` on any character: 11/11 passed (auto validated: `smoke-selftest`).
-- 1.3 [beta] Crafter: open Tailoring on a recipe with a craftable reagent (Mooncloth Robe), type 2 in the small box left of **Crafting list** (it takes any number, even with no materials), click **Crafting list**: chat says "Added 2 x ..." (auto validated: `acc-add`).
+- [x] 1.1 [beta] Install: full game restart (new addon folder); Standing Orders: Professional is enabled in the AddOn List. (done: v1.1.1 loaded and played on 2026-12-21, 2.2.58.1)
+- [x] 1.2 [beta] `/sop test` on any character: 11/11 passed (auto validated: `smoke-selftest`).
+- [x] 1.3 [beta] Crafter: open Tailoring on a recipe with a craftable reagent (Mooncloth Robe), type 2 in the small box left of **Crafting list** (it takes any number, even with no materials), click **Crafting list**: chat says "Added 2 x ..." (auto validated: `acc-add`).
 - 1.4 [backlog] [P3] Crafter: `/sop list` lists the entry with Felcloth (not Mooncloth) and Runecloth, minus what the crafter holds.
 - 1.5 [backlog] [P3] Crafter: hover Runecloth: "Crafting list: ... (n still to come)".
 - 1.6 [backlog] [P3] Alt (same realm and faction): hover Felcloth in the bags: "Needed by <crafter> for Mooncloth Robe: n of n"; its Blizzard bag slot has a small mailbox mark.
