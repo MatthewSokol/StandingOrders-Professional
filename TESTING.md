@@ -11,12 +11,12 @@ Feature ideas aren't test rows: they're in [BACKLOG.md](BACKLOG.md).
 
 ## 0. Standing rows
 
-- 0.1 [beta] [P3] Upgrade from v0.1.0-beta1: install the new build over it; your crafting list, its order, your settings and your chat-logging level are all still there, and `/sop test` passes.
-- 0.2 [beta] [P3] Screenshots: when a change shows in a listing screenshot, retake it (names hidden). For this release: the Your requests tab now has **Send list to...** and **Clear list...** at the bottom, so `window-your-requests.png` needs retaking.
+- 0.1 [backlog] [P5] Upgrade from v0.1.0-beta1 (skipped 2026-12-30: no one runs v0.1.0-beta1 now; the 1.0.0 to 1.1.x upgrade was played as 2.2.47.2): install the new build over it; your crafting list, its order, your settings and your chat-logging level are all still there, and `/sop test` passes.
+- [x] 0.2 [beta] Screenshots (done 2026-12-19: requests-tour.png replaced window-your-requests.png and shows both buttons): when a change shows in a listing screenshot, retake it (names hidden). For this release: the Your requests tab now has **Send list to...** and **Clear list...** at the bottom, so `window-your-requests.png` needs retaking.
 
 ## 2.2.58 Unit 1.1.1: LagLens reports
 
-- 2.2.58.1 [beta] With LagLens on: `/laglens watch StandingOrders_Professional`, hover a needed material a few times and open `/sop`, then `/laglens api`: StandingOrders_Professional is listed with tooltip_pass, needs_rebuild and window_redraw counts and its numbers (entries, lettersOnTheWay, needsCached...). No Lua errors. (played 2026-12-21: works, no Lua errors).
+- [x] 2.2.58.1 [beta] With LagLens on: `/laglens watch StandingOrders_Professional`, hover a needed material a few times and open `/sop`, then `/laglens api`: StandingOrders_Professional is listed with tooltip_pass, needs_rebuild and window_redraw counts and its numbers (entries, lettersOnTheWay, needsCached...). No Lua errors. (played 2026-12-21: works, no Lua errors).
 - 2.2.58.2 [backlog] [P3] With LagLens off (disabled in the AddOn List): tooltips, bag marks, the requests window and mailing work as before, with no Lua errors.
 
 ## 2.2.47 Unit 1.1.0: demo tour and What's new (#47-#51)
@@ -108,6 +108,6 @@ Feature ideas aren't test rows: they're in [BACKLOG.md](BACKLOG.md).
 - 5.8 [backlog] [P3] Alternates: on a crafter with Mining, add a recipe that needs bars (Copper Bar): the Your requests row says "or Copper Ore"; ore in the crafter's bags counts toward the bars (Dark Iron: 8 ore a bar). On another character holding ore, the ore's tooltip says it's needed "(as Copper Bar)", and the mailbox and trade buttons send bars first, then ore for the rest. A crafter without Mining asks for bars only.
 - 5.9 [backlog] [P2] Set the crafter, second way: right-click a row on Your requests, **Crafted by** > another of your characters here: the row leaves this character's tab and `/sop list` shows "crafted by <alt>" (first way: `/sop for <n> <character>`).
 - 5.10 [backlog] [P2] Direct request, more ways: the row menu's **For a player...** asks for a name, like the row's For... button and `/sop request`.
-- 5.11 [beta] [P3] Clear the list, second way: **Clear list...** at the bottom of Your requests asks "Take every request off...?"; No keeps them, Yes clears them (first way: `/sop clear`).
+- 5.11 [backlog] [P3] Clear the list, second way: **Clear list...** at the bottom of Your requests asks "Take every request off...?"; No keeps them, Yes clears them (first way: `/sop clear`).
 - 5.12 [backlog] [P2] Send your list to one player, second way: **Send list to...** asks for a name and sends it (first way: `/sop push <name>`).
 - 5.13 [backlog] [P4] The row menu's **Done (one)** and **Remove** do what the row's Done and X do.
