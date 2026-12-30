@@ -7,6 +7,9 @@
 ### Changed
 - With LagLens installed, Professional adds its own context to LagLens's lag snapshots: how often it rebuilt the crafting needs, drew tooltip lines, refreshed bag marks, redrew the requests window and sent or received list messages, the time its tooltip lines took, and a few numbers (list entries, letters on the way, shared lists, the slowest needs rebuild in the last 30 to 60 seconds). Nothing changes without LagLens.
 
+### Known issues
+- Promoted at its 7-day deadline with one check not yet played: with LagLens turned off, tooltips, bag marks, the requests window and mailing should work as before. Report anything odd on the project page.
+
 ## [1.1.0] - 2026-12-19
 
 ### Added
