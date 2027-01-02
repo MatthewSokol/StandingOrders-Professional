@@ -1,0 +1,268 @@
+<p>A WoW Forever addon (interface 16001) in the <strong>Standing Orders</strong> suite: an account-wide <strong>crafting list</strong>.
+Put a recipe on the list on the character who'll craft it, and your other characters see which of
+their materials the crafter still lacks and mail exactly that, one click per letter.</p>
+<blockquote>
+  <p>You want a Mooncloth Robe on your tailor, who has no Felcloth or Mooncloth. Add the robe from the
+  profession window. Your other characters now see "Needed by <em>your tailor</em> for Mooncloth Robe: 8 of 8"
+  on their Felcloth, and at a mailbox one click sends exactly the next 8 Felcloth and 6 Runecloth to
+  the tailor.</p>
+</blockquote>
+<p>New here? Type <code>/sop demo</code> for a two-minute tour of every feature, with made-up crafting lists (nothing is mailed or saved).</p>
+<h2>What makes this crafting list different</h2>
+<ul>
+<li><strong>Your alts know what's wanted, and by whom.</strong> Every needed material gets a tooltip line naming the crafter,
+the recipe and how many are still missing, plus a mark on the bag slot. You don't have to look anything up.</li>
+<li><strong>It sends the next few, not the whole stack.</strong> Each letter carries exactly the count still missing, with
+stacks split to fit, so your other characters keep the rest.</li>
+<li><strong>Nothing gets sent twice.</strong> Letters on their way and mail waiting in the crafter's mailbox count as
+delivered, so two alts don't both send the same Felcloth.</li>
+<li><strong>It plans one step back.</strong> If the crafter can make a reagent (Mooncloth from Felcloth), your alts are asked for
+what goes into it, after the crafter's own Mooncloth is used.</li>
+<li><strong>Small and focused.</strong> No auction pricing, no desktop app and no account: a list, its needs and one mail
+button. It never mails anything Standing Orders: Custodian protects, and it uses Forever's full names with
+surnames.</li>
+</ul>
+<h2>Features</h2>
+<ul>
+<li><strong>Crafting list</strong> (account-wide): a <strong>Crafting list</strong> button next to Create in the profession window adds
+the recipe shown, with the count from the small box beside it (any number, even with none of the materials yet). <code>/sop add [count] [recipe name]</code> does the same.</li>
+<li><strong>One level of sub-crafts:</strong> a reagent the crafter can make (Mooncloth from Felcloth) is expanded, so
+alts are asked for Felcloth. Mooncloth the crafter already has is used first.</li>
+<li><strong>Needs</strong> = needed − what the crafter has (bags, the bank once it's been opened, the mailbox) − what's
+already on the way. They count down as letters go out and as the crafter crafts.</li>
+<li><strong>Automarking:</strong> a tooltip line on every needed item, in any bag addon ("Needed by <em>crafter</em> for
+<em>recipe</em>: 3 of 10"), and a small mailbox mark on Blizzard's bag slots.</li>
+<li><strong>One-click mail:</strong> at a mailbox on another character, a button beside the mail window attaches the
+needed materials for one crafter (splitting stacks to the exact count) and sends that one letter.
+Nothing is ever sent without your click, and nothing is ever bought.</li>
+<li>Works on its own. With <strong>Standing Orders: Custodian</strong>, items it protects (Confirm, Locked, Always on me)
+are never mailed. With <strong>Standing Orders: Mail</strong>, once it shows the crafting-materials buttons,
+Professional's own mail buttons step aside; <code>/sop mail</code>, <code>/sop fill</code> and the keybindings keep working.</li>
+</ul>
+<h2>Direct requests</h2>
+<p>Crafting something for someone who brings the materials? Target them and <strong>Shift-click</strong> Crafting list (or
+<code>/sop request &lt;n&gt; &lt;player&gt;</code> for an entry already on the list). It's shared with them as a request to them.
+Only materials from other players pay for it: your own stock and your alts' letters never do, and what they
+send is set aside for it. When their materials reach you (by mail or trade) it moves to <strong>Ready to craft</strong>
+in <code>/sop list</code>, with who it's for and who sent the materials ("completed by <em>their alt</em>, for <em>them</em>").</p>
+<h2>Bars or ore</h2>
+<p>A crafter with Mining takes ore for the bars a recipe needs (copper, tin, silver, iron, gold, mithril,
+truesilver, thorium; dark iron at 8 ore a bar). Ore they already have counts, rows say "or Copper Ore" (or whichever ore it takes), and your
+other characters send bars first, then ore for the rest. A crafter without Mining is only sent bars.</p>
+<h2>Vendor materials</h2>
+<p>Materials merchants sell (threads, dyes, vials, flux, and whatever you've seen a merchant sell in unlimited
+supply) are marked "(vendor)". In the advanced options you choose who's asked for them: your own alts (on by
+default), direct requests and guild and friends (both off: you buy them). A direct request that leaves them out
+shows the person it's for their gold value instead, once you've seen the price at a merchant.</p>
+<h2>Who gets your materials first</h2>
+<p>Everything you could send (your other characters' lists, and guild members' and friends' if you use them)
+is one list in this order: <strong>direct requests to you</strong> &gt; your characters in this guild &gt; your other
+characters &gt; friends in your guild &gt; friends outside it &gt; <strong>guild leaders</strong> (the ranks you pick: guild
+master and officers unless you choose others) &gt; others in your guild &gt; others. If your guild's ranks move
+(a rank inserted above one you picked), you're warned and asked to follow the names or pick again. Within each group the newest request goes first (or the oldest: your choice). Each group is
+accepted or not by default (Options page), and you can accept, skip or move any one request
+(<code>/sop requests</code>). Your bags are shared out down the list, and the mailbox and trade buttons send exactly
+that, so with too few materials the request you care about most gets them. <code>/sop requests</code> shows what
+you'd send, not what you have.</p>
+<p>Your own list works the same way: its order is its priority (<code>/sop move &lt;n&gt; &lt;position&gt;</code>), so materials that
+arrive without being earmarked fill the first entries first.</p>
+<h2>The requests window</h2>
+<p><code>/sop</code> (or <code>/sop window</code>, a keybinding, or <strong>Open requests window</strong> in the Options page) has tabs along the
+bottom:</p>
+<ul>
+<li><strong>Your requests:</strong> this character's list in priority order. Drag a row (a gold line shows where it lands) or
+use its arrows. Each row shows the recipe's icon, whether it's ready to craft (and for whom), and each
+material as its icon with have/need counts. When you can craft one, <strong>Craft</strong> makes one and <strong>Craft N</strong> makes
+all you can, like the profession window's Create All. Each row also has a count box, <strong>For…</strong> (make it a
+direct request, or not), <strong>Done</strong> (one is done without crafting it here) and, on a direct request still waiting,
+<strong>Paid</strong> (they paid another way, so your own materials count for it). Right-click a row for <strong>Crafted by</strong>
+(another of your characters), <strong>For a player…</strong>, <strong>Done</strong> and <strong>Remove</strong>; <strong>Send list to…</strong> and <strong>Clear list…</strong>
+(asks first) sit at the bottom of the tab.</li>
+<li><strong>Alts</strong> and <strong>Others</strong> (or <strong>Guild</strong> and <strong>Friends</strong>, an advanced option): checklists in the order you'd
+send. Ticked is accepted. Badges say whether a request is <strong>Direct</strong> to you, from a <strong>Friend</strong>, the <strong>Guild</strong> or
+an <strong>Alt</strong>. The counts are what you'd send of what's still needed, not what you have.</li>
+</ul>
+<h2>Guild and friends (optional)</h2>
+<p>Switch it on in the Options page (Guild and friends; friends and how often are under Show advanced options) or with <code>/sop sharing</code>:</p>
+<ul>
+<li><strong>Share my list with my guild / with online friends:</strong> what your crafters still need goes out at login, every
+few minutes (5 to 60, your choice) and when you click <strong>Share now</strong> (or type <code>/sop share</code>). <code>/sop push &lt;name&gt;</code> sends it
+to one player.</li>
+<li><strong>Use lists guild members and friends share:</strong> their needs show on your tooltips ("Needed by <em>name</em> (shared)
+for <em>recipe</em>: 5") and bag slots, and the trade and mailbox fill buttons offer them. Lists arrive silently,
+only from your guild and your friends, and only lists of your own faction and ruleset count, since those are
+the players you can trade and mail.</li>
+</ul>
+<p><strong>Fill trade:</strong> open a trade with a crafter whose list you use, and a <strong>Fill trade</strong> button beside the trade
+window puts exactly what they still need in your trade slots (also <code>/sop trade</code> or a keybinding). You check
+it and click Trade yourself.</p>
+<p><strong>Fill letter:</strong> at a mailbox, a <strong>Fill letter</strong> button attaches what a guild member's or friend's crafter still
+needs and fills in the letter (also <code>/sop fill</code> or a keybinding). You check it and click Send. Letters to your
+own characters keep their one-click send.</p>
+<p>Nothing is ever traded or mailed to anyone without your click.</p>
+<h2>Commands</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/sop</code></td>
+<td>the requests window (also <code>/sop window</code>)</td>
+</tr>
+<tr>
+<td><code>/sop list</code></td>
+<td>the crafting list and what each recipe still needs, in chat</td>
+</tr>
+<tr>
+<td><code>/sop settings</code> (or <code>options</code>)</td>
+<td>the Options page (also Esc &gt; Options &gt; AddOns, and the Standing Orders hub): chat logging, tooltip lines, bag-slot marks, guild and friends</td>
+</tr>
+<tr>
+<td><code>/sop add [count] [recipe name]</code></td>
+<td>add the recipe shown in the profession window, or one by name</td>
+</tr>
+<tr>
+<td><code>/sop count &lt;n&gt; &lt;count&gt;</code></td>
+<td>change how many of entry n to craft</td>
+</tr>
+<tr>
+<td><code>/sop for &lt;n&gt; &lt;character&gt;</code></td>
+<td>entry n is crafted by another of your characters</td>
+</tr>
+<tr>
+<td><code>/sop mail</code></td>
+<td>at a mailbox, send the next letter of crafting materials (one letter per use)</td>
+</tr>
+<tr>
+<td><code>/sop remove &lt;n&gt;</code>, <code>/sop clear</code></td>
+<td>take entries off the list (or right-click <strong>Crafting list</strong> in the profession window)</td>
+</tr>
+<tr>
+<td><code>/sop log off</code>, <code>basic</code>, <code>verbose</code></td>
+<td>how much the addon logs to chat: off (the default), basic (routine lines) or verbose (debugging detail). Results, warnings and replies always show. Your choice is saved and kept.</td>
+</tr>
+<tr>
+<td><code>/sop sharing</code>; <code>/sop sharing guild on</code> (or <code>friends</code>, <code>use</code>; <code>off</code> to stop); <code>/sop sharing every &lt;minutes&gt;</code></td>
+<td>the guild and friends settings, one per line</td>
+</tr>
+<tr>
+<td><code>/sop trade</code></td>
+<td>in a trade: put in what that crafter still needs (you click Trade)</td>
+</tr>
+<tr>
+<td><code>/sop fill</code></td>
+<td>at a mailbox: fill a letter for a guild member's or friend's crafter (you click Send)</td>
+</tr>
+<tr>
+<td><code>/sop share</code> (or <code>sync</code>), <code>/sop push &lt;name&gt;</code></td>
+<td>send your list now (and ask for theirs); send it to one player</td>
+</tr>
+<tr>
+<td><code>/sop requests</code>, <code>accept &lt;n&gt; on</code> (or <code>off</code>, <code>default</code>), <code>move &lt;n&gt; &lt;position&gt;</code>, <code>order newest</code> (or <code>oldest</code>), <code>reset</code></td>
+<td>the requests you help with, in order, and what your bags cover</td>
+</tr>
+<tr>
+<td><code>/sop ranks</code>, <code>/sop ranks &lt;n&gt; on</code> (or <code>off</code>), <code>/sop ranks follow</code></td>
+<td>which guild ranks count as guild leaders</td>
+</tr>
+<tr>
+<td><code>/sop move &lt;n&gt; &lt;position&gt;</code></td>
+<td>reorder your own list (its order is its priority)</td>
+</tr>
+<tr>
+<td><code>/sop done &lt;n&gt;</code>, <code>/sop paid &lt;n&gt;</code></td>
+<td>one of entry n is done without a craft; a direct request was paid another way (both also buttons on the window's rows)</td>
+</tr>
+<tr>
+<td><code>/sop request &lt;n&gt; &lt;player&gt;</code></td>
+<td>make entry n a direct request for that player (<code>none</code> to undo)</td>
+</tr>
+<tr>
+<td><code>/sop demo</code> (<code>next</code>, <code>back</code>, <code>off</code>, <code>list</code>, or a step's name)</td>
+<td>a two-minute tour of every feature with made-up lists; the windows say DEMO, and nothing is mailed, traded, crafted, shared or saved</td>
+</tr>
+<tr>
+<td><code>/sop whatsnew</code></td>
+<td>what's new in this version, with a button for the tour</td>
+</tr>
+<tr>
+<td><code>/sop help</code> (or <code>?</code>)</td>
+<td>every command, one line each</td>
+</tr>
+<tr>
+<td><code>/sop status</code>, <code>/sop test</code>, <code>/sop debug</code></td>
+<td>status, self-tests, verbose logging on (and back to your level)</td>
+</tr>
+</tbody>
+</table>
+<h3>Every action, more than one way</h3>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Ways</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add a recipe</td>
+<td><strong>Crafting list</strong> button · <code>/sop add</code> · keybinding</td>
+</tr>
+<tr>
+<td>Take a recipe off</td>
+<td>right-click <strong>Crafting list</strong> · <code>/sop remove &lt;n&gt;</code></td>
+</tr>
+<tr>
+<td>Mail the next letter (one per press)</td>
+<td>mailbox button · <code>/sop mail</code> · keybinding · macro <code>/click StandingOrdersProfessionalMailButton</code></td>
+</tr>
+<tr>
+<td>See the list</td>
+<td><code>/sop</code> · keybinding · the count in <code>/sop settings</code></td>
+</tr>
+<tr>
+<td>See what's needed</td>
+<td>tooltip line · bag-slot mark</td>
+</tr>
+</tbody>
+</table>
+<p>Keybindings are under Options &gt; Keybindings &gt; AddOns &gt; Standing Orders: Professional.</p>
+<p>Characters are known once they've logged in with the addon enabled. Mail can't cross realms or
+factions, so the list is kept per Forever ruleset and faction.</p>
+
+<h2>Feature status</h2>
+<h3>Released</h3>
+<ul>
+<li><strong>Demo tour:</strong> <code>/sop demo</code> walks you through every feature with made-up crafting lists in the real windows, step by step (Back, Next, End tour). Nothing is mailed, traded, crafted, shared or saved while it runs, and the windows say DEMO.</li>
+<li><strong>Welcome and What's new:</strong> a small popup once after a fresh install or an update, with the highlights since the version you last saw and a Take the tour button. <code>/sop whatsnew</code> shows it again.</li>
+<li>Crafting list: add a recipe from the profession window (or <code>/sop add</code>), with one level of sub-crafts expanded.</li>
+<li>Needs per crafter, counting bags, bank, mailbox and mail on the way; they count down as you mail and craft.</li>
+<li>Tooltip lines and bag-slot marks on the materials another of your characters needs.</li>
+<li>One-click mailbox button that sends one letter with exactly the materials still needed.</li>
+<li><code>/sop</code> list, status, self-tests (<code>/sop test</code>), debug, and optional Mechanic support.</li>
+<li>Chat logging levels: <code>/sop log off|basic|verbose</code> (off by default on every build; a level you pick is kept); <code>/sop debug</code> switches verbose on, then back to the level you had before.</li>
+<li>Bare <code>/sop</code> opens the requests window; <code>/sop list</code> prints the crafting list in chat. <code>/sop help</code> (or <code>/sop ?</code>) lists the commands; an unknown word gets one line pointing to it.</li>
+<li>Project logo and in-game icon (AddOn List, settings window, button tooltips).</li>
+<li>The list, characters and mail are kept per Forever ruleset (PvP, RP-PvE, …) and faction, not per server name; saved data moves over at login.</li>
+<li>Guild and friends (optional, off until you switch it on): share what your crafters still need with your guild and online friends, refreshed every few minutes, and see what theirs need on your tooltips and bag slots. Lists from guild members and friends arrive silently; only your faction and ruleset count.</li>
+<li>Fill trade: trading with a crafter whose list you use (or one of your own crafters), one click puts exactly the materials they still need in the trade; you check it and click Trade. Also <code>/sop trade</code> and a keybinding.</li>
+<li>Fill letter: at a mailbox, one click attaches what a guild member's or friend's crafter still needs and fills in the letter; you check it and click Send. Also <code>/sop fill</code> and a keybinding.</li>
+<li>The Crafting list button has its own count box, since the profession window's won't go above what you can craft now.</li>
+<li><code>/sop share</code> sends your list now; <code>/sop sharing</code> shows the sharing settings one per line, values in capitals.</li>
+<li>For Standing Orders: Mail: <code>GetMailNeeds</code>, <code>GetSharedMailNeeds</code>, <code>LetterSubject</code> and <code>HandOffMail</code>, so Mail can show the crafting-materials buttons; Professional counts the letters it sends.</li>
+<li>Direct requests: Shift-click Crafting list with a player targeted (or <code>/sop request &lt;n&gt; &lt;player&gt;</code>) to craft something for them; they see it as a direct request. Only materials from other players pay for it, never your own stock or your alts'. When theirs arrive it moves to Ready to craft, noting who it's for and who sent them (their alt, say).</li>
+<li>Priority: requests you help with are one list in a fixed group order (direct requests to you, your characters, friends, guild leaders, the rest of your guild), newest first in each group (or oldest), each accepted or not by its group's default or your choice. Your bags are shared out down that list, and the mailbox and trade buttons send exactly that. <code>/sop requests</code> shows it; <code>/sop move</code> orders your own list.</li>
+<li>Simple and advanced options: the few you need up front, the rest behind Show advanced options, with a note of what you changed and Back to simple (<code>/sop simple</code>).</li>
+<li>Alternates: a crafter with Mining takes ore for bars (copper to thorium; dark iron at 8 ore a bar); their ore counts, and helpers send bars first, then ore.</li>
+<li>Vendor materials (threads, dyes, vials, and what you've seen merchants sell): ask for them or not, separately for your alts, direct requests, and guild and friends; a direct request that leaves them out asks for their gold value instead.</li>
+<li>Second ways for the slash-only actions: right-click a row on Your requests for Crafted by (another of your characters), For a player…, Done and Remove; Send list to… and Clear list… (asks first) at the bottom of the tab.</li>
+<li>Manual edits on Your requests rows: a count box, For… (direct request or not), Done (one without a craft) and Paid (a direct request paid another way); also <code>/sop done &lt;n&gt;</code> and <code>/sop paid &lt;n&gt;</code>.</li>
+<li>Requests window (<code>/sop</code>, a keybinding, or the Options page), with tabs: Your requests (priority order, drag with a visible insert line, Craft / Craft N), Alts and Others (checklists in the order you'd send, with Direct, Friend, Guild and Alt badges; Others can split into Guild and Friends). Each row shows the recipe's icon and each material as its icon with counts.</li>
+<li>Guild leaders are the guild ranks you pick (guild master and officers by default), per guild (<code>/sop ranks</code>, or the advanced options). If the guild's ranks move under a pick, you're warned and can follow the names.</li>
+<li>Options page (Esc &gt; Options &gt; AddOns, and the Standing Orders hub's tab; <code>/sop settings</code> or <code>/sop options</code>): a chat-logging dropdown, and switches for tooltip lines and bag-slot marks.</li>
+<li>More ways to do each thing: keybindings to add the shown recipe, mail the next letter and show the list; <code>/sop mail</code>; a <code>/click StandingOrdersProfessionalMailButton</code> macro; right-click Crafting list to take a recipe off.</li>
+</ul>

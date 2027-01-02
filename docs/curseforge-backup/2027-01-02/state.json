@@ -1,0 +1,107 @@
+{
+  "project": 1840688,
+  "readAt": "2027-01-02T02:16:59.779Z",
+  "name": "Standing Orders: Professional",
+  "slug": "standing-orders-professional",
+  "summary": "Keeps a crafting list across your characters: alts see which materials the crafter still needs and mail exactly that, one click per letter.",
+  "defaultRelations": [
+    {
+      "id": 87829,
+      "projectAvatar": "https://media.forgecdn.net/avatars/2207/565/639303111681370126.png",
+      "projectClassSlug": "addons",
+      "projectCreationDate": "2026-11-15T03:46:07.990Z",
+      "projectGameSlug": "wow",
+      "projectLastUpdated": "2026-12-19T19:46:56.187Z",
+      "projectName": "Standing Orders: Custodian",
+      "projectSlug": "standing-orders-custodian",
+      "relatedProjectId": 1806484,
+      "type": 2
+    },
+    {
+      "id": 87828,
+      "projectAvatar": "https://media.forgecdn.net/avatars/2207/560/639303109924171149.png",
+      "projectClassSlug": "addons",
+      "projectCreationDate": "2026-11-15T03:43:12.117Z",
+      "projectGameSlug": "wow",
+      "projectLastUpdated": "2026-12-20T18:06:53.673Z",
+      "projectName": "Standing Orders: Mail (Send to Alts)",
+      "projectSlug": "standing-orders-mail",
+      "relatedProjectId": 1806477,
+      "type": 2
+    }
+  ],
+  "files": [
+    {
+      "childFileType": 1,
+      "dateCreated": "2026-12-21T21:35:56.000Z",
+      "displayName": "Standing Orders: Professional 1.1.1",
+      "downloadUrl": "https://edge.forgecdn.net/files/10511/170/StandingOrders_Professional-1.1.1.zip",
+      "downloads": 5,
+      "externalDownloads": 0,
+      "fileName": "StandingOrders_Professional-1.1.1.zip",
+      "gameVersions": [
+        {
+          "ID": 17053,
+          "Label": "1.60.1"
+        }
+      ],
+      "groupingType": 0,
+      "id": 10511170,
+      "isCookingSourceFile": false,
+      "isMarkedForManualRelease": false,
+      "parentFileId": null,
+      "platforms": [],
+      "releaseType": 1,
+      "size": 124748,
+      "status": 4
+    },
+    {
+      "childFileType": 1,
+      "dateCreated": "2026-12-19T03:48:21.407Z",
+      "displayName": "Standing Orders: Professional 1.1.0",
+      "downloadUrl": "https://edge.forgecdn.net/files/10428/599/StandingOrders_Professional-1.1.0.zip",
+      "downloads": 8,
+      "externalDownloads": 0,
+      "fileName": "StandingOrders_Professional-1.1.0.zip",
+      "gameVersions": [
+        {
+          "ID": 17053,
+          "Label": "1.60.1"
+        }
+      ],
+      "groupingType": 0,
+      "id": 10428599,
+      "isCookingSourceFile": false,
+      "isMarkedForManualRelease": false,
+      "parentFileId": null,
+      "platforms": [],
+      "releaseType": 1,
+      "size": 123313,
+      "status": 4
+    },
+    {
+      "childFileType": 1,
+      "dateCreated": "2026-12-10T17:47:31.677Z",
+      "displayName": "Standing Orders: Professional 1.0.0",
+      "downloadUrl": "https://edge.forgecdn.net/files/10197/2/StandingOrders_Professional-1.0.0.zip",
+      "downloads": 9,
+      "externalDownloads": 0,
+      "fileName": "StandingOrders_Professional-1.0.0.zip",
+      "gameVersions": [
+        {
+          "ID": 17053,
+          "Label": "1.60.1"
+        }
+      ],
+      "groupingType": 0,
+      "id": 10197002,
+      "isCookingSourceFile": false,
+      "isMarkedForManualRelease": false,
+      "parentFileId": null,
+      "platforms": [],
+      "releaseType": 1,
+      "size": 112371,
+      "status": 4
+    }
+  ]
+}
