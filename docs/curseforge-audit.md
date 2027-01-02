@@ -36,3 +36,19 @@ Every change made to this project's CurseForge pages through the browser: the pl
 - **Done (2026-12-20, finished by 18:07 UTC):** sign-in checked first; social link added and General saved ("Changes saved successfully"); source set to GitHub with the repo URL and saved. Read back: social link GitHub (type 13) https://github.com/MatthewSokol/StandingOrders-Professional; source host GitHub, https://github.com/MatthewSokol/StandingOrders-Professional, no automatic packaging.
 - **Not done:** nothing.
 - **Validation:** pending: the validation page, checked in incognito.
+
+## 2027-01-02: description and LagLens relation (project 1840688)
+
+- **Plan:** https://claude.ai/artifact/7HSTQCUjorZvWipuGTATEA, rows 4.1, 4.2, 4.3:
+  - 4.1 replace the description
+  - 4.2 LagLens (1888231) as an Optional Dependency by default
+  - 4.3 the same on file 1.1.1 (10511170)
+- **Approved:** every row ticked and "Proceed with UI driven update" clicked 2027-01-02 02:16:14 UTC; what was ticked matched each row.
+- **Backup:** `docs/curseforge-backup/2027-01-02/`: description, summary, relations and newest files, read 02:16:59 UTC, before any change.
+- **Done (project id and sign-in checked first):**
+  - 4.1 description saved and read back 02:27:21 UTC: 2902 words the same as `docs/curseforge-description.md` at 074d536, 12 headings, no missing links.
+  - 4.2 saved and read back 02:28:03 UTC; Custodian and Mail stay Optional.
+  - 4.3 submitted and read back 02:28:49 UTC; the other two relations are unchanged. Submitting the form re-saved its notes as HTML instead of Markdown; the words are unchanged.
+- **Not done:** nothing. The live 1.1.1 notes do not have the changelog's "Known issues" section. They were already that way, and nobody approved a change, so they were left alone.
+- **Public pages:** at 02:32 UTC, signed out, the description matched word for word and the relations page listed the new ones.
+- **Validation:** https://claude.ai/artifact/PixM95DRUgK2aeUt25GbRp, section 5, pending the user's check.
